@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brew’s Cool: coffee tasting journal</title>
+<meta name="description" content="Log every coffee you drink, collect passport stamps for new brew methods, drinks, origins and processes, and learn as you go with guides and 3D how-tos.">
+<meta name="theme-color" content="#FFC63D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="wrap" id="view" aria-live="polite"></main>
+<div id="learnwrap" hidden></div>
+<nav class="nav" aria-label="Main">
+  <div class="in5">
+    <button type="button" data-tab="journal" aria-current="true"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3-1 5-1 8 1v14c-3-2-5-2-8-1zM20 5c-3-1-5-1-8 1v14c3-2 5-2 8-1z"/></svg></span>Journal</button>
+    <button type="button" data-tab="find"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(30 12 12)"/><path d="M9 6c4 3 0 7 4 10" stroke-linecap="round"/></svg></span>Find coffee</button>
+    <button type="button" data-tab="log" aria-label="Log a drink"><span class="plus" aria-hidden="true">+</span></button>
+    <button type="button" data-tab="learn"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v4c2 2 8 2 10 0v-4"/></svg></span>Learn</button>
+    <button type="button" data-tab="news"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>News</button>
+  </div>
+</nav>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
