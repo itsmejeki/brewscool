@@ -1,0 +1,256 @@
+{
+ "updated": "December 21, 2026",
+ "items": [
+  {
+   "id": "arabica1mo",
+   "cat": "Harvest",
+   "art": "brazil",
+   "date": "Dec 17, 2026",
+   "title": "Arabica climbs to a one-month high as Brazil's next crop looks smaller",
+   "src": "Trading Economics",
+   "url": "https://tradingeconomics.com/commodity/coffee/news/610715",
+   "also": [
+    [
+     "Perfect Daily Grind news recap",
+     "https://perfectdailygrind.com/2026/12/coffee-news-recap-18-december-2026"
+    ]
+   ],
+   "body": "<p>Arabica coffee futures rose above <b>$2.80 per pound</b> on December 17, the highest level since early November. Traders are worried about Brazil's <b>2027/28</b> crop.</p><p>The trading house Sucafina now expects Brazil to grow about 66.95 million bags next season, down 11.2%, with arabica down about 20%. It points to heavy pruning, more trees not producing, weak yields in Cerrado Mineiro and Zona da Mata, and rain damage reported by some growers in Minas Gerais. A long El Niño into early 2027 adds more uncertainty.</p><p>Robusta went the other way: Perfect Daily Grind reports robusta futures fell almost 8% on December 15 after forecasters predicted a record Vietnamese harvest.</p>",
+   "why": "Arabica and robusta can now move in opposite directions. Specialty (mostly arabica) bean prices may stay firm, while robusta-heavy blends and instant coffee could get cheaper."
+  },
+  {
+   "id": "x64review",
+   "cat": "Gear",
+   "art": "classmachine",
+   "date": "Dec 17, 2026",
+   "title": "Sprudge reviews the Mahlkönig X64 SD: a quiet single-dose grinder for home",
+   "src": "Sprudge",
+   "url": "https://sprudge.com/review-at-home-with-the-mahlkonig-x64-single-dose-coffee-grinder-1794313.html",
+   "also": [
+    [
+     "Mahlkönig: X64 SD product page",
+     "https://www.mahlkoenig.com/collections/home-grinder/products/x64-sd-single-dose-home-grinder"
+    ]
+   ],
+   "body": "<p>Sprudge co-founder Jordan Michelman tested the <b>Mahlkönig X64 SD</b>, a home single-dose grinder with <b>64 mm flat steel burrs</b>. \"Single dose\" means you weigh out just the beans for one cup and grind them all, so little old coffee is left inside.</p><p>He liked how quiet it is, the stepless dial that goes from Turkish to French press, and how fast it works: about eight seconds for an 18 g dose. The downsides: static and chaff \"fluff,\" which a light spritz of water on the beans helped, and cleaning that needs a screwdriver.</p><p>His verdict: \"really a winner,\" mostly for how easy and pleasant it is to use every day.</p>",
+   "why": "The grinder matters as much as the espresso machine. If you switch beans often or brew both espresso and pour-over, a single-dose grinder like this is a big step up from entry-level models."
+  },
+  {
+   "id": "decafmatcha",
+   "cat": "Tea",
+   "art": "ren",
+   "date": "Dec 14, 2026",
+   "title": "A decaf, first-harvest ceremonial matcha is on the way",
+   "src": "Perfect Daily Grind",
+   "url": "https://perfectdailygrind.com/2026/12/coffee-news-recap-18-december-2026",
+   "also": [
+    [
+     "Tea & Coffee Trade Journal",
+     "https://www.teaandcoffee.net/"
+    ]
+   ],
+   "body": "<p>London tea brand <b>nuki cha</b> has pre-launched a <b>decaffeinated, first-harvest ceremonial matcha</b> from Uji, Japan. The tea is stone-milled first, then the caffeine is removed with <b>supercritical CO2</b>, the same kind of method used for some decaf coffee.</p><p>The company says it has under 0.4% caffeine, about 4 to 8 mg in a 2 g serving, compared with roughly 60 mg in regular matcha. The full launch is planned for late January.</p>",
+   "why": "Decaf matcha is rare. If it tastes good, it could give cafés a matcha latte option for evening customers or anyone avoiding caffeine."
+  },
+  {
+   "id": "climatequality",
+   "cat": "Science",
+   "art": "cupping",
+   "date": "Dec 14, 2026",
+   "title": "Study: a warmer climate may lower cup scores, not just harvests",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/14/study-climate-change-may-erode-coffee-quality-and-price-premiums/",
+   "body": "<p>A study in <i>Frontiers in Plant Science</i> looked at seven years of quality records (2015 to 2021) for 445 coffee lots from 17 farms in <b>Antigua, Guatemala</b>. Average cup scores fell from <b>85.1 to 84.2</b> over that time.</p><p>Drier weather while flower buds formed was linked to better scores, but dry weather and warmer nights during ripening and harvest were linked to worse scores. Ethiopian-lineage coffees such as Gesha seemed to hold up better, though the sample was small.</p><p>In a high-warming future, the researchers project scores could dip below the 80-point specialty line in some years and average coffee value could drop by up to about 15%. They note the projections go beyond their data and do not include changes farmers might make.</p>",
+   "why": "Climate change can hurt the flavor in your cup, not just the amount of coffee grown. That makes heat-tolerant varieties and farm research important for specialty coffee's future."
+  },
+  {
+   "id": "canephora",
+   "cat": "Origins",
+   "art": "deal",
+   "date": "Dec 16, 2026",
+   "title": "Amazon-grown robusta sells for $700 per kilo at Brazil's first canephora auction",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/16/brazilian-canephora-fetches-317-per-pound-at-inaugural-auction/",
+   "body": "<p>The first <b>Best of Canephora Brazil</b> auction, held November 29 in Cacoal, Rondônia, sold 10 microlots of specialty robusta and conilon from the Brazilian Amazon.</p><p>The winning lot, from producer <b>Magaiver Pezzin</b> of Sítio Coração de Mãe, scored 90.28 points and sold for <b>$700 per kilo</b> (about $317 per pound). Japanese and Brazilian buyers paid $21,000 for the 30 kg lot. Every winning coffee scored above 85, and 23 companies from 12 countries placed bids.</p><p>The auction was run by the Brazil Specialty Coffee Association, the Alliance for Coffee Excellence and ApexBrasil, in a Cup of Excellence style.</p>",
+   "why": "Robusta is often seen as cheap and bitter. Prices like this show that carefully grown and processed canephora can be a true specialty coffee worth tasting."
+  },
+  {
+   "id": "roastchamp",
+   "cat": "Competition",
+   "art": "trophy",
+   "date": "Dec 15, 2026",
+   "title": "Aaron Zhao wins the U.S. Coffee Roasting Championship",
+   "src": "Perfect Daily Grind",
+   "url": "https://perfectdailygrind.com/2026/12/coffee-news-recap-18-december-2026",
+   "body": "<p><b>Aaron Zhao</b> of Communal Space is the new <b>U.S. Coffee Roasting Champion</b>. He will represent the United States at the 2027 World Coffee Roasting Championship in New Orleans, April 9 to 11.</p><p>In other competition news that week, the World Coffee in Good Spirits and Cezve/Ibrik championships for 2027 were moved from Lisbon to Milan, where they will run with the HostMilano trade show in October.</p>",
+   "why": "Roasting competitions push the craft forward. Champions often share their roast styles and ideas, which can help home roasters and cafés learn what great roasting tastes like."
+  },
+  {
+   "id": "icoexports",
+   "cat": "Harvest",
+   "art": "irrigate",
+   "date": "Dec 11, 2026",
+   "title": "World coffee exports hit a record, led by robusta",
+   "src": "ESM Magazine (Reuters)",
+   "url": "https://www.esmmagazine.com/supply-chain/global-green-coffee-exports-hit-a-record-in-the-2025-26-season-says-ico-328159",
+   "also": [
+    [
+     "Perfect Daily Grind news recap",
+     "https://perfectdailygrind.com/2026/12/coffee-news-recap-11-december-2026/"
+    ],
+    [
+     "Finimize",
+     "https://finimize.com/content/global-coffee-exports-hit-a-record-as-robusta-takes-the-lead"
+    ]
+   ],
+   "body": "<p>The International Coffee Organization (ICO) says the world exported a record <b>123.91 million bags</b> of green coffee in the 2025/26 season (October to September). That is up 1.3% from 122.33 million bags the year before.</p><p>The growth came from <b>robusta</b>, which rose 12.3% to 50.12 million bags, mostly from Asia and Oceania. Arabica exports fell: Brazilian Naturals and Colombian Milds were each down about 11%.</p><p>Perfect Daily Grind reports the ICO also put world production at 183.6 million bags and consumption at 180.6 million, so the market is back to a <b>surplus of about 3 million bags</b> after four years of shortfall.</p>",
+   "why": "More supply usually means calmer green coffee prices over time. It also means more robusta in blends and instant coffee, so it is worth knowing how robusta tastes next to arabica."
+  },
+  {
+   "id": "onyx",
+   "cat": "Gear",
+   "art": "brewsci",
+   "date": "Dec 10, 2026",
+   "title": "Acaia's new Onyx scale shows your brew ratio while you pour",
+   "src": "Sprudge",
+   "url": "https://sprudge.com/acaia-introduces-onyx-a-precision-coffee-scale-for-every-stage-of-the-brew-1768874.html",
+   "also": [
+    [
+     "Acaia",
+     "https://acaia.co/"
+    ],
+    [
+     "Perfect Daily Grind news recap",
+     "https://perfectdailygrind.com/2026/12/coffee-news-recap-11-december-2026/"
+    ]
+   ],
+   "body": "<p>Scale maker <b>Acaia</b> launched <b>Onyx</b>, a new coffee scale. You weigh your coffee dose first, and then the scale shows the <b>coffee-to-water ratio live</b> as you pour, so you do not have to do the math in your head.</p><p>It has three custom brew modes, an <b>Auto Split</b> mode that works out the target weight for each pour in a multi-pour recipe, and it saves a history of your brews that you can rate and review. It weighs up to 3,000 g and reads to 0.01 g.</p><p>It costs <b>$250</b> in the US and is on sale now on Acaia's US website. Other regions follow from mid-January 2027.</p>",
+   "why": "Ratio is one of the easiest ways to make pour-over more consistent. A scale that tracks it for you takes away one of the hardest parts for beginners."
+  },
+  {
+   "id": "sbuxmatcha",
+   "cat": "Tea",
+   "art": "ren",
+   "date": "Dec 10, 2026",
+   "title": "Matcha is now a $1 billion business for Starbucks",
+   "src": "World Coffee Portal",
+   "url": "https://www.worldcoffeeportal.com/news/green-giant-matcha-sales-top-1bn-at-starbucks/",
+   "also": [
+    [
+     "Perfect Daily Grind news recap",
+     "https://perfectdailygrind.com/2026/12/coffee-news-recap-11-december-2026/"
+    ],
+    [
+     "Starbucks: Matcha is having a moment",
+     "https://about.starbucks.com/press/2026/matcha-is-having-a-moment-with-starbucks-front-and-center/"
+    ]
+   ],
+   "body": "<p>Matcha sales at <b>Starbucks</b> have passed <b>$1 billion</b>. Starbucks first added matcha in 2006 with its Green Tea Latte.</p><p>Perfect Daily Grind reports that matcha sales have tripled over three years, and the year-round matcha menu has grown from four drinks in 2023 to twelve, including iced, hot, Frappuccino, fruit-flavored and protein versions. Much of the growth came in the afternoon, usually a slow time for coffee shops.</p>",
+   "why": "Matcha is no longer a side item. For cafés, a good matcha drink can bring in afternoon customers, so it pays to learn how to whisk it well."
+  },
+  {
+   "id": "enose",
+   "cat": "Science",
+   "art": "membrane",
+   "date": "Dec 8, 2026",
+   "title": "An \"electronic nose\" learns to sniff out better arabica",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/08/experimental-e-nose-in-indonesia-sniffs-out-arabica-quality-differences/",
+   "also": [],
+   "body": "<p>Researchers at Institut Teknologi Sepuluh Nopember in Surabaya, Indonesia, built an <b>e-nose</b>: a small device with eight gas sensors that \"smell\" the aroma of ground coffee, plus AI software that sorts the results.</p><p>They tested 12 roasted Indonesian arabicas from places like Toraja, Gayo and Bali. Half were high-grade (cupping scores above 80) and half were lower-grade. The best models sorted the samples correctly <b>95% of the time</b>.</p><p>But when they tested again about five months later, accuracy fell to about 60% because the sensors drifted over time. It is an early prototype, not a product.</p>",
+   "why": "Much of what we call flavor is really aroma. For now, a trained human nose at the cupping table still does the job better."
+  },
+  {
+   "id": "chiapas",
+   "cat": "Industry",
+   "art": "deal",
+   "date": "Dec 8, 2026",
+   "title": "Nestlé agrees to pay Mexican farmers more after protests",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/11/weekly-coffee-news-indies-fueling-san-francisco-boom-a-coffee-festival-expands/",
+   "also": [
+    [
+     "Mexico agriculture ministry (Spanish)",
+     "https://www.gob.mx/agricultura/prensa/gobierno-de-mexico-y-nestle-alcanzan-acuerdo-en-beneficio-de-las-y-los-productores-de-cafe-en-chiapas"
+    ],
+    [
+     "Perfect Daily Grind news recap",
+     "https://perfectdailygrind.com/2026/12/coffee-news-recap-11-december-2026/"
+    ]
+   ],
+   "body": "<p>After more than a week of farmer protests and calls for a boycott, <b>Nestlé</b> agreed to pay coffee farmers in <b>Chiapas, Mexico</b> 53 pesos per kilogram of dried robusta cherries for the 2026-27 harvest, including a certification premium.</p><p>That is <b>23% more</b> than Nestlé's first offer of 43 pesos, according to Mexico's agriculture ministry. Perfect Daily Grind reports that growers had asked for 60 pesos and that about 163,000 farmers are affected.</p>",
+   "why": "It is a reminder that the people who grow coffee often get a small share of its price, and that big buyers can be pushed to pay more."
+  },
+  {
+   "id": "aeropress26",
+   "cat": "Competition",
+   "art": "award",
+   "date": "Dec 6, 2026",
+   "title": "Colombia's Derlin Roa wins the World AeroPress Championship",
+   "src": "Perfect Daily Grind",
+   "url": "https://perfectdailygrind.com/2026/12/coffee-news-recap-11-december-2026/",
+   "also": [
+    [
+     "Telemedellín (Spanish)",
+     "https://telemedellin.tv/derlin-roa-campeona-mundial-de-aeropress-2026/"
+    ],
+    [
+     "Agronegocios (Spanish)",
+     "https://www.agronegocios.co/agricultura/derlin-roa-caficultora-huilense-es-la-nueva-campeona-mundial-de-aeropress-2026-4542593"
+    ]
+   ],
+   "body": "<p><b>Derlin Roa</b>, a barista from a coffee-farming family in Huila, Colombia, won the <b>2026 World AeroPress Championship</b> in Mexico City on December 6. It was the first time the world final was held in a coffee-growing country.</p><p>She beat about 60 national champions. Akira Kato of the US came second and Douglas Carranza Hernández of El Salvador third. Her husband, Diego Campos, was the 2021 World Barista Champion.</p>",
+   "why": "The AeroPress is cheap, simple and great at home. Champion recipes are a fun way to try new ideas with the one on your own shelf."
+  },
+  {
+   "id": "neo",
+   "cat": "Machines",
+   "art": "neo",
+   "date": "Nov 23, 2026",
+   "title": "Breville's new Barista Express Neo can fix your grind for you",
+   "src": "Tom's Guide",
+   "url": "https://www.tomsguide.com/home/coffee-makers/breville-just-gave-the-iconic-barista-express-its-biggest-update-in-17-years-heres-what-the-neo-brings-to-the-espresso-machine-party",
+   "also": [
+    [
+     "Tom's Guide first look",
+     "https://www.tomsguide.com/home/coffee-makers/i-got-an-exclusive-first-look-at-brevilles-sage-new-all-in-one-espresso-machine-and-its-unprecedented-patented-feature-is-what-the-coffee-world-was-waiting-for"
+    ]
+   ],
+   "body": "<p>Breville (sold as <b>Sage</b> in the UK) launched the <b>Barista Express Neo</b>, the biggest update to its popular Barista Express since the original came out in 2009.</p><p>Its new feature, <b>SmoothSip</b>, is a patented pressure controller. If the grind is too fine, it raises the pressure; if it's too coarse, it lowers it. After each shot, the machine suggests which grind setting to use next. It also has a built-in Baratza grinder, PID temperature control and adjustable pre-infusion.</p><p>It costs <b>£779</b> and is <b>UK-only for now</b>. Breville hasn't announced a US date.</p>",
+   "why": "It's built to fix the most common home espresso problem: a shot that runs too fast or too slow. Compare it with the dial-in table on the Espresso card."
+  },
+  {
+   "id": "elnino2",
+   "cat": "Harvest",
+   "art": "elnino",
+   "date": "Dec 2, 2026",
+   "title": "A historic El Niño arrives, and many small farmers lack support",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/02/millions-of-smallholders-lack-support-as-historic-el-nino-arrives/",
+   "body": "<p>This year's El Niño is forecast to <b>peak in December</b>, with effects lasting into 2027. The UN estimates it could push 49 million more people into acute hunger, with southern Africa and Central America likely hit hardest.</p><p>In <b>Colombia</b>, coffee yields fell up to 60% in the 1997–1998 El Niño. Surveys by the group Solidaridad suggest losses of about 20–30% so far this year. El Salvador, Honduras, Panama, Bolivia and Peru have declared El Niño emergencies.</p>",
+   "why": "Weather at origin shapes which coffees roasters can buy next year and what they cost."
+  },
+  {
+   "id": "india",
+   "cat": "Origins",
+   "art": "india",
+   "date": "Nov 30, 2026",
+   "title": "India's coffee harvest drops nearly 7%",
+   "src": "Daily Coffee News (USDA report)",
+   "url": "https://dailycoffeenews.com/2026/11/30/coffee-production-in-india-down-nearly-7-as-arabica-declines/",
+   "body": "<p>A USDA report forecasts India's 2026/27 coffee crop at <b>6.17 million bags</b>, down 6.8%. Arabica took the biggest hit after a June–July rain shortfall, which the authors expect to mean smaller beans and more defects.</p><p>Europe also rejected about 75 shipments of Indian coffee over the past year because of pesticide residues above the EU limit.</p>",
+   "why": "India is where South Indian filter coffee comes from. See it in Drinks → Coffee Around the World."
+  },
+  {
+   "id": "aroma",
+   "cat": "Science",
+   "art": "aroma",
+   "date": "Dec 1, 2026",
+   "title": "Small study: five minutes of coffee aroma may lift your mood",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/01/small-study-finds-mood-improves-after-five-minutes-of-coffee-aroma/",
+   "body": "<p>Researchers at Showa Pharmaceutical University in Tokyo had <b>20 young adults</b> breathe near freshly brewed coffee for five minutes. Afterward, they reported less tension, anxiety and fatigue. Brain scans showed a small change linked to relaxation.</p><p>It's a small study with <b>no comparison group</b>, so it can't prove the aroma itself caused the change. It was published in the journal <i>Nutrients</i>.</p>",
+   "why": "A fun fact to share, but don't present it as a health claim. The study is too small to prove much."
+  }
+ ]
+}
