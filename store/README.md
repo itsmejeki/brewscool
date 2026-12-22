@@ -59,7 +59,8 @@ Made by Jeki, a coffee lover who kept forgetting the cups he loved.
 - **In-app purchases:** No
 - **Price:** Free
 - **Contact email:** hello@brewscool.com
-- **Website and privacy policy:** use the final web address (see “Web address” below), privacy page is /privacy.html
+- **Website:** https://brewscool.com
+- **Privacy policy URL:** https://brewscool.com/privacy.html
 
 ## Data safety form (answers)
 - **Does your app collect or share any of the required user data types?** No. Everything the user adds stays on the device.
@@ -89,4 +90,4 @@ The screenshots show Jeki’s own character, with made-up tastings, cafés and r
 
 ## Android package
 - **Package name:** com.thejekistudio.brewscool
-- **Web address:** decide this BEFORE making the Android package. The address is built into the app, and journals are saved per address, so changing it later would leave people’s journals behind.
+- **Web address:** https://brewscool.com (built into the app; journals are saved per address, so don’t change it)
