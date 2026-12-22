@@ -85,7 +85,7 @@ Made by Jeki, a coffee lover who kept forgetting the cups he loved.
 | Phone screenshots, 1080 x 1920 | `screenshots/phone-1` to `phone-7` |
 | Tablet screenshots, 1920 x 1200 | `screenshots/tablet-1` to `tablet-5` |
 
-The screenshots use made-up people, cafés and roasters.
+The screenshots show Jeki’s own character, with made-up tastings, cafés and roasters.
 
 ## Android package
 - **Package name:** com.thejekistudio.brewscool
