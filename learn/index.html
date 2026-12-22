@@ -7375,6 +7375,51 @@ html.inapp body>header,html.inapp #bottomnav,html.inapp body>footer,html.inapp #
 html.inapp body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 html.inapp #app{padding-top:10px}
 .inapp-back[hidden]{display:none!important}
+/* ===== new notebook theme for the app tabs ===== */
+html.inapp{--nb-ink:#2A1E1A;--nb-card:#FFFBF4;--nb-paper:#FBF6EC;--nb-grid:#E9DFCF;--nb-crema:#FFC63D;--nb-coral:#F07A5F;--nb-teal:#0F7F78}
+html.inapp body{background-color:var(--nb-paper)!important;background-image:linear-gradient(var(--nb-grid) 1px,transparent 1px),linear-gradient(90deg,var(--nb-grid) 1px,transparent 1px)!important;background-size:22px 22px!important}
+html.inapp main,html.inapp #app{background:transparent!important}
+html.inapp #helpfab,html.inapp #totop{display:none!important}
+html.inapp h2,html.inapp h3,html.inapp h4{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+/* no sideways scrolling: everything wraps */
+html.inapp .subnav,html.inapp .scrollx,html.inapp nav.tabs,html.inapp .livechips,html.inapp .pl3seg,html.inapp .groups .chips{flex-wrap:wrap!important;overflow:visible!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+html.inapp .subbtn,html.inapp .chips>.chip,html.inapp .livechip{border:1.5px solid var(--nb-ink)!important;background:var(--nb-card);color:var(--nb-ink);border-radius:99px;font-weight:700;min-height:40px}
+html.inapp .subbtn[aria-current="true"],html.inapp .chips>.chip[aria-pressed="true"]{background:var(--nb-ink)!important;color:#FFFBF4!important;box-shadow:2px 2px 0 var(--nb-coral)}
+html.inapp .subnav{gap:8px}
+/* shared card look */
+html.inapp .detail,html.inapp .ncard,html.inapp .livebox,html.inapp .bm-hero,html.inapp .bm-q,html.inapp .bm-side,html.inapp .bm-cat,html.inapp .tcard,html.inapp .lcard,html.inapp .recipe{background:var(--nb-card)!important;border:1.5px solid var(--nb-ink)!important;border-radius:18px!important;box-shadow:3px 4px 0 var(--nb-ink)!important}
+html.inapp .ncard>svg,html.inapp .ncard .nart{border-bottom:1.5px solid var(--nb-ink)}
+/* Learn home: one card per section, topics as boxes */
+html.inapp .lstart,html.inapp .lquiz{border-radius:18px;box-shadow:3px 4px 0 var(--nb-ink);padding:14px 16px}
+html.inapp .lgrid{grid-template-columns:1fr!important;gap:18px}
+html.inapp .lgroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:1.5px solid var(--nb-ink);border-radius:18px;padding:12px;box-shadow:3px 4px 0 var(--nb-ink)}
+html.inapp .lhead{grid-column:1/-1;margin:0 0 2px;gap:8px}
+html.inapp .lhead b{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:800}
+html.inapp .lnum{width:24px;height:24px;font-size:12px}
+html.inapp .lit{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;min-height:64px;padding:10px 12px;border:1.5px solid var(--nb-ink)!important;border-radius:14px;background:var(--nb-card)!important;font-weight:700;font-size:15px;line-height:1.2;color:var(--nb-ink)}
+html.inapp .lit small{font-size:12px;color:#5C4B42}
+html.inapp .lit small:after{content:" cards"}
+html.inapp .lit:active{transform:translate(1px,1px)}
+html.inapp .lhead+.lit:last-child{grid-column:1/-1;flex-direction:row;align-items:center;min-height:54px}
+@media(min-width:620px){html.inapp .lgroup{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* topic pages: card list as a grid of boxes */
+html.inapp .groups .chips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.inapp .groups .chip{display:flex;align-items:center;gap:6px;white-space:normal;text-align:left;min-height:56px;padding:10px 12px;border:1.5px solid var(--nb-ink)!important;border-radius:14px;background:var(--nb-card);color:var(--nb-ink);font-weight:700;font-size:14.5px;line-height:1.25;box-shadow:2px 3px 0 var(--nb-ink)}
+html.inapp .groups .chip[aria-pressed="true"]{background:var(--nb-crema)!important;color:var(--nb-ink)!important;box-shadow:2px 3px 0 var(--nb-ink)}
+html.inapp .glabel{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px;color:var(--nb-ink);margin-bottom:6px}
+@media(min-width:620px){html.inapp .groups .chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* News: two-up boxes */
+html.inapp .newsgrid,html.inapp .hscroll{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;overflow:visible!important;margin:0!important;padding:0 0 4px!important}
+html.inapp .hscroll .ncard{width:auto!important;max-width:none!important}
+html.inapp .ncard h3{font-size:15px!important;line-height:1.25}
+html.inapp .ncard .nsrc,html.inapp .ncard small{font-size:11.5px}
+@media(min-width:620px){html.inapp .newsgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+html.inapp .pill{border:1.5px solid var(--nb-ink);box-shadow:2px 3px 0 var(--nb-coral)}
+/* Find coffee: answer tiles */
+html.inapp .tile{background:var(--nb-card)!important;border:1.5px solid var(--nb-ink)!important;border-radius:14px!important}
+html.inapp .tile[aria-pressed="true"]{background:#FFEDBE!important;box-shadow:2px 3px 0 var(--nb-ink)!important}
+html.inapp .bm-rank{color:#B8572F}
+
 .inapp-back{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(251,246,236,.94);backdrop-filter:blur(6px);border-bottom:1.5px solid #2A1E1A;font:700 15px 'Instrument Sans',system-ui,sans-serif}
 .inapp-back button{min-height:40px;padding:0 14px;border:1.5px solid #2A1E1A;border-radius:99px;background:#FFFBF4;font:inherit;color:#2A1E1A;cursor:pointer}
 .inapp-learn h2{font-family:'Bricolage Grotesque',sans-serif;font-size:28px;margin:6px 0 12px}
