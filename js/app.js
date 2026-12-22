@@ -162,6 +162,20 @@
       '<div class="two" style="margin-top:14px"><button class="btn y" data-act="edit" data-id="' + e.id + '">Edit</button><button class="btn" data-act="favtoggle" data-id="' + e.id + '">' + (e.fav ? "♥ Unfavorite" : "♡ Favorite") + '</button></div><button class="btn block" style="margin-top:10px;min-height:46px;font-size:15px" data-act="del" data-id="' + e.id + '">Delete</button>';
   }
 
+
+  /* one-tap import link: #import=<deflate-raw, base64url JSON>. The fragment never leaves the phone. */
+  function mergeBackup(o) { var list = (o.entries || []).map(normalize).filter(Boolean), have = {}, n = 0; DB.entries.forEach(function (x) { have[x.id] = 1; }); list.forEach(function (x) { if (!have[x.id]) { DB.entries.push(x); n++; } }); if (Array.isArray(o.syrups)) o.syrups.forEach(function (s) { if (!DB.syrups.some(function (y) { return y.id && y.id === s.id; })) DB.syrups.push(s); }); save(); return n; }
+  function hashImport() {
+    var m = location.hash.match(/^#import=([A-Za-z0-9_-]+)/); if (!m) return Promise.resolve(false);
+    history.replaceState(null, "", location.pathname + location.search + "#journal");
+    try {
+      var b = m[1].replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "=";
+      var bin = atob(b), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      var ds = new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+      return ds.text().then(function (t) { var n = mergeBackup(JSON.parse(t)); toast(n ? "Imported " + n + " tasting" + (n === 1 ? "" : "s") + "!" : "Those tastings are already here."); return true; })
+        .catch(function () { toast("That import link didn’t work."); return true; });
+    } catch (e) { toast("That import link didn’t work."); return Promise.resolve(true); }
+  }
   /* ---------- router ---------- */
   var FRAME_TABS = { learn: "home", find: "match", news: "news" };
   var frame = null;
@@ -207,7 +221,7 @@
   document.addEventListener("input", function (e) { var f = e.target.dataset && e.target.dataset.f; if (f && F) { setPath(F, f, e.target.value); if (f === "drink") document.querySelectorAll('[data-k="drink"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === F.drink)); }); refreshGain(); } });
   document.addEventListener("change", function (e) {
     if (e.target.id === "f-imp" && e.target.files[0]) {
-      var rd = new FileReader(); rd.onload = function () { try { var o = JSON.parse(rd.result), list = (o.entries || []).map(normalize).filter(Boolean), have = {}, n = 0; DB.entries.forEach(function (x) { have[x.id] = 1; }); list.forEach(function (x) { if (!have[x.id]) { DB.entries.push(x); n++; } }); if (Array.isArray(o.syrups)) o.syrups.forEach(function (s) { if (!DB.syrups.some(function (y) { return y.id && y.id === s.id; })) DB.syrups.push(s); }); save(); toast(n ? "Imported " + n + " tasting" + (n === 1 ? "" : "s") + "!" : "Nothing new in that file."); route(); } catch (err) { toast("That file isn’t a Brew’s Cool backup."); } }; rd.readAsText(e.target.files[0]);
+      var rd = new FileReader(); rd.onload = function () { try { var n = mergeBackup(JSON.parse(rd.result)); toast(n ? "Imported " + n + " tasting" + (n === 1 ? "" : "s") + "!" : "Nothing new in that file."); route(); } catch (err) { toast("That file isn’t a Brew’s Cool backup."); } }; rd.readAsText(e.target.files[0]);
     }
   });
   document.addEventListener("click", function (e) {
@@ -250,8 +264,8 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var c = $("#cel"); if (c) c.remove(); closeSheet(); } });
   window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { F = null; PREFILL = d.prefill && d.prefill.name || null; go("#log"); } });
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", function () { if (/^#import=/.test(location.hash)) hashImport().then(route); else route(); });
 
-  load(); route();
+  load(); hashImport().then(route);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
 })();
