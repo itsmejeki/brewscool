@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Brew’s Cool: coffee tasting journal",
   "short_name": "Brew’s Cool",
   "description": "Log every coffee you drink, collect passport stamps, and learn as you go.",
-  "start_url": "/?source=pwa",
-  "scope": "/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FBF6EC",
@@ -16,7 +16,7 @@
     {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Log a drink", "url": "/#log", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "My passport", "url": "/#passport", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+    {"name": "Log a drink", "url": "./#log", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "My passport", "url": "./#passport", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }
