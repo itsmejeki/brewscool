@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.thejekistudio.brewscool",
+        "sha256_cert_fingerprints": ["16:89:15:11:9F:99:EC:7A:C6:C8:4A:B5:13:1E:7F:94:91:4D:5E:DC:86:A8:CE:7C:91:60:7D:3F:95:9C:2B:6F"]
+      }
+    }]
