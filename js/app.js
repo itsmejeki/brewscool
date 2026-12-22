@@ -175,7 +175,7 @@
     var P = picks();
     if (!P || !P.length) return '<section class="sec pick"><div class="mid"><span class="tag">Picked for you</span><b>Tell us what you like</b><span>Answer 5 quick questions, or rate 2 drinks, and a coffee to try will show up here.</span><button class="btn" data-act="go" data-to="#taste" style="align-self:flex-start;color:#2A1E1A;margin-top:6px">Answer the questions</button></div></section>';
     var x = P[Math.round(+weekStart(new Date()) / 6048e5) % Math.min(3, P.length)], b = x.b;
-    return '<button type="button" class="sec pick" data-act="go" data-to="#picks">' + bagSVG("#FFC63D", 58) + '<span class="mid"><span class="tag">' + (P.answers ? "Picked from your answers" : "Picked for you") + '</span><b>' + esc(b[0]) + "</b><span>" + esc(b[1] + " · " + pickMeta(b)) + "</span><span>Matches what you like: " + esc(x.why.slice(0, 2).join(", ")) + '</span><span class="more">See all ' + P.length + " picks</span></span></button>";
+    return '<button type="button" class="sec pick" data-act="go" data-to="#picks">' + bagSVG("#FFC63D", 58) + '<span class="mid"><span class="tag">' + (P.answers ? "Picked from your answers" : "Picked for you") + '</span><b>' + esc(b[0]) + "</b><span>" + esc(b[1] + " · " + pickMeta(b)) + "</span><span>Matches what you like: " + esc(x.why.slice(0, 2).join(", ")) + '</span><span class="more">' + (P.length > 1 ? "See all " + P.length + " picks" : "See this pick") + "</span></span></button>";
   }
   function vPicks() {
     var P = picks() || [];

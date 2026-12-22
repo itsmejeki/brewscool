@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Brew’s Cool: coffee tasting journal",
+  "name": "Brew’s Cool: Coffee Journal",
   "short_name": "Brew’s Cool",
   "description": "Log every coffee you drink, collect passport stamps, and learn as you go.",
   "start_url": "./?source=pwa",
@@ -9,14 +9,79 @@
   "orientation": "portrait",
   "background_color": "#FBF6EC",
   "theme_color": "#FFC63D",
-  "categories": ["food", "lifestyle", "education"],
+  "categories": [
+    "food",
+    "lifestyle",
+    "education"
+  ],
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "Log a drink", "url": "./#log", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "My passport", "url": "./#passport", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Log a drink",
+      "url": "./#log",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My passport",
+      "url": "./#passport",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "store/screenshots/phone-1-home.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Your coffee journal"
+    },
+    {
+      "src": "store/screenshots/phone-2-log.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Log any drink"
+    },
+    {
+      "src": "store/screenshots/phone-4-mile.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Earn rewards"
+    },
+    {
+      "src": "store/screenshots/tablet-1-home.png",
+      "sizes": "1920x1200",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Your coffee journal"
+    }
   ]
 }

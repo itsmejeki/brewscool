@@ -21,7 +21,7 @@
 @keyframes cz-nudge{45%{transform:translateY(5px) rotate(.7deg)}}
 @keyframes cz-nudge2{45%{transform:translateY(5px) rotate(-.7deg)}}
 #cel .s2{background:#FFC63D;justify-content:flex-start;padding-top:40px}
-#cel .rays{position:absolute;left:50%;top:58%;width:1100px;height:1100px;margin:-550px;border-radius:50%;background:repeating-conic-gradient(rgba(255,251,244,.45) 0 12deg,transparent 12deg 24deg);animation:cz-spin 26s linear infinite,cz-grow .7s ease-out}
+#cel .rays{position:absolute;left:50%;top:58%;width:max(1100px,250vmax);height:max(1100px,250vmax);margin:calc(max(1100px,250vmax)/-2);border-radius:50%;background:repeating-conic-gradient(rgba(255,251,244,.45) 0 12deg,transparent 12deg 24deg);animation:cz-spin 26s linear infinite,cz-grow .7s ease-out}
 @keyframes cz-spin{to{transform:rotate(360deg)}}
 @keyframes cz-grow{from{opacity:0;scale:.2}}
 #cel .s2>*{position:relative}
