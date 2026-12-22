@@ -35,7 +35,7 @@
       coffee: { name: c.name || "", roaster: c.roaster || "", origin: c.origin || "", process: c.process || "", roast: c.roast || "" },
       place: { name: (cf.name || (e.setting === "work" ? "Work" : "")).trim(), location: cf.location || "" }, flavors: fl, notes: e.notes || "", created: e.created || Date.now() };
   }
-  function normalize(e) { return (e && (e.brew || e.scores || e.cafe)) ? fromOld(e) : e && e.id ? fill(e) : null; }
+  function normalize(e) { return (e && (e.brew || e.scores || e.cafe)) ? fill(fromOld(e)) : e && e.id ? fill(e) : null; }
 
   /* ---------- stamps ---------- */
   function methodOf(e) {
@@ -358,7 +358,7 @@
       '<p style="margin:0">Brew’s Cool is a tasting journal for anyone who loves coffee. Log what you drink in seconds, collect a stamp for every new brew method, drink, origin and process, and learn as you go with guides and 3D how-tos.</p>' +
       '<p style="margin:0">I made it because I kept forgetting the cups I loved: where I had them, what was in them, and what to try next.</p></section>' +
       '<section class="sec card"><h2 style="font-size:22px">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.2 · Made with coffee in Westmont, IL</p>';
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.2 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p>';
   }
   function vBackup() {
     return back("Back up my journal", plural(DB.entries.length, "tasting") + " on this phone", "#me") + '<section class="sec card" style="background:#FFE08A"><h2 style="font-size:20px">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section><section class="sec card"><h2 style="font-size:20px">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
@@ -373,7 +373,7 @@
       '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
       '<section class="sec card" style="background:#B9E3D8"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips">' + tags.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
       '<section class="sec card" style="background:#F7C6DA"><div class="sechead"><h2>My favorites</h2><button class="link" data-act="go" data-to="#taste">Edit</button></div>' + fr + "</section>" +
-      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Back up my journal", "Save or import a file", "#backup") + '<button type="button" class="item rowx" style="background:#F9B6A4" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center">Brew’s Cool 1.2</p>';
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Back up my journal", "Save or import a file", "#backup") + '<button type="button" class="item rowx" style="background:#F9B6A4" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center">Brew’s Cool 1.2 · <a href="privacy.html">Privacy</a></p>';
   }
   /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
   var W = null;
@@ -472,11 +472,18 @@
   function quickPref() { try { return localStorage.getItem("brewscool:quick") !== "0"; } catch (e) { return true; } }
   function logWith(fn) { F = null; PREFILL = fn; go("#log"); }
   function again() { var y = scrollY; closeSheet(); route(); scrollTo(0, y); }
-  function go(to) { if (location.hash === to) route(); else location.hash = to; }
+  /* pop-ups add a history step, so the phone's Back button closes them instead of leaving the page */
+  function overlay() { return $("#sheet") || $("#cel") || $(".bigph"); }
+  function mark() { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); }
+  function unmark() { if (history.state && history.state.ov) history.back(); }
+  window.addEventListener("popstate", function () { var o = $(".bigph") || $("#cel") || $("#sheet"); if (o) { o.remove(); if ($("#sheet")) mark(); } });
+  function go(to) { if (history.state && history.state.ov) { if (location.hash === to) { history.replaceState(null, ""); route(); } else location.replace(to); return; }
+    goTo(to); }
+  function goTo(to) { if (location.hash === to) route(); else location.hash = to; }
   function nav(cur) { document.querySelectorAll(".nav [data-tab]").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.tab === cur)); }); }
 
   /* ---------- sheet, toast, celebration ---------- */
-  function openSheet(html) { closeSheet(); var s = document.createElement("div"); s.className = "sheet"; s.id = "sheet"; s.innerHTML = '<div class="box" role="dialog" aria-modal="true">' + html + "</div>"; s.addEventListener("click", function (e) { if (e.target === s) closeSheet(); }); document.body.appendChild(s); BC.photos.fill(s); var f = s.querySelector(".box"); f.tabIndex = -1; f.focus({ preventScroll: true }); f.scrollTop = 0; }
+  function openSheet(html) { closeSheet(); var s = document.createElement("div"); s.className = "sheet"; s.id = "sheet"; s.innerHTML = '<div class="box" role="dialog" aria-modal="true">' + html + "</div>"; s.addEventListener("click", function (e) { if (e.target === s) { closeSheet(); unmark(); } }); document.body.appendChild(s); mark(); BC.photos.fill(s); var f = s.querySelector(".box"); f.tabIndex = -1; f.focus({ preventScroll: true }); f.scrollTop = 0; }
   function closeSheet() { var s = $("#sheet"); if (s) s.remove(); }
   function toast(t) { var o = document.createElement("div"); o.className = "toast"; o.setAttribute("role", "status"); o.textContent = t; document.body.appendChild(o); setTimeout(function () { o.remove(); }, 2600); }
   function showScene(kind, d, acts) {
@@ -484,7 +491,7 @@
     c.innerHTML = BC.scene(kind, d).replace("@@", '<div class="acts">' + acts + "</div>");
     /* tap anywhere to jump to the end */
     c.addEventListener("click", function (e) { if (e.target.closest("button")) return; c.getAnimations && c.getAnimations({ subtree: true }).forEach(function (a) { try { a.finish(); } catch (x) {} }); });
-    document.body.appendChild(c); var f = c.querySelector("[data-act=cel-done]") || c.querySelector("button"); if (f) f.focus({ preventScroll: true });
+    document.body.appendChild(c); mark(); var f = c.querySelector("[data-act=cel-done]") || c.querySelector("button"); if (f) f.focus({ preventScroll: true });
   }
   /* only the biggest reward plays: golden passport, then a finished page, then a milestone, then new stamps */
   function reward(before, after, fresh) {
@@ -518,7 +525,7 @@
     c.innerHTML = '<div class="lg">' + sp + LOGO() + '</div><div class="fd"><h1>Drink logged!</h1><p style="margin:6px 0 0;color:#E9DFD3">' + (newOnes.length ? newOnes.length + " new stamp" + (newOnes.length === 1 ? "" : "s") + " in your passport" : "Saved to your journal") + "</p></div>" +
       (newOnes.length ? '<div class="new fd">' + newOnes.slice(0, 4).map(function (s, i) { return stampBtn(s[0], s[1], s[2], today(), i); }).join("") + "</div>" : "") +
       '<div class="fd" style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px"><button class="btn y block" data-act="cel-pass">See my passport</button><button class="btn block" style="background:none;color:#FFFBF4;border-color:#FFFBF4" data-act="cel-done">Back to journal</button></div>';
-    document.body.appendChild(c); c.querySelector("[data-act=cel-done]").focus();
+    document.body.appendChild(c); mark(); c.querySelector("[data-act=cel-done]").focus();
   }
 
   /* ---------- events ---------- */
@@ -563,10 +570,10 @@
       if (i1 >= 0) { if (a !== "syr-add") L1.splice(i1, 1); } else L1.push(nm1); F.recipe.syrup = L1.join(" + "); reLog();
       if (a !== "syr-off") { openSheet(vSyrPick()); $("#sheet .box").classList.add("pinkbox"); }
     }
-    else if (a === "syr-done") { var ty = $("#sy-name"); if (ty && ty.value.trim()) { var L3 = syrList(F.recipe.syrup), v3 = ty.value.replace(/\s*\+\s*/g, " and ").trim(); if (L3.indexOf(v3) < 0) L3.push(v3); F.recipe.syrup = L3.join(" + "); reLog(); } closeSheet(); }
+    else if (a === "syr-done") { var ty = $("#sy-name"); if (ty && ty.value.trim()) { var L3 = syrList(F.recipe.syrup), v3 = ty.value.replace(/\s*\+\s*/g, " and ").trim(); if (L3.indexOf(v3) < 0) L3.push(v3); F.recipe.syrup = L3.join(" + "); reLog(); } closeSheet(); unmark(); }
     else if (a === "syr-new") { var tn = $("#sy-name").value.trim(); closeSheet(); BACKLOG = true; SF = { name: tn }; go("#syrup"); }
     else if (a === "ph-del") { F.photos = F.photos.filter(function (x) { return x !== b.dataset.id; }); reLog(); }
-    else if (a === "ph-open") { var big = document.createElement("div"); big.className = "bigph"; big.innerHTML = '<img alt="Photo of this drink" data-ph="' + esc(b.dataset.id) + '"><button type="button" class="rbtn" aria-label="Close photo">✕</button>'; big.onclick = function () { big.remove(); }; document.body.appendChild(big); BC.photos.fill(big); big.querySelector("button").focus(); }
+    else if (a === "ph-open") { var big = document.createElement("div"); big.className = "bigph"; big.innerHTML = '<img alt="Photo of this drink" data-ph="' + esc(b.dataset.id) + '"><button type="button" class="rbtn" aria-label="Close photo">✕</button>'; big.onclick = function () { big.remove(); if (!$("#sheet")) unmark(); }; document.body.appendChild(big); BC.photos.fill(big); big.querySelector("button").focus(); }
     else if (a === "av" || a === "av-pre" || a === "av-ex") {
       if (a === "av") W.av[b.dataset.k] = b.dataset.v; else if (a === "av-pre") W.av = JSON.parse(JSON.stringify(BC.CHARACTERS[+b.dataset.v][1]));
       else { var xi = W.av.ex.indexOf(b.dataset.v); if (xi >= 0) W.av.ex.splice(xi, 1); else W.av.ex.push(b.dataset.v); }
@@ -584,7 +591,7 @@
     else if (a === "new-vol") { DB.vols = DB.vols || []; DB.vols.push({ at: Date.now(), date: DB.goldAt || today() }); delete DB.goldAt; save(); var c5 = $("#cel"); if (c5) c5.remove(); go("#passport"); toast("Passport no. " + (DB.vols.length + 1) + " is ready!"); }
     else if (a === "syr-open") { var so = DB.syrups.filter(function (x) { return x.id === b.dataset.id; })[0]; if (so) openSheet(vSyrup(so)); }
     else if (a === "syr-edit") { closeSheet(); SF = null; go("#syrup/" + b.dataset.id); }
-    else if (a === "syr-del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } DB.syrups = DB.syrups.filter(function (x) { return x.id !== b.dataset.id; }); save(); again(); toast("Deleted"); }
+    else if (a === "syr-del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } DB.syrups = DB.syrups.filter(function (x) { return x.id !== b.dataset.id; }); save(); again(); unmark(); toast("Deleted"); }
     else if (a === "syr-save") {
       if (!(SF.name || "").trim()) { toast("Give your syrup a name first."); return; }
       var lines = function (t) { return (t || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }, old = DB.syrups.filter(function (x) { return x.id === SF.id; })[0], sy = old || { id: uid(), created: Date.now() };
@@ -607,8 +614,8 @@
     }
     else if (a === "open") { var en = DB.entries.filter(function (x) { return x.id === b.dataset.id; })[0]; if (en) openSheet(vEntry(en)); }
     else if (a === "edit") { closeSheet(); F = null; go("#log/" + b.dataset.id); }
-    else if (a === "favtoggle") { DB.entries.forEach(function (x) { if (x.id === b.dataset.id) x.fav = !x.fav; }); save(); route(); }
-    else if (a === "del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } var gone = DB.entries.filter(function (x) { return x.id === b.dataset.id; })[0]; DB.entries = DB.entries.filter(function (x) { return x.id !== b.dataset.id; }); save(); if (gone) BC.photos.del(gone.photos || []).catch(function () {}); route(); toast("Deleted"); }
+    else if (a === "favtoggle") { DB.entries.forEach(function (x) { if (x.id === b.dataset.id) x.fav = !x.fav; }); save(); route(); unmark(); }
+    else if (a === "del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } var gone = DB.entries.filter(function (x) { return x.id === b.dataset.id; })[0]; DB.entries = DB.entries.filter(function (x) { return x.id !== b.dataset.id; }); save(); if (gone) BC.photos.del(gone.photos || []).catch(function () {}); route(); unmark(); toast("Deleted"); }
     else if (a === "ptab") { PT = b.dataset.v; route(); }
     else if (a === "stamp") {
       var kind = b.dataset.kind, name = b.dataset.name, S = stampsOf(DB.entries), d = S[kind][name];
@@ -616,7 +623,7 @@
       openSheet('<div style="display:flex;gap:14px;align-items:center"><div class="stamp' + (d ? "" : " no") + '" style="pointer-events:none">' + stampSVG((catalog(kind).filter(function (x) { return x[0] === name; })[0] || [0, "cup"])[1], !!d, -6) + '</div><div><h2 style="font-size:22px">' + esc(name) + "</h2><p style=\"margin:4px 0 0\">" + (d ? "Stamped on " + nice(d) + "." : esc(how) + ", then log it to earn this stamp.") + '</p></div></div><div class="two" style="margin-top:14px">' + (d ? "" : '<button class="btn y" data-act="go-log">+ Log a drink</button>') + '<button class="btn" data-act="close">Close</button></div>');
     }
     else if (a === "go-log") { closeSheet(); F = null; go("#log"); }
-    else if (a === "close") closeSheet();
+    else if (a === "close") { closeSheet(); unmark(); }
     else if (a === "export") {
       var ids = []; DB.entries.forEach(function (x) { ids = ids.concat(x.photos || []); });
       Promise.all(ids.map(function (id) { return BC.photos.get(id).catch(function () {}); })).then(function (us) {
@@ -625,9 +632,9 @@
         l.href = url; l.download = "brewscool-backup-" + today() + ".json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); toast("Backup file saved");
       });
     }
-    else if (a === "cel-pass" || a === "cel-done") { var c = $("#cel"); if (c) c.remove(); if (a === "cel-pass") go("#passport"); }
+    else if (a === "cel-pass" || a === "cel-done") { var c = $("#cel"); if (c) c.remove(); if (a === "cel-pass") go("#passport"); else unmark(); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var bp = $(".bigph"); if (bp) { bp.remove(); return; } var c = $("#cel"); if (c) c.remove(); closeSheet(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var bp = $(".bigph"); if (bp) { bp.remove(); return; } if (overlay()) { var c = $("#cel"); if (c) c.remove(); closeSheet(); unmark(); } } });
   window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { var nm = d.prefill && d.prefill.name; logWith(function (f) { if (nm) f.drink = nm; }); } });
   window.addEventListener("hashchange", function () { if (/^#import=/.test(location.hash)) hashImport().then(route); else route(); });
 

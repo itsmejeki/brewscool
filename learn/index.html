@@ -19,9 +19,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23F4EFE6'/%3E%3Ccircle cx='26' cy='28' r='18' fill='%23FFC63D'/%3E%3Cg fill='none' stroke='%232A1E1A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10,30 H34 V34 C34 40 30 43 22 43 C14 43 10 40 10 34Z' fill='%23FFFBF4'/%3E%3Cpath d='M34,32 C40,32 40,39 33,39'/%3E%3Cpath d='M6,44 H38'/%3E%3Cpath d='M16,26 c-3,-3 3,-5 0,-8 M24,26 c-3,-3 3,-5 0,-8'/%3E%3Cg transform='rotate%28-12 26 10%29'%3E%3Cpath d='M26,3 L42,8 L26,13 L10,8Z' fill='%232A1E1A'/%3E%3Cpath d='M42,8 V15'/%3E%3C/g%3E%3C/g%3E%3Ccircle cx='43' cy='14' r='2.3' fill='%23F07A5F' stroke='%232A1E1A' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23F4EFE6'/%3E%3Ccircle cx='26' cy='28' r='18' fill='%23FFC63D'/%3E%3Cg fill='none' stroke='%232A1E1A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10,30 H34 V34 C34 40 30 43 22 43 C14 43 10 40 10 34Z' fill='%23FFFBF4'/%3E%3Cpath d='M34,32 C40,32 40,39 33,39'/%3E%3Cpath d='M6,44 H38'/%3E%3Cpath d='M16,26 c-3,-3 3,-5 0,-8 M24,26 c-3,-3 3,-5 0,-8'/%3E%3Cg transform='rotate%28-12 26 10%29'%3E%3Cpath d='M26,3 L42,8 L26,13 L10,8Z' fill='%232A1E1A'/%3E%3Cpath d='M42,8 V15'/%3E%3C/g%3E%3C/g%3E%3Ccircle cx='43' cy='14' r='2.3' fill='%23F07A5F' stroke='%232A1E1A' stroke-width='1.6'/%3E%3C/svg%3E">
 <title>Brew’s Cool — Coffee &amp; Tea School</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/fonts.css">
 <style>
 :root{
   --bg:#ECEBE6; --paper:#F9F8F5; --ink:#25211E; --ink2:#57504A; --muted:#847C74;
@@ -3280,7 +3278,7 @@ function art(a,topic){const f=ART[a.k];return frame(f?f(a):'',TINT[topic])}
 
 /* ================= CONTENT ================= */
 const TOPICS=[
-{id:'history',title:'History & Origin',short:'History',blurb:'From a legend in Ethiopia to the coffee bar you work in today.',cover:{k:'legend'},items:[
+{id:'history',title:'History & Origin',short:'History',blurb:'From a legend in Ethiopia to the cup in your hand today.',cover:{k:'legend'},items:[
  {g:'Where it began',id:'kaldi',name:'Kaldi & the dancing goats',tag:'Ethiopia · the legend',art:{k:'legend'},
   facts:[['Where','Ethiopia (Kaffa region)'],['When','Legend says ~850 AD'],['Fun fact','Wild coffee forests still grow there']],
   basics:`<p>The most famous coffee story: a goat herder named <b>Kaldi</b> noticed his goats were full of energy, almost dancing, after nibbling red cherries from a shrub. He brought the cherries to a local monastery, and the monks found the drink kept them awake through long evening prayers.</p><p>Whether or not Kaldi was real, coffee (<i>Coffea arabica</i>) truly originates in the forests of southwestern Ethiopia.</p>`,
@@ -6351,7 +6349,7 @@ let JSRC=null;
 function journalDoc(jv){
   if(JSRC===null){const t=document.getElementById('journal-src');JSRC=t?t.innerHTML:''}
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
-   '<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">'+
+   '<link href="../css/fonts.css" rel="stylesheet">'+
    '<script>window.__jview='+JSON.stringify(jv||'journal')+';window.__jprefill='+JSON.stringify(state.jprefill||null).replace(/</g,'\\u003c')+';window.__jopen='+JSON.stringify(state.jopen||null)+';window.claude={use:function(n){if(n==="artifact")return Promise.resolve(null);try{var p=parent.claude;return p&&typeof p.use==="function"?p.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}}};<\/script>'+
    '</head><body>'+JSRC+journalLineJS()+journalTopJS()+'</body></html>';
 }
