@@ -1,0 +1,92 @@
+/* reward animations: new stamps, milestone, page finished, golden passport */
+#cel h2{font:800 32px/1.08 'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+#cel p{margin:0}
+#cel .sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px 88px;text-align:center;overflow:hidden}
+#cel .gpaper{background-color:#FBF6EC;background-image:linear-gradient(#E9DFCF 1px,transparent 1px),linear-gradient(90deg,#E9DFCF 1px,transparent 1px);background-size:22px 22px}
+#cel .go{position:absolute;left:20px;right:20px;bottom:22px;min-height:52px;border:1.5px solid var(--ink);border-radius:99px;background:var(--ink);color:#FFFBF4;font-weight:700;z-index:9}
+#cel .card{position:relative;width:100%;background:#FFFBF4;border:1.5px solid var(--ink);border-radius:20px;box-shadow:3px 4px 0 var(--ink);padding:16px 12px}
+#cel .card b{font:800 20px/1.1 'Bricolage Grotesque',system-ui,sans-serif;display:block;margin-bottom:12px}
+#cel .st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 5px}
+#cel .st div{position:relative;font-size:10.5px;font-weight:600;line-height:1.15}
+#cel .st svg{width:100%;display:block}
+#cel .fade{animation:cz-fade .4s both var(--d,0s)}
+@keyframes cz-fade{from{opacity:0;transform:translateY(12px)}}
+@keyframes cz-thunk{0%{transform:scale(3) rotate(30deg);opacity:0}55%{opacity:1;transform:scale(.88) rotate(-6deg)}75%{transform:scale(1.08)}}
+@keyframes cz-spark{0%{opacity:1;transform:scale(.2)}65%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg)}}
+#cel .spk{position:absolute;left:50%;top:50%;width:0;height:0;z-index:5}
+#cel .spk i{position:absolute;width:12px;height:12px;margin:-6px;border:1.5px solid var(--ink);opacity:0;animation:cz-spark .8s var(--d) ease-out forwards}
+#cel .nw{position:absolute;inset:0 0 auto;animation:cz-thunk .45s var(--d) cubic-bezier(.3,1.4,.5,1) both}
+#cel .shake{animation:cz-nudge .16s 3 ease-out}
+#cel .s1 .card{animation:cz-nudge .2s .72s,cz-nudge2 .2s 1.27s,cz-nudge .2s 1.82s}
+@keyframes cz-nudge{45%{transform:translateY(5px) rotate(.7deg)}}
+@keyframes cz-nudge2{45%{transform:translateY(5px) rotate(-.7deg)}}
+#cel .s2{background:#FFC63D;justify-content:flex-start;padding-top:40px}
+#cel .rays{position:absolute;left:50%;top:58%;width:1100px;height:1100px;margin:-550px;border-radius:50%;background:repeating-conic-gradient(rgba(255,251,244,.45) 0 12deg,transparent 12deg 24deg);animation:cz-spin 26s linear infinite,cz-grow .7s ease-out}
+@keyframes cz-spin{to{transform:rotate(360deg)}}
+@keyframes cz-grow{from{opacity:0;scale:.2}}
+#cel .s2>*{position:relative}
+#cel .s2>.rays,#cel .s2>.go{position:absolute}
+#cel .who{position:absolute!important;left:50%;bottom:78px;z-index:1;width:min(84%,310px);margin-left:max(-42%,-155px);animation:cz-popup .8s .15s cubic-bezier(.25,1.3,.45,1) both}
+#cel .who svg{width:100%;height:auto;display:block}
+#cel .who .bob{animation:cz-bob .55s 1.25s ease-out}
+@keyframes cz-popup{0%{transform:translateY(105%)}60%{transform:translateY(-5%) scale(.97,1.05)}80%{transform:translateY(2%) scale(1.04,.96)}}
+@keyframes cz-bob{30%{transform:translateY(7px) scale(1.03,.97)}65%{transform:translateY(-5px)}}
+#cel .bdg{position:absolute!important;right:5%;top:25%;width:122px;transform:rotate(9deg);animation:cz-drop .8s .95s cubic-bezier(.3,1.2,.5,1) both;z-index:4}
+@keyframes cz-drop{0%{transform:translateY(-420px) rotate(-30deg)}55%{transform:translateY(12px) rotate(16deg)}78%{transform:translateY(-8px) rotate(4deg)}}
+#cel .s2:after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;background:#8A5A3B;border-top:2px solid var(--ink);z-index:3}
+#cel .s2 .go{background:#FFC63D;color:var(--ink)}
+#cel .s3 .st div{animation:cz-wave .5s calc(.35s + var(--i)*.055s) ease-out both}
+@keyframes cz-wave{35%{transform:translateY(-13px) scale(1.12)}70%{transform:translateY(2px) scale(.97)}}
+#cel .s3 .card{animation:cz-press .45s 2.02s ease-out}
+@keyframes cz-press{25%{transform:scale(.94) rotate(-1.2deg)}60%{transform:scale(1.02)}}
+#cel .seal{position:absolute;left:50%;top:50%;width:176px;height:176px;margin:-80px -88px;animation:cz-seal 1s 1.35s cubic-bezier(.45,.05,.6,1) both;z-index:4;filter:drop-shadow(3px 5px 0 rgba(42,30,26,.35))}
+#cel .seal svg{width:100%;display:block}
+@keyframes cz-seal{0%{opacity:0;transform:scale(3.4) rotate(-520deg)}25%{opacity:1}70%{transform:scale(1.35) rotate(0)}82%{transform:scale(.88)}}
+#cel .s3 .st{animation:cz-dim .3s 1.9s both}
+@keyframes cz-dim{from{opacity:1}to{opacity:.4}}
+#cel .s4{background:#3A2A24;color:#FFFBF4;justify-content:flex-start;padding-top:34px;gap:14px}
+#cel .pp{position:relative;width:176px;height:236px;perspective:1100px;flex:none;animation:cz-center 2.9s .25s both}
+@keyframes cz-center{0%{transform:translate(88px,120px);animation-timing-function:ease-in-out}35%,82%{transform:translate(0,120px);animation-timing-function:ease-in-out}}
+#cel .fl{position:absolute;inset:0;transform-style:preserve-3d;animation:cz-flip 1.3s 1.45s cubic-bezier(.5,0,.4,1) both}
+@keyframes cz-flip{0%{transform:scaleX(1)}25%{transform:scaleX(0)}50%{transform:scaleX(1) translateY(-16px)}75%{transform:scaleX(0) translateY(-8px)}100%{transform:none}}
+#cel .base,#cel .leaf,#cel .leaf>div,#cel .gold{position:absolute;inset:0;border:2px solid var(--ink);border-radius:6px 16px 16px 6px}
+#cel .base{background:#FFFBF4;padding:16px 12px;animation:cz-gone 0s 1.77s both}
+@keyframes cz-gone{from{opacity:1}to{opacity:0}}
+#cel .leaf{border:0;transform-origin:0 50%;transform-style:preserve-3d;animation:cz-shut 1s .25s ease-in-out both,cz-hide 0s 1.77s both}
+@keyframes cz-hide{from{visibility:visible}to{visibility:hidden}}
+@keyframes cz-shut{from{transform:rotateY(-180deg)}}
+#cel .leaf>div{backface-visibility:hidden}
+#cel .inn{background:#FFF3CF;transform:rotateY(180deg);padding:16px 12px}
+#cel .cov{background:#8A5A3B;display:grid;place-items:center;color:#FFE7A3;font:800 17px/1.2 'Bricolage Grotesque',system-ui,sans-serif}
+#cel .gold{background:#FFC63D;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:800 17px/1.2 'Bricolage Grotesque',system-ui,sans-serif;overflow:hidden;animation:cz-here 0s 1.77s both}
+@keyframes cz-here{from{opacity:0}to{opacity:1}}
+#cel .gold:after{content:"";position:absolute;inset:-20% auto -20% -60%;width:40%;background:rgba(255,255,255,.65);transform:rotate(18deg);animation:cz-shine .8s 2.8s ease-in-out both}
+@keyframes cz-shine{to{left:130%}}
+#cel .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#cel .mini svg{width:100%;display:block}
+#cel .cf{position:absolute;top:-24px;width:11px;height:15px;border:1.5px solid var(--ink);animation:cz-fall var(--t) var(--d) linear both;z-index:6}
+@keyframes cz-fall{from{transform:none}to{transform:translate(var(--x),860px) rotate(var(--r))}}
+#cel .cert{position:relative;z-index:7;width:100%;background:#FFFBF4;color:var(--ink);border:2px solid var(--ink);outline:3px solid #FFC63D;border-radius:14px;padding:14px;animation:cz-up .7s 3.5s cubic-bezier(.25,1.25,.45,1) both;font-size:14px}
+#cel .cert strong{font:800 24px/1.15 'Bricolage Grotesque',system-ui,sans-serif;display:block}
+#cel .seals{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#cel .seals svg{width:38px}
+@keyframes cz-up{from{transform:translateY(520px) rotate(5deg)}}
+#cel .s4 .go{background:#FFC63D;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#cel *,#cel *::before,#cel *::after{animation:none!important}
+#cel .cf{display:none}
+#cel .base,#cel .leaf{visibility:hidden}
+#cel .s3 .st{opacity:.4}
+}
+#cel.scene{padding:0;background:none}
+#cel .sc{padding-bottom:calc(150px + var(--safe-b))}
+#cel .acts{position:absolute;left:20px;right:20px;bottom:calc(18px + var(--safe-b));z-index:9;display:flex;flex-direction:column;gap:10px;align-items:center}
+#cel .acts .btn{width:100%;max-width:380px;min-height:52px;font-size:16px}
+#cel .s2:after{height:calc(150px + var(--safe-b))}
+#cel .who{bottom:calc(132px + var(--safe-b))}
+#cel .s2>.acts{position:absolute}
+#cel .sc h2{color:inherit}#cel .sc{color:#2A1E1A}#cel .s4{color:#FFFBF4}
+#cel .card{max-width:420px}#cel .cert{max-width:380px;color:#2A1E1A}
+@media(max-height:700px){#cel .who{width:240px;margin-left:-120px}#cel .s4 .pp{zoom:.75}#cel .s2{padding-top:22px}}
+#cel .st.many{grid-template-columns:repeat(7,minmax(0,1fr))}
+#cel .acts .btn{color:#2A1E1A}
+#cel .s4 .acts{gap:6px}

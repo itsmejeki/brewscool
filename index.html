@@ -14,8 +14,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/rewards.css">
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="logo"><div class="hit"><svg class="cup" viewBox="0 0 96 96"><circle class="shade" cx="50" cy="52" r="36" fill="#FFC63D"/><g fill="none" stroke="#2A1E1A" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22,50 H66 V58 C66,70 58,76 44,76 C30,76 22,70 22,58Z" fill="#FFFBF4"/><path d="M66,54 C77,54 77,68 64,68"/><path d="M14,82 H74"/><g class="steam"><path d="M34,42 c-5,-5 5,-9 0,-14"/><path d="M47,42 c-5,-5 5,-9 0,-14"/></g><g class="stp"><g transform="rotate(-14 72 28)"><circle cx="72" cy="28" r="15" fill="#F07A5F"/><circle cx="72" cy="28" r="10.5" stroke="#FFFBF4" stroke-width="2.2" stroke-dasharray="3 3"/><path d="M66,28.5 l4,4 l8,-8.5" stroke="#FFFBF4" stroke-width="3.4"/></g></g></g></svg></div><i style="--x:120px;--y:0px;background:#F07A5F;border-radius:50%"></i><i style="--x:139px;--y:51px;background:#FFC63D;border-radius:3px"></i><i style="--x:135px;--y:113px;background:#8FD3A8;border-radius:3px"></i><i style="--x:60px;--y:104px;background:#7CC4E8;border-radius:50%"></i><i style="--x:26px;--y:146px;background:#F2A0C0;border-radius:3px"></i><i style="--x:-31px;--y:173px;background:#F07A5F;border-radius:3px"></i><i style="--x:-60px;--y:104px;background:#FFC63D;border-radius:50%"></i><i style="--x:-113px;--y:95px;background:#8FD3A8;border-radius:3px"></i><i style="--x:-165px;--y:60px;background:#7CC4E8;border-radius:3px"></i><i style="--x:-120px;--y:0px;background:#F2A0C0;border-radius:50%"></i><i style="--x:-139px;--y:-51px;background:#F07A5F;border-radius:3px"></i><i style="--x:-135px;--y:-113px;background:#FFC63D;border-radius:3px"></i><i style="--x:-60px;--y:-104px;background:#8FD3A8;border-radius:50%"></i><i style="--x:-26px;--y:-146px;background:#7CC4E8;border-radius:3px"></i><i style="--x:31px;--y:-173px;background:#F2A0C0;border-radius:3px"></i><i style="--x:60px;--y:-104px;background:#F07A5F;border-radius:50%"></i><i style="--x:113px;--y:-95px;background:#FFC63D;border-radius:3px"></i><i style="--x:165px;--y:-60px;background:#8FD3A8;border-radius:3px"></i></div><p class="tag"><span>Taste it.</span><span>Log it.</span><span>Collect it.</span></p></div>
+<script>
+/* opening animation: the full one the first time, about a second after that; tap to skip */
+(function () {
+  var el = document.getElementById("intro"), seen, shown; try { seen = localStorage.getItem("brewscool:intro"); shown = sessionStorage.getItem("brewscool:intro"); localStorage.setItem("brewscool:intro", "1"); sessionStorage.setItem("brewscool:intro", "1"); } catch (e) {}
+  if (shown || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { el.remove(); return; }
+  el.className = seen ? "play quick" : "play"; var out = function () { if (!el) return; var x = el; el = null; x.classList.add("out"); setTimeout(function () { x.remove(); }, 380); };
+  el.addEventListener("click", out); setTimeout(out, seen ? 1050 : 3300);
+})();
+</script>
 <main class="wrap" id="view" aria-live="polite"></main>
 <div id="learnwrap" hidden></div>
 <nav class="nav" aria-label="Main">
@@ -30,6 +41,9 @@
 <script src="js/data.js"></script>
 <script src="js/tries.js"></script>
 <script src="js/beans.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/rewards.js"></script>
+<script src="js/photos.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

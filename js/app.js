@@ -15,9 +15,9 @@
 
   /* ---------- storage ---------- */
   var DB = { entries: [], syrups: [], finished: {}, v: 1 };
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && Array.isArray(o.entries)) DB = o; } catch (e) {} if (!Array.isArray(DB.syrups)) DB.syrups = []; if (!DB.finished) DB.finished = {}; DB.entries.forEach(fill); }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && Array.isArray(o.entries)) DB = o; } catch (e) {} if (!Array.isArray(DB.syrups)) DB.syrups = []; if (!DB.finished) DB.finished = {}; DB.entries.forEach(fill); if (!DB.me) DB.me = null; }
   /* older tastings may miss newer fields */
-  function fill(e) { e.coffee = e.coffee || {}; e.place = e.place || {}; e.recipe = e.recipe || {}; e.score = e.score || {}; e.flavors = e.flavors || []; return e; }
+  function fill(e) { e.coffee = e.coffee || {}; e.place = e.place || {}; e.recipe = e.recipe || {}; e.score = e.score || {}; e.flavors = e.flavors || []; e.photos = Array.isArray(e.photos) ? e.photos : []; return e; }
   function has(o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; } catch (e) { toast("Couldn’t save on this phone. Is storage full?"); return false; } }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -40,13 +40,14 @@
   /* ---------- stamps ---------- */
   function methodOf(e) {
     var keys = [(e.method || "").toLowerCase(), (e.drink || "").toLowerCase()];
-    for (var i = 0; i < BC.METHODS.length; i++) { var m = BC.METHODS[i]; for (var k = 0; k < keys.length; k++) if (keys[k] && m[2].indexOf(keys[k]) >= 0) return m[0]; }
+    for (var i = 0; i < BC.METHODS.length; i++) { var m = BC.METHODS[i]; for (var k = 0; k < keys.length; k++) if (keys[k] && (m[0].toLowerCase() === keys[k] || m[2].indexOf(keys[k]) >= 0)) return m[0]; }
     return "";
   }
   function drinkOf(e) { var d = (e.drink || "").toLowerCase(); for (var i = 0; i < BC.DRINKS.length; i++) if (BC.DRINKS[i].toLowerCase() === d) return BC.DRINKS[i]; return ""; }
   function stampsOf(list) {
     var S = { methods: {}, drinks: {}, origins: {}, processes: {} };
-    list.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
+    var since = DB.vols && DB.vols.length ? DB.vols[DB.vols.length - 1].at : 0;
+    list.filter(function (e) { return !since || (e.created || 0) > since; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
       var m = methodOf(e), d = drinkOf(e), o = e.coffee && e.coffee.origin, p = e.coffee && e.coffee.process;
       if (m && !S.methods[m]) S.methods[m] = e.date;
       if (d && !S.drinks[d]) S.drinks[d] = e.date;
@@ -56,6 +57,10 @@
     return S;
   }
   var count = function (S) { return Object.keys(S.methods).length + Object.keys(S.drinks).length + Object.keys(S.origins).length + Object.keys(S.processes).length; };
+  var PAGES = [["methods", "Brew methods"], ["drinks", "Drinks"], ["origins", "Origins"], ["processes", "Process"]];
+  var TOTAL = BC.METHODS.length + BC.DRINKS.length + BC.ORIGINS.length + BC.PROCESSES.length;
+  function rankOf(n) { var r = "New taster"; BC.MILESTONES.forEach(function (m) { if (n >= m.n) r = m.name; }); return n >= TOTAL ? "Golden" : r; }
+  function pageDone(S, k) { return Object.keys(S[k]).length >= catalog(k).length; }
   function stampSVG(icon, got, rot) {
     var ring = got ? "#8A5A3B" : "#B3A397", ink = got ? "#6B4530" : "#C9BCB1";
     return '<svg viewBox="0 0 64 64" aria-hidden="true" style="transform:rotate(' + (got ? rot : 0) + 'deg)"><circle cx="32" cy="32" r="29" fill="' + (got ? "#F6E7D2" : "none") + '" stroke="' + ring + '" stroke-width="2.6"' + (got ? "" : ' stroke-dasharray="5 4"') + '/>' +
@@ -79,7 +84,11 @@
   function stars(r) { if (!r) return '<span class="small muted">Not rated</span>'; var f = Math.floor(r), h = r - f >= .5, s = ""; for (var i = 0; i < 5; i++) s += i < f ? "★" : (i === f && h ? "½" : "☆"); return '<span class="stars" aria-label="' + r + ' of 5 stars">' + s + "</span>"; }
   function title(e) { return e.drink || e.coffee.name || "Tasting"; }
   function sub(e) { var a = [e.setting === "cafe" ? (e.place.name || "Café") : e.setting === "home" ? "Home" : (e.place.name || "Somewhere else")]; if (e.coffee.name && e.drink) a.push(e.coffee.name); if (e.flavors.length) a.push(e.flavors.slice(0, 2).join(", ")); return a.join(" · "); }
-  function row(e) { return '<button type="button" class="row" data-act="open" data-id="' + e.id + '">' + (e.fav ? '<span class="heart" aria-label="Favorite">♥</span>' : "") + '<span class="mid"><b>' + esc(title(e)) + "</b><span>" + esc(nice(e.date) + " · " + sub(e)) + "</span></span>" + stars(e.rating) + "</button>"; }
+  function thumb(e) { return e.photos && e.photos.length ? '<span class="th" data-phbox><img alt="" data-ph="' + esc(e.photos[0]) + '"></span>' : ""; }
+  function avSVG(size, label) { return BC.avatar(DB.me && DB.me.av, size, label); }
+  function meBtn() { return DB.me && DB.me.av ? '<a class="avbtn" href="#me" aria-label="My profile">' + avSVG(52) + "</a>" : '<a class="mebtn" href="#me" aria-label="My profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Me</a>'; }
+  function taste() { var t = DB.me && DB.me.taste; return t && ((t.flavors || []).length || (t.roast && t.roast !== "Not sure") || (t.drink || []).length) ? t : null; }
+  function row(e) { return '<button type="button" class="row" data-act="open" data-id="' + e.id + '">' + (e.fav ? '<span class="heart" aria-label="Favorite">♥</span>' : "") + thumb(e) + '<span class="mid"><b>' + esc(title(e)) + "</b><span>" + esc(nice(e.date) + " · " + sub(e)) + "</span></span>" + stars(e.rating) + "</button>"; }
   function sorted() { return DB.entries.slice().sort(function (a, b) { return a.date === b.date ? (b.created || 0) - (a.created || 0) : (a.date < b.date ? 1 : -1); }); }
   function weekStart(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x; }
   function streak() {
@@ -137,7 +146,15 @@
       var r = BC.ROASTS.indexOf(e.coffee.roast) + 1; if (r) { rs += r * w; rw += w; sig++; }
       if (/latte|cappuccino|cortado|flat white|macchiato|mocha/i.test(e.drink)) milk++;
     });
-    if (good.length < 2 || !sig) return null;
+    var ans = false;
+    if (good.length < 2 || !sig) {
+      var ts = taste(); if (!ts) return null; ans = true;
+      tg = {}; or = {}; pr = {}; rs = rw = 0; good = [1]; milk = (ts.drink || []).some(function (x) { return /Milky|little milk|Sweet/.test(x); }) ? 1 : 0;
+      var FT = { Chocolaty: ["cocoa"], Nutty: ["nuts"], Caramel: ["caramel", "brown sugar"], Fruity: ["berries", "stone fruit", "citrus"], Floral: ["jasmine", "black tea"], Earthy: ["spice", "smoky"] };
+      (ts.flavors || []).forEach(function (f) { (FT[f] || []).forEach(function (t) { tg[t] = 1; }); });
+      var rv = { Light: 1.5, Medium: 3, Dark: 4.6 }[ts.roast]; if (rv) { rs = rv; rw = 1; }
+      if (!rv && !Object.keys(tg).length) rs = milk ? 3.5 : 2.5, rw = 1;
+    }
     var max = function (o) { return Math.max.apply(null, [.001].concat(Object.keys(o).map(function (k) { return o[k]; }))); }, mt = max(tg), mo = max(or), mp = max(pr), tot = Object.keys(tg).reduce(function (a, k) { return a + tg[k]; }, 0) || 1, avg = rw ? rs / rw : 0;
     var tried = {}; DB.entries.forEach(function (e) { if (e.coffee.name) tried[e.coffee.name.trim().toLowerCase()] = 1; });
     var L = BC.BEANS.filter(function (b) { return !tried[b[0].toLowerCase()]; }).map(function (b) {
@@ -149,21 +166,21 @@
       if (milk * 2 >= good.length && b[8]) s += 6;
       return { b: b, s: s, why: why };
     }).filter(function (x) { return x.why.length; }).sort(function (a, b) { return b.s - a.s; });
-    var seen = {}, out = []; L.forEach(function (x) { if (out.length < 6 && !seen[x.b[1]]) { seen[x.b[1]] = 1; out.push(x); } });
+    var seen = {}, out = []; out.answers = ans; L.forEach(function (x) { if (out.length < 6 && !seen[x.b[1]]) { seen[x.b[1]] = 1; out.push(x); } });
     return out;
   }
   function roastName(b) { return BC.ROASTS[Math.min(5, Math.max(1, Math.round(b[2]))) - 1] + (b[10] ? " (est.)" : ""); }
   function pickMeta(b) { return [b[4], b[3], roastName(b)].filter(function (x) { return x && x !== "—"; }).join(" · "); }
   function pickCard() {
     var P = picks();
-    if (!P || !P.length) return '<section class="sec pick"><div class="mid"><span class="tag">Picked for you</span><b>Rate a few drinks first</b><span>Give 2 drinks you like a rating and some flavors, and a coffee to try will show up here.</span></div></section>';
+    if (!P || !P.length) return '<section class="sec pick"><div class="mid"><span class="tag">Picked for you</span><b>Tell us what you like</b><span>Answer 5 quick questions, or rate 2 drinks, and a coffee to try will show up here.</span><button class="btn" data-act="go" data-to="#taste" style="align-self:flex-start;color:#2A1E1A;margin-top:6px">Answer the questions</button></div></section>';
     var x = P[Math.round(+weekStart(new Date()) / 6048e5) % Math.min(3, P.length)], b = x.b;
-    return '<button type="button" class="sec pick" data-act="go" data-to="#picks">' + bagSVG("#FFC63D", 58) + '<span class="mid"><span class="tag">Picked for you</span><b>' + esc(b[0]) + "</b><span>" + esc(b[1] + " · " + pickMeta(b)) + "</span><span>Matches what you liked: " + esc(x.why.slice(0, 2).join(", ")) + '</span><span class="more">See all ' + P.length + " picks</span></span></button>";
+    return '<button type="button" class="sec pick" data-act="go" data-to="#picks">' + bagSVG("#FFC63D", 58) + '<span class="mid"><span class="tag">' + (P.answers ? "Picked from your answers" : "Picked for you") + '</span><b>' + esc(b[0]) + "</b><span>" + esc(b[1] + " · " + pickMeta(b)) + "</span><span>Matches what you like: " + esc(x.why.slice(0, 2).join(", ")) + '</span><span class="more">See all ' + P.length + " picks</span></span></button>";
   }
   function vPicks() {
     var P = picks() || [];
-    return back("Picked for you", "Based on the drinks you rated highest") + '<section class="sec">' + (P.map(function (x, i) { var b = x.b;
-      return '<article class="item"><div class="rowx">' + bagSVG(BAGC[i % 5]) + '<div class="mid"><b class="big">' + esc(b[0]) + '</b><span class="muted small">' + esc(b[1] + " · " + pickMeta(b)) + "</span><span>" + esc(b[5]) + '</span></div></div><div class="hint" style="border-color:#0F7F78">Matches what you liked: ' + esc(x.why.join(", ")) + '</div><div class="btnrow"><a class="btn y" href="' + esc(b[9]) + '" target="_blank" rel="noopener">See it at the roaster</a><button class="btn" data-act="pick-log" data-i="' + i + '">I tried it</button></div></article>'; }).join("") || '<div class="empty">Rate 2 drinks you like and add their flavors. Your picks will show up here.</div>') +
+    return back("Picked for you", P.answers ? "Based on your answers, until you rate 2 drinks" : "Based on the drinks you rated highest") + '<section class="sec">' + (P.map(function (x, i) { var b = x.b;
+      return '<article class="item"><div class="rowx">' + bagSVG(BAGC[i % 5]) + '<div class="mid"><b class="big">' + esc(b[0]) + '</b><span class="muted small">' + esc(b[1] + " · " + pickMeta(b)) + "</span><span>" + esc(b[5]) + '</span></div></div><div class="hint" style="border-color:#0F7F78">Matches what you like: ' + esc(x.why.join(", ")) + '</div><div class="btnrow"><a class="btn y" href="' + esc(b[9]) + '" target="_blank" rel="noopener">See it at the roaster</a><button class="btn" data-act="pick-log" data-i="' + i + '">I tried it</button></div></article>'; }).join("") || '<div class="empty">Answer a few questions in your profile, or rate 2 drinks. Your picks will show up here.</div>') +
       '</section><p class="small muted" style="text-align:center">Coffees come and go, so a roaster may be sold out. Want to choose by hand? Use the Find coffee tab.</p>';
   }
 
@@ -188,10 +205,10 @@
       '<section class="sec card" style="background:#FFF3CF"><div class="sechead"><h2>' + DOW[dd.getDay()] + ", " + nice(LD) + '</h2><span class="small">' + (dl.length ? plural(dl.length, "tasting") : "") + "</span></div>" + (dl.map(row).join("") || '<p style="margin:0">Nothing logged this day.</p>') +
       (dn.length ? '<div class="small"><b>New stamp' + (dn.length > 1 ? "s" : "") + ":</b> " + esc(dn.map(function (x) { return x[1]; }).join(", ")) + "</div>" : "") + '<button class="btn" data-act="day-log" data-v="' + LD + '" style="align-self:flex-start">+ Log a drink for this day</button></section>' + monthTiles(LM);
   }
-  function monthTiles(k) {
+  function monthTiles(k, home) {
     var mon = inMonth(k), p = groupBy(mon, placeKey).length, b = groupBy(mon.filter(function (e) { return e.coffee.name; }), bagKey).length;
     var tile = function (to, c, l, v) { return '<button type="button" class="stat" style="background:' + c + '" data-act="list" data-to="' + to + '" data-v="' + k + '"><small>' + l + " ›</small><b>" + v + "</b></button>"; };
-    return '<div class="stats">' + tile("#places", "#F9B6A4", "Places", plural(p, "café")) + tile("#bags", "#B9E3D8", "Coffee bags", plural(b, "bag")) + tile("#drinks", "#FFE08A", "Drinks", plural(mon.length, "cup")) + "</div>";
+    return '<div class="stats' + (home ? " four" : "") + '">' + tile("#places", "#F9B6A4", "Places", plural(p, "café")) + tile("#bags", "#B9E3D8", "Coffee bags", plural(b, "bag")) + tile("#drinks", "#FFE08A", "Drinks", plural(mon.length, "cup")) + (home ? '<button type="button" class="stat" style="background:#F7C6DA" data-act="go" data-to="#syrups"><small>Syrups ›</small><b>' + plural(DB.syrups.length, "recipe") + "</b></button>" : "") + "</div>";
   }
   function placeKey(e) { return e.setting === "cafe" ? (e.place.name || "").trim().toLowerCase() : ""; }
   var PIN = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2" aria-hidden="true" style="flex:none"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" fill="#F07A5F"/><circle cx="12" cy="9" r="2.5" fill="#FFFBF4"/></svg>';
@@ -224,7 +241,7 @@
   }
 
   /* ---------- syrups ---------- */
-  var SF = null;
+  var SF = null, BACKLOG = false;
   function ingLine(x) { return typeof x === "string" ? x : [String(x.amt || "").trim(), x.unit, x.item].filter(Boolean).join(" "); }
   function parseIng(l) { var m = l.trim().match(/^([\d.,\/½¼¾\s]+)\s*(g|kg|ml|l|oz|lb|tsp|tbsp|cups?|pinch)?\s+(.+)$/i); return m ? { amt: m[1].trim(), unit: m[2] || "", item: m[3] } : { amt: "", unit: "", item: l.trim() }; }
   function vSyrups() {
@@ -232,10 +249,10 @@
       return '<button type="button" class="item" data-act="syr-open" data-id="' + esc(s.id) + '" style="background:' + ["#FFE08A", "#F9B6A4", "#B9E3D8", "#CDE7F7", "#F7C6DA"][i % 5] + '"><b class="big">' + esc(s.name) + (s.fav ? ' <span class="heart">♥</span>' : "") + "</b>" + (s.desc ? "<span>" + esc(s.desc) + "</span>" : "") + '<span class="small">' + [s.rating ? stars(s.rating) : "", esc(s.shelfLife ? "Keeps " + s.shelfLife : "")].filter(Boolean).join(" · ") + "</span></button>"; }).join("") || '<div class="empty">Made a syrup you love? Save the recipe here so you can make it again.</div>') + "</section>";
   }
   function vSyrup(s) {
-    var used = DB.entries.filter(function (e) { return (e.recipe.syrup || "").toLowerCase().indexOf(s.name.toLowerCase()) >= 0; }).length, sec = function (t, h) { return h ? '<h3 style="margin:14px 0 4px;font-size:17px">' + t + "</h3>" + h : ""; };
+    var used = DB.entries.filter(function (e) { return (e.recipe.syrup || "").toLowerCase().indexOf(s.name.toLowerCase()) >= 0; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), sec = function (t, h) { return h ? '<h3 style="margin:14px 0 4px;font-size:17px">' + t + "</h3>" + h : ""; };
     return '<h2 style="font-size:24px">' + esc(s.name) + "</h2>" + (s.rating ? stars(s.rating) : "") + (s.desc ? '<p style="margin:6px 0">' + esc(s.desc) + "</p>" : "") +
       sec("Ingredients", (s.ingredients || []).length ? '<ul class="plain">' + s.ingredients.map(function (x) { return "<li>" + esc(ingLine(x)) + "</li>"; }).join("") + "</ul>" : "") + sec("Steps", (s.steps || []).length ? '<ol class="plain">' + s.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
-      sec("Good to know", [["Makes", s.yield], ["Keeps", s.shelfLife], ["Store in", s.storage], ["Good with", (s.pairs || []).join(", ")], ["Used in", used ? plural(used, "drink") : ""]].filter(function (x) { return x[1]; }).map(function (x) { return "<div><b>" + x[0] + ":</b> " + esc(x[1]) + "</div>"; }).join("")) + sec("Notes", s.notes ? '<p style="margin:0">' + esc(s.notes) + "</p>" : "") +
+      sec("Good to know", [["Makes", s.yield], ["Keeps", s.shelfLife], ["Store in", s.storage], ["Good with", (s.pairs || []).join(", ")], ["Used in", ""]].filter(function (x) { return x[1]; }).map(function (x) { return "<div><b>" + x[0] + ":</b> " + esc(x[1]) + "</div>"; }).join("")) + sec("Notes", s.notes ? '<p style="margin:0">' + esc(s.notes) + "</p>" : "") + sec("Drinks with this syrup", used.length ? '<div class="sec" style="margin:6px 0 0">' + used.slice(0, 8).map(row).join("") + "</div>" : "") +
       '<div class="two" style="margin-top:16px"><button class="btn y" data-act="syr-edit" data-id="' + esc(s.id) + '">Edit</button><button class="btn" data-act="syr-del" data-id="' + esc(s.id) + '">Delete</button></div><button class="btn block" style="margin-top:10px;min-height:46px;font-size:15px" data-act="close">Close</button>';
   }
   function vSyrupForm() {
@@ -254,18 +271,17 @@
     var m = BC.METHODS, got = m.filter(function (x) { return S.methods[x[0]]; }), next = m.filter(function (x) { return !S.methods[x[0]]; })[0];
     var preview = got.concat(m.filter(function (x) { return !S.methods[x[0]]; })).slice(0, 10);
     var favs = list.filter(function (e) { return e.fav; }).slice(0, 3);
-    var h = '<header class="top">' + LOGO() .replace('<svg class=""', '<svg width="48" height="48"') + '<div class="ttl"><b>Brew’s Cool</b><small>Taste it. Log it. Collect it.</small></div><a class="mebtn" href="#me" aria-label="Me: about, backup and syrups"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Me</a></header>';
+    var h = '<header class="top">' + LOGO() .replace('<svg class=""', '<svg width="48" height="48"') + '<div class="ttl"><b>Brew’s Cool</b><small>Taste it. Log it. Collect it.</small></div>' + meBtn() + '</header>';
     h += '<section class="sec"><div class="sechead small"><b>This week</b><span class="muted">' + wk + " drink" + (wk === 1 ? "" : "s") + " logged" + (st > 1 ? " · " + st + "-week streak" : "") + '</span><button class="link" data-act="month">Month</button></div><div class="week">' + days + "</div></section>";
     if (!list.length) {
-      h += '<section class="sec card taped" style="background:#FFC63D"><h2 style="font-size:22px">Log your first drink</h2><p style="margin:0">Every drink you log earns stamps for your passport: the brew method, the drink, the origin and the process.</p><button class="btn c" data-act="go" data-to="#log" style="align-self:flex-start">+ Log a drink</button><button class="link" data-act="go" data-to="#me" style="align-self:flex-start">Have a backup file? Import it</button></section>';
+      h += '<section class="sec card taped" style="background:#FFC63D"><h2 style="font-size:22px">Log your first drink</h2><p style="margin:0">Every drink you log earns stamps for your passport: the brew method, the drink, the origin and the process.</p><button class="btn c" data-act="go" data-to="#log" style="align-self:flex-start">+ Log a drink</button><button class="link" data-act="go" data-to="#backup" style="align-self:flex-start">Have a backup file? Import it</button></section>' + (taste() ? pickCard() : "");
     }
     else h += tryCard() + pickCard();
-    h += '<section class="sec card"><div class="sechead"><h2 style="font-size:22px">My coffee passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + count(S) + " stamps</button></div><div class=\"stamps\">" +
+    h += '<section class="sec card"><div class="sechead"><h2 style="font-size:22px">My coffee passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + "</button></div><div class=\"stamps\">" +
       preview.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="small">' + got.length + " of " + m.length + " brew methods" + (next ? " · next: " + esc(next[0]) : " · all collected!") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section>';
-    h += '<section class="sec"><h2>' + MONTHS[now.getMonth()] + ' so far</h2>' + monthTiles(mk) + '</section>';
+    h += '<section class="sec"><h2>' + MONTHS[now.getMonth()] + ' so far</h2>' + monthTiles(mk, true) + '</section>';
     if (favs.length) h += '<section class="sec"><div class="sechead"><h2><span class="heart">♥</span> Favorites</h2></div>' + favs.map(row).join("") + "</section>";
     if (list.length) h += '<section class="sec"><div class="sechead"><h2>Recent tastings</h2>' + (list.length > 5 ? '<button class="link" data-act="go" data-to="#all">See all ' + list.length + "</button>" : "") + "</div>" + list.slice(0, 5).map(row).join("") + "</section>";
-    h += '<section class="sec"><button type="button" class="item rowx" style="background:#F7C6DA" data-act="go" data-to="#syrups"><span class="mid"><b class="big">My syrups</b><span>' + (DB.syrups.length ? plural(DB.syrups.length, "recipe") + " saved" : "Save the recipes you make") + '</span></span><b aria-hidden="true">›</b></button></section>';
     return h;
   }
   function vAll() {
@@ -279,8 +295,18 @@
   try { QUICK = localStorage.getItem("brewscool:quick") !== "0"; } catch (e) {}
   var SCORES = [["aroma", "Aroma"], ["acidity", "Brightness"], ["sweetness", "Sweetness"], ["body", "Body"], ["flavor", "Flavor"], ["aftertaste", "Aftertaste"], ["balance", "Balance"]];
   function rateBtns(v) { return [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="' + (v >= n ? "on" : v >= n - .5 && v ? "on half" : "") + '" data-act="rate" data-v="' + n + '" aria-label="' + plural(n, "star") + '" aria-pressed="' + (Math.ceil(v) === n) + '">★</button>'; }).join(""); }
-  function blank() { return { id: null, date: today(), setting: "home", drink: "", method: "", rating: 0, fav: false, coffee: { name: "", roaster: "", origin: "", process: "", roast: "" }, place: { name: "", location: "" }, flavors: [], notes: "", serve: "", again: false, recipe: {}, score: {} }; }
+  function blank() { return { id: null, date: today(), setting: "home", drink: "", method: "", rating: 0, fav: false, coffee: { name: "", roaster: "", origin: "", process: "", roast: "" }, place: { name: "", location: "" }, flavors: [], notes: "", serve: "", again: false, recipe: {}, score: {}, photos: [] }; }
   function opts(list, v, ph) { return '<option value="">' + ph + "</option>" + list.map(function (x) { return "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>"; }).join(""); }
+  var BOTTLE = '<svg width="18" height="25" viewBox="0 0 40 56" aria-hidden="true"><path d="M15 4 H25 V14 C32 18 33 22 33 27 V48 Q33 52 29 52 H11 Q7 52 7 48 V27 C7 22 8 18 15 14Z" fill="#FFFBF4" stroke="#2A1E1A" stroke-width="3" stroke-linejoin="round"/><path d="M7.800 30 H32.200 V48 Q32.200 51 29 51 H11 Q7.800 51 7.800 48Z" fill="#F07A5F" stroke="#2A1E1A" stroke-width="2.400"/></svg>';
+  var CAM = '<svg width="23" height="23" viewBox="0 0 24 24" fill="#A9DBF2" stroke="#2A1E1A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.400" fill="#FFFBF4"/></svg>';
+  function syrList(t) { return (t || "").split(" + ").map(function (x) { return x.trim(); }).filter(Boolean); }
+  function vSyrPick() {
+    var on = syrList(F.recipe.syrup), mine = DB.syrups.map(function (x) { return x.name; }), more = on.filter(function (x) { return mine.indexOf(x) < 0; });
+    return '<div class="rowx" style="margin-bottom:14px">' + BOTTLE.replace('width="18" height="25"', 'width="32" height="45"') + '<div class="mid"><h2 style="font-size:24px">Any syrup in it?</h2><span>Tap the ones you used.</span></div><button type="button" class="rbtn" data-act="syr-done" aria-label="Close">✕</button></div>' +
+      (mine.length || more.length ? '<span class="flabel">My syrups</span><div class="chips" style="margin:6px 0 16px">' + mine.concat(more).map(function (x) { var o = on.indexOf(x) >= 0; return '<button type="button" class="chip" data-act="syr-tog" data-v="' + esc(x) + '" aria-pressed="' + o + '">' + (o ? "✓ " : "") + esc(x) + "</button>"; }).join("") + "</div>" : "") +
+      '<span class="flabel">Not on your list?</span><div class="field" style="margin:6px 0 10px"><label class="sr" for="sy-name">Syrup name</label><div style="display:flex;gap:8px"><input class="in" id="sy-name" placeholder="Type a name, e.g. Mocha" autocomplete="off"><button type="button" class="btn" data-act="syr-add">Add</button></div></div><button type="button" class="btn" data-act="syr-new" style="margin-bottom:16px">+ Save a new recipe</button><button type="button" class="btn d block" data-act="syr-done">Done</button>';
+  }
+  function reLog() { var y = scrollY; $("#view").innerHTML = vLog(); BC.photos.fill($("#view")); scrollTo(0, y); }
   function vLog() {
     var e = F, isQ = BC.QUICK_DRINKS.indexOf(e.drink) >= 0;
     var h = '<header class="top"><a class="rbtn" href="#journal" aria-label="Cancel">←</a><div class="ttl"><b>' + (e.id ? "Edit tasting" : "Log a drink") + '</b></div></header>';
@@ -289,9 +315,13 @@
     if (e.setting !== "home") { var cf = e.setting === "cafe"; h += '<section class="sec"><div class="field"><label for="f-pn">' + (cf ? "Café name" : "Name of the place") + '</label><input class="in" id="f-pn" data-f="place.name" value="' + esc(e.place.name) + '" autocomplete="off" list="' + (cf ? "dl-cafes" : "dl-others") + '" placeholder="' + (cf ? "" : "e.g. Work, a friend’s house, the park") + '"></div><div class="field"><label for="f-pl">' + (cf ? "Town or address (optional)" : "Location (optional)") + '</label><input class="in" id="f-pl" data-f="place.location" value="' + esc(e.place.location) + '" placeholder="Town or address"></div></section>'; }
     h += '<section class="sec"><span class="flabel">What did you have?</span><div class="chips">' + BC.QUICK_DRINKS.map(function (d) { return '<button type="button" class="chip" data-act="set" data-k="drink" data-v="' + esc(d) + '" aria-pressed="' + (e.drink === d) + '">' + esc(d) + "</button>"; }).join("") + '</div><div class="field"><label for="f-dr">Or type it</label><input class="in" id="f-dr" data-f="drink" value="' + (isQ ? "" : esc(e.drink)) + '" list="dl-drinks" placeholder="e.g. Flat White, Cafecito"></div><div class="seg two2">' + ["Hot", "Iced"].map(function (x) { return '<button type="button" data-act="serve" data-v="' + x + '" aria-pressed="' + (e.serve === x) + '">' + x + "</button>"; }).join("") + "</div></section>";
     h += '<section class="sec two"><div class="field"><label for="f-me">Brew method</label><select class="in" id="f-me" data-f="method">' + opts(BC.METHODS.map(function (m) { return m[0]; }), e.method, "Choose…") + '</select></div><div class="field"><label for="f-dt">Date</label><input class="in" type="date" id="f-dt" data-f="date" value="' + esc(e.date) + '" max="' + today() + '"></div></section>';
+    var sy = syrList(e.recipe.syrup);
+    h += '<section class="sec"><span class="flabel">Add to this log (optional)</span><div class="two"><button type="button" class="addb" data-act="syr-pick">' + BOTTLE + (sy.length ? "Syrup ✓" : "+ Syrup") + '</button><label class="addb" for="f-ph"' + (e.photos.length >= 2 ? ' data-full="1"' : "") + '>' + CAM + (e.photos.length ? "Photos " + e.photos.length + "/2" : "+ Photos") + '</label><input type="file" id="f-ph" accept="image/*" multiple class="sr"' + (e.photos.length >= 2 ? " disabled" : "") + "></div>" +
+      (sy.length ? '<div class="chips">' + sy.map(function (x) { return '<button type="button" class="chip" style="background:#F7C6DA" data-act="syr-off" data-v="' + esc(x) + '" aria-label="Remove ' + esc(x) + '">' + esc(x) + " ✕</button>"; }).join("") + "</div>" : "") +
+      (e.photos.length ? '<div class="phs">' + e.photos.map(function (id) { return '<div class="ph" data-phbox><img alt="Photo for this drink" data-ph="' + esc(id) + '"><button type="button" data-act="ph-del" data-id="' + esc(id) + '" aria-label="Remove photo"><span>✕</span></button></div>'; }).join("") + "</div>" : "") + "</section>";
     var tx = function (k, l, ph, dl) { return '<div class="field"><label for="f-' + k.replace(".", "") + '">' + l + '</label><input class="in" id="f-' + k.replace(".", "") + '" data-f="' + k + '" value="' + esc(e[k.split(".")[0]][k.split(".")[1]]) + '" placeholder="' + ph + '"' + (dl ? ' list="' + dl + '"' : "") + "></div>"; };
     if (!QUICK) h += '<section class="sec"><span class="flabel">The coffee (optional)</span><div class="two"><div class="field"><label for="f-cn">Name</label><input class="in" id="f-cn" data-f="coffee.name" value="' + esc(e.coffee.name) + '" list="dl-coffees"></div><div class="field"><label for="f-cr">Roaster</label><input class="in" id="f-cr" data-f="coffee.roaster" value="' + esc(e.coffee.roaster) + '" list="dl-roasters"></div></div><div class="two"><div class="field"><label for="f-co">Origin</label><select class="in" id="f-co" data-f="coffee.origin">' + opts(BC.ORIGINS.concat(["Blend"]), e.coffee.origin, "Not sure") + '</select></div><div class="field"><label for="f-cp">Process</label><select class="in" id="f-cp" data-f="coffee.process">' + opts(BC.PROCESSES, e.coffee.process, "Not sure") + '</select></div></div><div class="field"><label for="f-rr">Roast</label><select class="in" id="f-rr" data-f="coffee.roast">' + opts(BC.ROASTS, e.coffee.roast, "Not sure") + "</select></div></section>" +
-      '<section class="sec"><span class="flabel">Your recipe (optional)</span><div class="two">' + tx("recipe.dose", "Coffee (g)", "18") + tx("recipe.water", "Water or yield (g)", "36") + tx("recipe.grind", "Grind", "Fine, or your setting") + tx("recipe.grinder", "Grinder", "e.g. DF64") + tx("recipe.temp", "Temperature", "200°F") + tx("recipe.time", "Time", "28 secs") + tx("recipe.milk", "Milk", "Whole, oat…", "dl-milks") + tx("recipe.syrup", "Syrup or sweetener", "e.g. Vanilla", "dl-syrups") + "</div></section>" +
+      '<section class="sec"><span class="flabel">Your recipe (optional)</span><div class="two">' + tx("recipe.dose", "Coffee (g)", "18") + tx("recipe.water", "Water or yield (g)", "36") + tx("recipe.grind", "Grind", "Fine, or your setting") + tx("recipe.grinder", "Grinder", "e.g. DF64") + tx("recipe.temp", "Temperature", "200°F") + tx("recipe.time", "Time", "28 secs") + tx("recipe.milk", "Milk", "Whole, oat…", "dl-milks") + "</div></section>" +
       '<section class="sec"><span class="flabel">Tasting score (optional)</span><p class="small muted" style="margin:0">1 is low, 5 is high. Skip any you’re not sure about.</p><div class="scores">' + SCORES.map(function (x) { var v = e.score[x[0]] || 0; return '<div class="scr" role="group" aria-label="' + x[1] + '"><b>' + x[1] + "</b>" + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-act="score" data-k="' + x[0] + '" data-v="' + n + '" aria-pressed="' + (v >= n) + '" aria-label="' + n + ' of 5">' + n + "</button>"; }).join("") + "</div>"; }).join("") + "</div></section>";
     h += '<section class="sec"><span class="flabel" id="rl">How was it?</span><div class="rate" role="group" aria-labelledby="rl">' + rateBtns(e.rating) + '</div><span class="small muted">Tap the same star again for a half star.</span></section>';
     h += '<section class="sec"><span class="flabel">Flavors you noticed</span><div class="chips">' + BC.FLAVORS.map(function (f) { var on = e.flavors.map(function (x) { return x.toLowerCase(); }).indexOf(f.toLowerCase()) >= 0; return '<button type="button" class="chip" data-act="flavor" data-v="' + f + '" aria-pressed="' + on + '">' + f + "</button>"; }).join("") + '</div><div class="field"><label for="f-no">Notes (optional)</label><textarea class="in" id="f-no" data-f="notes" placeholder="What stood out? What would you change next time?">' + esc(e.notes) + "</textarea></div>" +
@@ -305,29 +335,71 @@
     var dd = {}; BC.DRINKS.forEach(function (d) { dd[d] = 1; });
     return h + dl("dl-others", others) + dl("dl-syrups", syr) + dl("dl-milks", { Whole: 1, "2%": 1, Oat: 1, Almond: 1, Soy: 1, Coconut: 1 }) + dl("dl-cafes", cafes) + dl("dl-coffees", coffees) + dl("dl-roasters", roasters) + dl("dl-drinks", dd);
   }
+  function milestones(n) {
+    var L = BC.MILESTONES.map(function (m) { return [m.n, m.name]; }).concat([[TOTAL, "Golden"]]), nx = L.filter(function (x) { return n < x[0]; })[0];
+    return '<div class="msbox"><div class="msg">' + L.map(function (x) { var g = n >= x[0]; return '<div class="' + (g ? "got" : "") + '"><b aria-hidden="true">' + x[0] + "</b><span>" + x[1] + '<span class="sr">' + (g ? ", earned" : ", not earned yet, " + x[0] + " stamps") + "</span></span></div>"; }).join("") + '</div><p class="small" style="margin:0;text-align:center">' + (nx ? "<b>" + plural(nx[0] - n, "more stamp") + "</b> to reach " + nx[1] : "<b>You collected them all!</b>") + "</p></div>";
+  }
+  function sealRow(S) { return '<div class="sealr">' + PAGES.map(function (p) { var d = pageDone(S, p[0]); return "<div>" + BC.seal(d, p[1] + (d ? " seal earned" : " seal not earned yet")) + "<b>" + p[1] + "</b><span>" + Object.keys(S[p[0]]).length + "/" + catalog(p[0]).length + "</span></div>"; }).join("") + "</div>"; }
   function vPassport() {
     var S = stampsOf(DB.entries), tab = PT;
     var tabs = [["methods","Methods",BC.METHODS.length],["drinks","Drinks",BC.DRINKS.length],["origins","Origins",BC.ORIGINS.length],["processes","Process",BC.PROCESSES.length]];
     var items = catalog(tab), have = S[tab];
     items = items.filter(function (x) { return have[x[0]]; }).concat(items.filter(function (x) { return !have[x[0]]; }));
-    return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>My coffee passport</b><small>' + count(S) + " stamps · " + streak() + "-week streak</small></div></header>" +
+    var n = count(S), vol = (DB.vols || []).length + 1;
+    return back("My coffee passport" + (vol > 1 ? " no. " + vol : ""), n + " of " + TOTAL + " stamps") + '<section class="sec card" style="background:#FFC63D">' + milestones(n) + '</section><section class="sec card" style="margin-bottom:16px"><h2 style="font-size:19px">Finish a page, earn a gold seal</h2>' + sealRow(S) + (n >= TOTAL ? '<div class="btnrow"><button class="btn y" data-act="cert">Share my certificate</button><button class="btn" data-act="new-vol">Start passport no. ' + (vol + 1) + "</button></div>" : "") + "</section>" +
       '<div class="chips" role="group" aria-label="Stamp types">' + tabs.map(function (t) { return '<button type="button" class="chip" data-act="ptab" data-v="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + " " + Object.keys(S[t[0]]).length + "/" + t[2] + "</button>"; }).join("") + "</div>" +
       '<section class="sec card"><div class="stamps">' + items.map(function (x, i) { return stampBtn(tab, x[0], x[1], have[x[0]], i); }).join("") + "</div></section><p class=\"small muted\" style=\"text-align:center\">Tap a dashed stamp to see how to earn it.</p>";
   }
   var PT = "methods";
-  function vMe() {
-    return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>About Brew’s Cool</b></div></header>' +
+  function vAbout() {
+    return back("Meet the maker", "About Brew’s Cool", "#me") +
       '<section class="sec"><div class="polaroid"><img src="img/jeki.png" alt="Illustration of Jeki in a pink hoodie and cap, holding an iced coffee, with a little dumpling friend on his shoulder" width="715" height="490"></div></section>' +
       '<section class="sec"><h2 style="font-size:30px">Hi, I’m Jeki!</h2><p class="small" style="margin:0;font-weight:700;color:#8A3B22">Jeki Bacsal · brews coffee · makes content · loves to sing · builds app prototypes</p>' +
       '<p style="margin:0">Brew’s Cool is a tasting journal for anyone who loves coffee. Log what you drink in seconds, collect a stamp for every new brew method, drink, origin and process, and learn as you go with guides and 3D how-tos.</p>' +
       '<p style="margin:0">I made it because I kept forgetting the cups I loved: where I had them, what was in them, and what to try next.</p></section>' +
       '<section class="sec card"><h2 style="font-size:22px">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
-      '<section class="sec card"><h2 style="font-size:22px">Back up your journal</h2><p class="small muted" style="margin:0">Your journal is saved only on this phone. Save a backup file now and then, and import it if you get a new phone.</p><button class="btn y" data-act="export">Save a backup file</button><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"><p class="small muted" style="margin:0">' + DB.entries.length + " tastings on this phone.</p></section>" + '<section class="sec"><button class="btn block" data-act="go" data-to="#syrups">My syrups (' + DB.syrups.length + ")</button></section>" +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.1 · Made with coffee in Westmont, IL</p>';
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.2 · Made with coffee in Westmont, IL</p>';
+  }
+  function vBackup() {
+    return back("Back up my journal", plural(DB.entries.length, "tasting") + " on this phone", "#me") + '<section class="sec card" style="background:#FFE08A"><h2 style="font-size:20px">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section><section class="sec card"><h2 style="font-size:20px">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
+  }
+  function linkRow(t, d, to) { return '<button type="button" class="row" data-act="go" data-to="' + to + '"><span class="mid"><b>' + t + "</b><span>" + d + '</span></span><b aria-hidden="true">›</b></button>'; }
+  function vMe() {
+    var S = stampsOf(DB.entries), n = count(S), me = DB.me || {}, t = me.taste || {}, fav = me.fav || {}, st = streak(), vols = DB.vols || [];
+    var tags = (t.drink || []).concat(t.roast && t.roast !== "Not sure" ? [t.roast + " roast"] : [], t.flavors || [], (t.home || []).filter(function (x) { return !/yet/.test(x); }).map(function (x) { return x + " at home"; }));
+    var fr = [["Drink", fav.drink], ["Coffee", fav.coffee], ["Café", fav.cafe]].map(function (x) { return '<div class="favl"><b>' + x[0] + "</b><span>" + (x[1] ? esc(x[1]) : '<span class="muted">Not picked yet</span>') + "</span></div>"; }).join("");
+    return back("My profile") + '<section class="sec card taped" style="background:#FFC63D;margin-top:12px"><div class="hero"><a class="bigav" href="#character" aria-label="Change my character">' + avSVG(132, "My character") + "</a><h2>" + esc(me.name || "Coffee lover") + "</h2><p><b>" + rankOf(n) + "</b> · " + plural(n, "stamp") + (st > 1 ? " · " + st + "-week streak" : "") + '</p><button class="link" data-act="go" data-to="#character">Change my name or character</button></div>' + milestones(n) + "</section>" +
+      (vols.length ? '<section class="sec card" style="background:#FFE08A"><h2 style="font-size:19px">Golden passports</h2>' + vols.map(function (v, i) { return '<div class="favl"><b>Passport no. ' + (i + 1) + "</b><span>" + esc(nice(v.date)) + ", " + parse(v.date).getFullYear() + "</span></div>"; }).join("") + '<button class="btn" data-act="cert" style="align-self:flex-start">Share my certificate</button></section>' : "") +
+      '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
+      '<section class="sec card" style="background:#B9E3D8"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips">' + tags.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
+      '<section class="sec card" style="background:#F7C6DA"><div class="sechead"><h2>My favorites</h2><button class="link" data-act="go" data-to="#taste">Edit</button></div>' + fr + "</section>" +
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Back up my journal", "Save or import a file", "#backup") + '<button type="button" class="item rowx" style="background:#F9B6A4" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center">Brew’s Cool 1.2</p>';
+  }
+  /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
+  var W = null;
+  function work(first) { var me = DB.me || {}; W = { first: first, name: me.name || "", av: JSON.parse(JSON.stringify(me.av || BC.CHARACTERS[0][1])), taste: JSON.parse(JSON.stringify(me.taste || {})), fav: JSON.parse(JSON.stringify(me.fav || {})) }; ["drink", "flavors", "home", "goal"].forEach(function (k) { if (!Array.isArray(W.taste[k])) W.taste[k] = []; }); }
+  function sws(k, list, cur) { return '<div class="sws">' + list.map(function (x) { var v = x[0], c = x.length > 2 ? x[1] : x[0]; return '<button type="button" class="sw" data-act="av" data-k="' + k + '" data-v="' + v + '" style="background:' + c + '" aria-label="' + x[x.length - 1] + '" aria-pressed="' + (cur === v) + '"></button>'; }).join("") + "</div>"; }
+  function skipBtn() { return '<button class="link" data-act="ob-skip" style="font-size:15px;min-height:44px">Skip</button>'; }
+  function vCharacter() {
+    var a = W.av;
+    return (W.first ? '<header class="top"><div class="ttl"><b>Make your character</b><small>Step 1 of 2</small></div>' + skipBtn() + "</header>" : back("My character", "", "#me")) +
+      '<section class="sec" style="margin-top:6px"><div class="rowx"><span class="bigav" id="avp" style="width:108px;height:108px">' + BC.avatar(a, 108, "Your character so far") + '</span><div class="field" style="flex:1"><label for="w-nm">Your name</label><input class="in" id="w-nm" data-w="name" value="' + esc(W.name) + '" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></div></div></section>' +
+      '<section class="sec"><span class="flabel">Start with someone</span><div class="chg">' + BC.CHARACTERS.map(function (c, i) { return '<button type="button" data-act="av-pre" data-v="' + i + '" aria-label="' + c[0] + '" aria-pressed="' + (c[1].hair === a.hair) + '">' + BC.avatar(c[1], 100) + "</button>"; }).join("") + "</div></section>" +
+      '<section class="sec card"><h2 style="font-size:19px">Make it look like you</h2><span class="flabel">Skin</span>' + sws("skin", BC.SKINS, a.skin) + '<span class="flabel">Hair or hat color</span>' + sws("hc", BC.HAIR_COLORS, a.hc) + '<span class="flabel">Clothes color</span>' + sws("top", BC.TOP_COLORS, a.top) + '<span class="flabel">Extras</span><div class="chips">' + BC.EXTRAS.map(function (x) { return '<button type="button" class="chip" data-act="av-ex" data-v="' + x[0] + '" aria-pressed="' + (a.ex.indexOf(x[0]) >= 0) + '">' + x[1] + "</button>"; }).join("") + "</div></section>" +
+      '<div class="savebar"><button type="button" class="btn d block" data-act="av-save">' + (W.first ? "Next: how you like your coffee" : "Save my character") + "</button></div>";
+  }
+  var QS = [["drink", "How do you drink it?", ["Black", "A little milk", "Milky", "Sweet", "Hot", "Iced"], "#F9B6A4", 6], ["flavors", "Which flavors sound good?", ["Chocolaty", "Nutty", "Caramel", "Fruity", "Floral", "Earthy"], "#FFE08A", 3], ["roast", "What roast do you like?", ["Light", "Medium", "Dark", "Not sure"], "#A9DBF2", 1], ["home", "How do you make coffee at home?", ["Espresso", "Pour-over", "French press", "Drip machine", "Cold brew", "I don’t yet"], "#B9E3D8", 6], ["goal", "What are you here for?", ["Remember what I drink", "Learn to brew", "Try new cafés", "Collect stamps"], "#F7C6DA", 4]];
+  function vTaste() {
+    var cf = {}, bn = {}, dr = {}; DB.entries.forEach(function (e) { if (e.setting === "cafe" && e.place.name) cf[e.place.name] = 1; if (e.coffee.name) bn[e.coffee.name + (e.coffee.roaster ? ", " + e.coffee.roaster : "")] = 1; }); BC.DRINKS.forEach(function (d) { dr[d] = 1; });
+    var dl = function (id, o) { return '<datalist id="' + id + '">' + Object.keys(o).map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + "</datalist>"; }, fi = function (k, l, ph) { return '<div class="field"><label for="w-' + k + '">' + l + '</label><input class="in" id="w-' + k + '" data-w="fav.' + k + '" value="' + esc(W.fav[k] || "") + '" list="dw-' + k + '" placeholder="' + ph + '" autocomplete="off"></div>'; };
+    return (W.first ? '<header class="top"><a class="rbtn" href="#character" aria-label="Back">←</a><div class="ttl"><b style="font-size:23px">How do you like your coffee?</b><small>Step 2 of 2. Skip any you’re not sure about.</small></div>' + skipBtn() + "</header>" : back("How I like my coffee", "Skip any you’re not sure about", "#me")) +
+      QS.map(function (q) { var cur = W.taste[q[0]]; return '<section class="sec card" style="background:' + q[3] + '"><h2 style="font-size:19px">' + q[1] + "</h2>" + (q[4] === 3 ? '<span class="small">Pick up to 3</span>' : "") + '<div class="chips">' + q[2].map(function (o) { return '<button type="button" class="chip" data-act="ts" data-k="' + q[0] + '" data-v="' + o + '" aria-pressed="' + (Array.isArray(cur) ? cur.indexOf(o) >= 0 : cur === o) + '">' + o + "</button>"; }).join("") + "</div></section>"; }).join("") +
+      (W.first ? "" : '<section class="sec card"><h2 style="font-size:19px">My favorites</h2>' + fi("drink", "Drink", "e.g. Cortado") + fi("coffee", "Coffee", "The beans you love") + fi("cafe", "Café", "Your go-to place") + "</section>" + dl("dw-drink", dr) + dl("dw-coffee", bn) + dl("dw-cafe", cf)) +
+      '<div class="savebar"><button type="button" class="btn d block" data-act="ts-save">' + (W.first ? "Done, let’s go!" : "Save") + "</button></div>";
   }
   function vEntry(e) {
     var info = [["Date", nice(e.date)], ["Where", e.setting === "cafe" ? [e.place.name, e.place.location].filter(Boolean).join(", ") || "Café" : e.setting === "home" ? "Home" : [e.place.name, e.place.location].filter(Boolean).join(", ") || "Somewhere else"], ["Served", e.serve], ["Brew method", e.method], ["Coffee", [e.coffee.name, e.coffee.roaster].filter(Boolean).join(" · ")], ["Origin", e.coffee.origin], ["Process", e.coffee.process], ["Roast", e.coffee.roast], ["Flavors", e.flavors.join(", ")], ["Recipe", [["dose", "g coffee"], ["water", "g water"]].map(function (x) { var v = e.recipe[x[0]]; return v ? v + (/^[\d.]+$/.test(String(v).trim()) ? " " + x[1] : "") : ""; }).concat([e.recipe.grind && "grind " + e.recipe.grind, e.recipe.grinder, e.recipe.temp && (/^\d+$/.test(e.recipe.temp) ? e.recipe.temp + "°" : e.recipe.temp), e.recipe.time && (/^\d+$/.test(e.recipe.time) ? e.recipe.time + " secs" : e.recipe.time)]).filter(Boolean).join(" · ")], ["Milk", e.recipe.milk], ["Syrup or sweetener", e.recipe.syrup], ["Tasting score", SCORES.filter(function (x) { return e.score[x[0]]; }).map(function (x) { return x[1] + " " + e.score[x[0]]; }).join(" · ")], ["Notes", e.notes]];
-    return '<h2 style="font-size:24px">' + esc(title(e)) + (e.fav ? ' <span class="heart">♥</span>' : "") + "</h2><div style=\"margin:6px 0 12px\">" + stars(e.rating) + "</div>" +
+    return '<h2 style="font-size:24px">' + esc(title(e)) + (e.fav ? ' <span class="heart">♥</span>' : "") + "</h2><div style=\"margin:6px 0 12px\">" + stars(e.rating) + "</div>" + (e.photos.length ? '<div class="phs" style="margin-bottom:14px">' + e.photos.map(function (id) { return '<button type="button" class="ph" data-phbox data-act="ph-open" data-id="' + esc(id) + '" aria-label="See photo larger"><img alt="Photo of this drink" data-ph="' + esc(id) + '"></button>'; }).join("") + "</div>" : "") +
       info.filter(function (x) { return x[1]; }).map(function (x) { return '<div style="margin:0 0 8px"><div class="small muted" style="font-weight:700">' + x[0] + "</div><div>" + esc(x[1]) + "</div></div>"; }).join("") +
       '<div class="two" style="margin-top:14px"><button class="btn y" data-act="edit" data-id="' + e.id + '">Edit</button><button class="btn" data-act="favtoggle" data-id="' + e.id + '">' + (e.fav ? "♥ Unfavorite" : "♡ Favorite") + '</button></div><button class="btn block" style="margin-top:10px;min-height:46px;font-size:15px" data-act="del" data-id="' + e.id + '">Delete</button>';
   }
@@ -338,12 +410,16 @@
     var have = {}, n = 0, upd = 0; DB.entries.forEach(function (x) { have[x.id] = x; });
     (o.entries || []).map(normalize).filter(Boolean).forEach(function (x) {
       var h = have[x.id]; if (!h) { DB.entries.push(x); have[x.id] = x; n++; return; }
-      var ch = false; ["recipe", "score"].forEach(function (k) { if (!has(h[k]) && has(x[k])) { h[k] = x[k]; ch = true; } });
+      var ch = false; if (!(h.photos || []).length && (x.photos || []).length) { h.photos = x.photos; ch = true; }
+      ["recipe", "score"].forEach(function (k) { if (!has(h[k]) && has(x[k])) { h[k] = x[k]; ch = true; } });
       if (!h.serve && x.serve) { h.serve = x.serve; ch = true; }
       if (!h.place.name && x.place.name && h.setting === x.setting) { h.place = x.place; ch = true; }
       if (ch) upd++;
     });
     if (Array.isArray(o.syrups)) o.syrups.forEach(function (s) { if (!DB.syrups.some(function (y) { return y.id && y.id === s.id; })) DB.syrups.push(s); });
+    if (o.photos) Object.keys(o.photos).forEach(function (id) { BC.photos.put(id, o.photos[id]).catch(function () {}); });
+    if (o.me && typeof o.me === "object" && !(DB.me && (DB.me.av || DB.me.taste))) DB.me = o.me;
+    if (Array.isArray(o.vols) && o.vols.length > (DB.vols || []).length) DB.vols = o.vols;
     if (o.finished) Object.keys(o.finished).forEach(function (k) { DB.finished[k] = o.finished[k]; });
     save();
     return n ? "Imported " + n + " tasting" + (n === 1 ? "" : "s") + "!" : upd ? "Added missing details to " + upd + " tasting" + (upd === 1 ? "" : "s") + "." : "";
@@ -372,11 +448,16 @@
   function route() {
     var h = (location.hash || "#journal").slice(1).split("/"), v = h[0] || "journal", view = $("#view");
     closeSheet();
+    if (!DB.me && v !== "character" && v !== "taste") { v = "character"; history.replaceState(null, "", "#character"); }
+    document.body.classList.toggle("ob", (v === "character" || v === "taste") && !DB.me);
     if (FRAME_TABS[v]) { showFrame(v, h[1] ? h[1] + (h[2] ? "/" + h[2] : "") : ""); view.innerHTML = ""; nav(v); return; }
     $("#learnwrap").hidden = true;
     if (v === "log") { if (!F || (h[1] || null) !== (F.id || null)) { var ex = h[1] && DB.entries.filter(function (x) { return x.id === h[1]; })[0]; F = ex ? fill(JSON.parse(JSON.stringify(ex))) : blank(); if (ex) QUICK = !(ex.coffee.name || has(ex.recipe) || has(ex.score)); else { QUICK = quickPref(); if (PREFILL) { PREFILL(F); PREFILL = null; } } } view.innerHTML = vLog(); nav("log"); }
     else if (v === "passport") { view.innerHTML = vPassport(); nav("journal"); }
-    else if (v === "me") { view.innerHTML = vMe(); nav("journal"); }
+    else if (v === "me") { W = null; view.innerHTML = vMe(); nav("journal"); }
+    else if (v === "about") { view.innerHTML = vAbout(); nav("journal"); }
+    else if (v === "backup") { view.innerHTML = vBackup(); nav("journal"); }
+    else if (v === "character" || v === "taste") { if (!W) work(!DB.me); view.innerHTML = v === "taste" ? vTaste() : vCharacter(); nav("journal"); }
     else if (v === "month") { view.innerHTML = vMonth(); nav("journal"); }
     else if (v === "places" || v === "bags" || v === "drinks") { if (!LM) LM = mkey(new Date()); view.innerHTML = v === "places" ? vPlaces() : v === "bags" ? vBags() : vDrinks(); nav("journal"); }
     else if (v === "picks") { view.innerHTML = vPicks(); nav("journal"); }
@@ -384,6 +465,7 @@
     else if (v === "syrup") { if (!SF || (h[1] || "") !== (SF.id || "")) { var sx = DB.syrups.filter(function (x) { return x.id === h[1]; })[0]; SF = sx ? { id: sx.id, name: sx.name, desc: sx.desc, ingredients: (sx.ingredients || []).map(ingLine).join("\n"), steps: (sx.steps || []).join("\n"), yield: sx.yield, shelfLife: sx.shelfLife, notes: sx.notes } : {}; } view.innerHTML = vSyrupForm(); nav("journal"); }
     else if (v === "all") { view.innerHTML = vAll(); nav("journal"); }
     else { view.innerHTML = vHome(); nav("journal"); }
+    BC.photos.fill(view);
     window.scrollTo(0, 0);
   }
   var PREFILL = null;
@@ -394,9 +476,41 @@
   function nav(cur) { document.querySelectorAll(".nav [data-tab]").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.tab === cur)); }); }
 
   /* ---------- sheet, toast, celebration ---------- */
-  function openSheet(html) { closeSheet(); var s = document.createElement("div"); s.className = "sheet"; s.id = "sheet"; s.innerHTML = '<div class="box" role="dialog" aria-modal="true">' + html + "</div>"; s.addEventListener("click", function (e) { if (e.target === s) closeSheet(); }); document.body.appendChild(s); var f = s.querySelector(".box"); f.tabIndex = -1; f.focus({ preventScroll: true }); f.scrollTop = 0; }
+  function openSheet(html) { closeSheet(); var s = document.createElement("div"); s.className = "sheet"; s.id = "sheet"; s.innerHTML = '<div class="box" role="dialog" aria-modal="true">' + html + "</div>"; s.addEventListener("click", function (e) { if (e.target === s) closeSheet(); }); document.body.appendChild(s); BC.photos.fill(s); var f = s.querySelector(".box"); f.tabIndex = -1; f.focus({ preventScroll: true }); f.scrollTop = 0; }
   function closeSheet() { var s = $("#sheet"); if (s) s.remove(); }
   function toast(t) { var o = document.createElement("div"); o.className = "toast"; o.setAttribute("role", "status"); o.textContent = t; document.body.appendChild(o); setTimeout(function () { o.remove(); }, 2600); }
+  function showScene(kind, d, acts) {
+    var c = document.createElement("div"); c.id = "cel"; c.className = "scene"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Reward");
+    c.innerHTML = BC.scene(kind, d).replace("@@", '<div class="acts">' + acts + "</div>");
+    /* tap anywhere to jump to the end */
+    c.addEventListener("click", function (e) { if (e.target.closest("button")) return; c.getAnimations && c.getAnimations({ subtree: true }).forEach(function (a) { try { a.finish(); } catch (x) {} }); });
+    document.body.appendChild(c); var f = c.querySelector("[data-act=cel-done]") || c.querySelector("button"); if (f) f.focus({ preventScroll: true });
+  }
+  /* only the biggest reward plays: golden passport, then a finished page, then a milestone, then new stamps */
+  function reward(before, after, fresh) {
+    var a = count(before), b = count(after), go = '<button class="btn y" data-act="cel-pass">See my passport</button>', done = '<button class="btn" data-act="cel-done">Back to journal</button>';
+    if (b >= TOTAL && a < TOTAL) { DB.vols = DB.vols || []; DB.goldAt = today(); save(); return showScene("gold", { name: esc(DB.me && DB.me.name || "A true coffee lover"), total: TOTAL, logo: LOGO().replace("<svg ", '<svg width="92" height="92" ') }, '<button class="btn y" data-act="cert">Share my certificate</button><button class="btn" data-act="new-vol">Start passport no. ' + (DB.vols.length + 2) + '</button><button class="link" data-act="cel-done" style="color:#FFFBF4;min-height:44px">Not now</button>'); }
+    var pg = PAGES.filter(function (p) { return pageDone(after, p[0]) && !pageDone(before, p[0]); })[0];
+    if (pg) return showScene("page", { title: pg[1], items: catalog(pg[0]), text: { methods: "You tried every brew method", drinks: "You tried every drink", origins: "You tasted every origin", processes: "You tasted every process" }[pg[0]] + " and earned a gold seal." }, go + done);
+    var ms = BC.MILESTONES.filter(function (m) { return b >= m.n && a < m.n; }).pop();
+    if (ms) { var nx = BC.MILESTONES.filter(function (m) { return m.n > ms.n; })[0]; return showScene("milestone", { m: ms, av: DB.me && DB.me.av, next: "Next stop: " + (nx ? nx.n + " stamps." : "all " + TOTAL + ".") }, go + done); }
+    if (!fresh.length) return celebrate([]);
+    var slots = fresh.slice(0, 5).map(function (f, i) { return { name: f[1], icon: f[2], got: true, fresh: true, n: i }; }), had = [], not = [];
+    PAGES.forEach(function (p) { catalog(p[0]).forEach(function (x) { var isF = fresh.some(function (f) { return f[0] === p[0] && f[1] === x[0]; }); if (isF) return; (after[p[0]][x[0]] ? had : not).push({ name: x[0], icon: x[1], got: !!after[p[0]][x[0]] }); }); });
+    showScene("stamps", { fresh: fresh.length, slots: had.slice(-5).concat(slots, not).slice(0, 10) }, go + done);
+  }
+  function certificate() {
+    var c = document.createElement("canvas"), g = c.getContext("2d"), nm = DB.me && DB.me.name || "A true coffee lover", when = parse(DB.goldAt || (DB.vols && DB.vols.length ? DB.vols[DB.vols.length - 1].date : today()));
+    c.width = 1200; c.height = 900; g.fillStyle = "#FFC63D"; g.fillRect(0, 0, 1200, 900); g.fillStyle = "#FFFBF4"; g.strokeStyle = "#2A1E1A"; g.lineWidth = 6; g.fillRect(50, 50, 1100, 800); g.strokeRect(50, 50, 1100, 800); g.setLineDash([14, 12]); g.lineWidth = 3; g.strokeRect(76, 76, 1048, 748);
+    g.fillStyle = "#2A1E1A"; g.textAlign = "center"; var F1 = "'Bricolage Grotesque',sans-serif", F2 = "'Instrument Sans',sans-serif";
+    g.font = "800 64px " + F1; g.fillText("Golden coffee passport", 600, 380); g.font = "500 34px " + F2; g.fillText("This certifies that", 600, 460); g.font = "800 84px " + F1; g.fillText(nm, 600, 560, 980); g.font = "500 34px " + F2; g.fillText("collected all " + TOTAL + " coffee stamps", 600, 630); g.fillText(MONTHS[when.getMonth()] + " " + when.getDate() + ", " + when.getFullYear(), 600, 690); g.font = "700 28px " + F2; g.fillText("Brew’s Cool · Taste it. Log it. Collect it.", 600, 775);
+    var im = new Image(); im.onload = function () { g.drawImage(im, 505, 110, 190, 190); c.toBlob(function (b) {
+      var f = new File([b], "golden-coffee-passport.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: "My golden coffee passport" }).catch(function () {});
+      else { var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); toast("Certificate saved"); }
+    }, "image/png"); };
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="190" height="190" '));
+  }
   function celebrate(newOnes) {
     var c = document.createElement("div"); c.id = "cel"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Drink logged");
     var col = ["#FFC63D","#F07A5F","#FFFBF4","#CDE7F7","#8FD3A8"], sp = "";
@@ -410,8 +524,14 @@
   /* ---------- events ---------- */
   function setPath(o, p, v) { var k = p.split("."); if (k.length === 2) o[k[0]][k[1]] = v; else o[k[0]] = v; }
   function refreshGain() { var g = $("#gain"); if (!g || !F) return; var b = stampsOf(DB.entries.filter(function (x) { return x.id !== F.id; })), a = stampsOf(DB.entries.filter(function (x) { return x.id !== F.id; }).concat([F])), n = count(a) - count(b); g.hidden = n <= 0; g.innerHTML = "Saving this earns <b>" + n + " new stamp" + (n === 1 ? "" : "s") + "</b> for your passport."; }
-  document.addEventListener("input", function (e) { var sk = e.target.dataset && e.target.dataset.s; if (sk && SF) { SF[sk] = e.target.value; return; } var f = e.target.dataset && e.target.dataset.f; if (f && F) { setPath(F, f, e.target.value); if (f === "drink") document.querySelectorAll('[data-k="drink"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === F.drink)); }); refreshGain(); } });
+  document.addEventListener("input", function (e) { var sk = e.target.dataset && e.target.dataset.s; if (sk && SF) { SF[sk] = e.target.value; return; } var wk = e.target.dataset && e.target.dataset.w; if (wk && W) { if (wk === "name") W.name = e.target.value; else W.fav[wk.slice(4)] = e.target.value; return; } var f = e.target.dataset && e.target.dataset.f; if (f && F) { setPath(F, f, e.target.value); if (f === "drink") document.querySelectorAll('[data-k="drink"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === F.drink)); }); refreshGain(); } });
   document.addEventListener("change", function (e) {
+    if (e.target.id === "f-ph" && e.target.files.length) {
+      var fs = [].slice.call(e.target.files, 0, 2 - F.photos.length), D = F, extra = e.target.files.length > fs.length;
+      fs.reduce(function (p, f) { return p.then(function () { return BC.photos.shrink(f); }).then(function (u) { var id = uid(); return BC.photos.put(id, u).then(function () { D.photos.push(id); }); }); }, Promise.resolve())
+        .catch(function () { toast("That photo couldn’t be added. Try a different one."); }).then(function () { if (F === D && /^#log/.test(location.hash)) reLog(); if (extra) toast("You can add 2 photos per drink"); });
+      return;
+    }
     if (e.target.id === "f-imp" && e.target.files[0]) {
       var rd = new FileReader(); rd.onload = function () { try { toast(mergeBackup(JSON.parse(rd.result)) || "Nothing new in that file."); route(); } catch (err) { toast("That file isn’t a Brew’s Cool backup."); } }; rd.readAsText(e.target.files[0]);
     }
@@ -421,9 +541,9 @@
     if (b.dataset.tab) { e.preventDefault(); var t = b.dataset.tab; if (t === "log") { F = null; go("#log"); } else go("#" + t); return; }
     var a = b.dataset.act;
     if (a === "go") go(b.dataset.to);
-    else if (a === "set") { F[b.dataset.k] = b.dataset.v; if (b.dataset.k === "drink") { var i = $("#f-dr"); if (i) i.value = ""; } var y = scrollY; $("#view").innerHTML = vLog(); scrollTo(0, y); }
+    else if (a === "set") { F[b.dataset.k] = b.dataset.v; if (b.dataset.k === "drink") { var i = $("#f-dr"); if (i) i.value = ""; } var y = scrollY; $("#view").innerHTML = vLog(); BC.photos.fill($("#view")); scrollTo(0, y); }
     else if (a === "rate") { var n = +b.dataset.v; F.rating = F.rating === n ? n - .5 : F.rating === n - .5 ? 0 : n; b.parentNode.innerHTML = rateBtns(F.rating); var rb = $('[data-act=rate][data-v="' + n + '"]'); if (rb) rb.focus(); }
-    else if (a === "mode") { QUICK = b.dataset.v === "1"; if (!F.id) try { localStorage.setItem("brewscool:quick", QUICK ? "1" : "0"); } catch (x) {} var my = scrollY; $("#view").innerHTML = vLog(); scrollTo(0, b.classList.contains("btn") ? Math.max(0, my - 200) : my); if (b.classList.contains("btn")) { var fc = $("#f-cn"); if (fc) fc.closest(".sec").scrollIntoView({ block: "start" }); } }
+    else if (a === "mode") { QUICK = b.dataset.v === "1"; if (!F.id) try { localStorage.setItem("brewscool:quick", QUICK ? "1" : "0"); } catch (x) {} var my = scrollY; $("#view").innerHTML = vLog(); BC.photos.fill($("#view")); scrollTo(0, b.classList.contains("btn") ? Math.max(0, my - 200) : my); if (b.classList.contains("btn")) { var fc = $("#f-cn"); if (fc) fc.closest(".sec").scrollIntoView({ block: "start" }); } }
     else if (a === "serve") { F.serve = F.serve === b.dataset.v ? "" : b.dataset.v; document.querySelectorAll("[data-act=serve]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.v === F.serve)); }); }
     else if (a === "score") { var sk = b.dataset.k, sv = +b.dataset.v; F.score[sk] = F.score[sk] === sv ? 0 : sv; document.querySelectorAll('[data-act=score][data-k="' + sk + '"]').forEach(function (x) { x.setAttribute("aria-pressed", String(F.score[sk] >= +x.dataset.v)); }); }
     else if (a === "try-log") { var tr = weekTry().t; logWith(function (f) { var k = tr[1], v = tr[2]; if (k === "m") f.method = v; else if (k === "d") f.drink = v; else if (v === "cafe") f.setting = "cafe"; else if (k !== "x") { QUICK = false; f.coffee[k === "p" ? "process" : k === "o" ? "origin" : "roast"] = v; } }); }
@@ -437,6 +557,31 @@
     else if (a === "mday") { LD = b.dataset.v; again(); }
     else if (a === "day-log") { var dv = b.dataset.v; logWith(function (f) { f.date = dv; }); }
     else if (a === "lfilter") { LF[b.dataset.l] = b.dataset.v; again(); }
+    else if (a === "syr-pick") openSheet(vSyrPick()), $("#sheet .box").classList.add("pinkbox");
+    else if (a === "syr-tog" || a === "syr-off" || a === "syr-add") {
+      var L1 = syrList(F.recipe.syrup), nm1 = a === "syr-add" ? $("#sy-name").value.replace(/\s*\+\s*/g, " and ").trim() : b.dataset.v, i1 = L1.indexOf(nm1); if (!nm1) return;
+      if (i1 >= 0) { if (a !== "syr-add") L1.splice(i1, 1); } else L1.push(nm1); F.recipe.syrup = L1.join(" + "); reLog();
+      if (a !== "syr-off") { openSheet(vSyrPick()); $("#sheet .box").classList.add("pinkbox"); }
+    }
+    else if (a === "syr-done") { var ty = $("#sy-name"); if (ty && ty.value.trim()) { var L3 = syrList(F.recipe.syrup), v3 = ty.value.replace(/\s*\+\s*/g, " and ").trim(); if (L3.indexOf(v3) < 0) L3.push(v3); F.recipe.syrup = L3.join(" + "); reLog(); } closeSheet(); }
+    else if (a === "syr-new") { var tn = $("#sy-name").value.trim(); closeSheet(); BACKLOG = true; SF = { name: tn }; go("#syrup"); }
+    else if (a === "ph-del") { F.photos = F.photos.filter(function (x) { return x !== b.dataset.id; }); reLog(); }
+    else if (a === "ph-open") { var big = document.createElement("div"); big.className = "bigph"; big.innerHTML = '<img alt="Photo of this drink" data-ph="' + esc(b.dataset.id) + '"><button type="button" class="rbtn" aria-label="Close photo">✕</button>'; big.onclick = function () { big.remove(); }; document.body.appendChild(big); BC.photos.fill(big); big.querySelector("button").focus(); }
+    else if (a === "av" || a === "av-pre" || a === "av-ex") {
+      if (a === "av") W.av[b.dataset.k] = b.dataset.v; else if (a === "av-pre") W.av = JSON.parse(JSON.stringify(BC.CHARACTERS[+b.dataset.v][1]));
+      else { var xi = W.av.ex.indexOf(b.dataset.v); if (xi >= 0) W.av.ex.splice(xi, 1); else W.av.ex.push(b.dataset.v); }
+      var yy = scrollY, sel = '[data-act="' + a + '"][data-v="' + b.dataset.v + '"]' + (b.dataset.k ? '[data-k="' + b.dataset.k + '"]' : ""); $("#view").innerHTML = vCharacter(); scrollTo(0, yy); var fb = $(sel); if (fb) fb.focus({ preventScroll: true });
+    }
+    else if (a === "av-save") { if (W.first) go("#taste"); else { DB.me = Object.assign(DB.me || {}, { name: W.name.trim(), av: W.av }); if (save()) { go("#me"); toast("Looking good!"); } } }
+    else if (a === "ts") {
+      var tk = b.dataset.k, tv = b.dataset.v, mx = QS.filter(function (q) { return q[0] === tk; })[0][4];
+      if (mx === 1) W.taste[tk] = W.taste[tk] === tv ? "" : tv; else { var ta = W.taste[tk], ti = ta.indexOf(tv); if (ti >= 0) ta.splice(ti, 1); else if (ta.length >= mx) { toast("You can pick " + mx); return; } else ta.push(tv); }
+      document.querySelectorAll('[data-act=ts][data-k="' + tk + '"]').forEach(function (x) { var c1 = W.taste[tk]; x.setAttribute("aria-pressed", String(Array.isArray(c1) ? c1.indexOf(x.dataset.v) >= 0 : c1 === x.dataset.v)); });
+    }
+    else if (a === "ts-save") { var f1 = W.first; DB.me = Object.assign(DB.me || {}, { name: W.name.trim(), av: W.av, taste: W.taste, fav: W.fav }); if (!save()) return; W = null; if (f1) history.replaceState(null, "", "#journal"), route(); else go("#me"); toast(f1 ? "Welcome" + (DB.me.name ? ", " + DB.me.name : "") + "!" : "Saved"); }
+    else if (a === "ob-skip") { DB.me = Object.assign({}, location.hash === "#taste" ? { name: W.name.trim(), av: W.av } : { name: W.name.trim() }); save(); W = null; history.replaceState(null, "", "#journal"); route(); }
+    else if (a === "cert") certificate();
+    else if (a === "new-vol") { DB.vols = DB.vols || []; DB.vols.push({ at: Date.now(), date: DB.goldAt || today() }); delete DB.goldAt; save(); var c5 = $("#cel"); if (c5) c5.remove(); go("#passport"); toast("Passport no. " + (DB.vols.length + 1) + " is ready!"); }
     else if (a === "syr-open") { var so = DB.syrups.filter(function (x) { return x.id === b.dataset.id; })[0]; if (so) openSheet(vSyrup(so)); }
     else if (a === "syr-edit") { closeSheet(); SF = null; go("#syrup/" + b.dataset.id); }
     else if (a === "syr-del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } DB.syrups = DB.syrups.filter(function (x) { return x.id !== b.dataset.id; }); save(); again(); toast("Deleted"); }
@@ -444,7 +589,7 @@
       if (!(SF.name || "").trim()) { toast("Give your syrup a name first."); return; }
       var lines = function (t) { return (t || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }, old = DB.syrups.filter(function (x) { return x.id === SF.id; })[0], sy = old || { id: uid(), created: Date.now() };
       ["name", "desc", "yield", "shelfLife", "notes"].forEach(function (k) { sy[k] = (SF[k] || "").trim(); }); sy.ingredients = lines(SF.ingredients).map(parseIng); sy.steps = lines(SF.steps); sy.updated = Date.now(); if (!old) DB.syrups.push(sy);
-      if (!save()) return; SF = null; history.replaceState(null, "", "#syrups"); route(); toast("Syrup saved");
+      if (!save()) return; SF = null; if (BACKLOG && F) { var l2 = syrList(F.recipe.syrup); if (l2.indexOf(sy.name) < 0) l2.push(sy.name); F.recipe.syrup = l2.join(" + "); history.replaceState(null, "", F.id ? "#log/" + F.id : "#log"); } else history.replaceState(null, "", "#syrups"); BACKLOG = false; route(); toast("Syrup saved");
     }
     else if (a === "flavor") { var v = b.dataset.v, low = F.flavors.map(function (x) { return x.toLowerCase(); }), ix = low.indexOf(v.toLowerCase()); if (ix >= 0) F.flavors.splice(ix, 1); else F.flavors.push(v); b.setAttribute("aria-pressed", String(ix < 0)); }
     else if (a === "fav") { F.fav = !F.fav; b.setAttribute("aria-pressed", String(F.fav)); b.textContent = F.fav ? "♥ Favorite" : "♡ Mark as favorite"; }
@@ -454,15 +599,16 @@
       var before = stampsOf(DB.entries), isNew = !F.id;
       if (isNew) { F.id = uid(); F.created = Date.now(); DB.entries.push(F); } else DB.entries = DB.entries.map(function (x) { return x.id === F.id ? F : x; });
       if (!save()) return;
+      if (F.photos.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       var after = stampsOf(DB.entries), fresh = [];
       ["methods","drinks","origins","processes"].forEach(function (k) { Object.keys(after[k]).forEach(function (n) { if (!before[k][n]) { var ic = k === "methods" ? BC.METHODS.filter(function (m) { return m[0] === n; })[0][1] : k === "drinks" ? BC.DRINK_ICON(n) : k === "origins" ? "bean" : "drop"; fresh.push([k, n, ic]); } }); });
       F = null; history.replaceState(null, "", "#journal"); route();
-      if (isNew) celebrate(fresh); else toast("Changes saved");
+      if (isNew || fresh.length) reward(before, after, fresh); else toast("Changes saved");
     }
     else if (a === "open") { var en = DB.entries.filter(function (x) { return x.id === b.dataset.id; })[0]; if (en) openSheet(vEntry(en)); }
     else if (a === "edit") { closeSheet(); F = null; go("#log/" + b.dataset.id); }
     else if (a === "favtoggle") { DB.entries.forEach(function (x) { if (x.id === b.dataset.id) x.fav = !x.fav; }); save(); route(); }
-    else if (a === "del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } DB.entries = DB.entries.filter(function (x) { return x.id !== b.dataset.id; }); save(); route(); toast("Deleted"); }
+    else if (a === "del") { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.style.background = "#FFE0D9"; return; } var gone = DB.entries.filter(function (x) { return x.id === b.dataset.id; })[0]; DB.entries = DB.entries.filter(function (x) { return x.id !== b.dataset.id; }); save(); if (gone) BC.photos.del(gone.photos || []).catch(function () {}); route(); toast("Deleted"); }
     else if (a === "ptab") { PT = b.dataset.v; route(); }
     else if (a === "stamp") {
       var kind = b.dataset.kind, name = b.dataset.name, S = stampsOf(DB.entries), d = S[kind][name];
@@ -472,15 +618,21 @@
     else if (a === "go-log") { closeSheet(); F = null; go("#log"); }
     else if (a === "close") closeSheet();
     else if (a === "export") {
-      var blob = new Blob([JSON.stringify({ app: "brewscool", v: 1, exported: new Date().toISOString(), entries: DB.entries, syrups: DB.syrups, finished: DB.finished }, null, 1)], { type: "application/json" }), url = URL.createObjectURL(blob), l = document.createElement("a");
-      l.href = url; l.download = "brewscool-backup-" + today() + ".json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000); toast("Backup file saved");
+      var ids = []; DB.entries.forEach(function (x) { ids = ids.concat(x.photos || []); });
+      Promise.all(ids.map(function (id) { return BC.photos.get(id).catch(function () {}); })).then(function (us) {
+        var ph = {}; ids.forEach(function (id, k) { if (us[k]) ph[id] = us[k]; });
+        var blob = new Blob([JSON.stringify({ app: "brewscool", v: 2, exported: new Date().toISOString(), entries: DB.entries, syrups: DB.syrups, finished: DB.finished, me: DB.me, vols: DB.vols || [], photos: ph })], { type: "application/json" }), url = URL.createObjectURL(blob), l = document.createElement("a");
+        l.href = url; l.download = "brewscool-backup-" + today() + ".json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); toast("Backup file saved");
+      });
     }
     else if (a === "cel-pass" || a === "cel-done") { var c = $("#cel"); if (c) c.remove(); if (a === "cel-pass") go("#passport"); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var c = $("#cel"); if (c) c.remove(); closeSheet(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var bp = $(".bigph"); if (bp) { bp.remove(); return; } var c = $("#cel"); if (c) c.remove(); closeSheet(); } });
   window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { var nm = d.prefill && d.prefill.name; logWith(function (f) { if (nm) f.drink = nm; }); } });
   window.addEventListener("hashchange", function () { if (/^#import=/.test(location.hash)) hashImport().then(route); else route(); });
 
   load(); hashImport().then(route);
+  /* tidy photos left behind by logs that were never saved */
+  if (DB.entries.length) BC.photos.keys().then(function (ks) { var use = {}; DB.entries.forEach(function (e) { (e.photos || []).forEach(function (i) { use[i] = 1; }); }); return BC.photos.del((ks || []).filter(function (k) { return !use[k]; })); }).catch(function () {});
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
 })();
