@@ -620,7 +620,7 @@
     if (!DB.me && v !== "character" && v !== "taste" && v !== "backup") { v = "character"; history.replaceState(null, "", "#character"); }
     document.body.classList.toggle("ob", (v === "character" || v === "taste" || v === "backup") && !DB.me);
     if (FRAME_TABS[v]) { HERE = location.hash; showFrame(v, h[1] ? h[1] + (h[2] ? "/" + h[2] : "") : ""); view.innerHTML = ""; nav(v); return; }
-    $("#learnwrap").hidden = true;
+    $("#learnwrap").hidden = true; if (document.body.classList.contains("framepop")) { document.body.classList.remove("framepop"); try { frame.contentWindow.postMessage({ bcClose: 1 }, location.origin); } catch (e) {} }
     if (v === "log") { if (!F || (h[1] || null) !== (F.id || null)) { var ex = h[1] && DB.entries.filter(function (x) { return x.id === h[1]; })[0]; F = ex ? fill(JSON.parse(JSON.stringify(ex))) : blank(); if (ex) QUICK = !(ex.coffee.name || has(ex.recipe) || has(ex.score)); else { QUICK = quickPref(); if (PREFILL) { PREFILL(F); PREFILL = null; } } } view.innerHTML = vLog(); nav("log"); }
     else if (v === "passport") { view.innerHTML = vPassport(); nav("journal"); }
     else if (v === "me") { W = null; view.innerHTML = vMe(); nav("journal"); }
@@ -850,7 +850,9 @@
   });
   document.addEventListener("keydown", function (e) { var w = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".fw-w"); if (w) { e.preventDefault(); BC.taste.tap("fw", w.dataset.v); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var bp = $(".bigph"); if (bp) { bp.remove(); return; } if (overlay()) { var c = $("#cel"); if (c) c.remove(); closeSheet(); unmark(); } } });
-  window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { var nm = d.prefill && d.prefill.name; logWith(function (f) { if (nm) f.drink = nm; }); } if (d.bcApp === "taste") go("#tasting"); });
+  window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { var nm = d.prefill && d.prefill.name; logWith(function (f) { if (nm) f.drink = nm; }); } if (d.bcApp === "taste") go("#tasting"); if ("bcPop" in d) document.body.classList.toggle("framepop", !!d.bcPop); });
+  /* a card is open in Learn, Find coffee or News: a tap on the dimmed menu only closes the card */
+  document.addEventListener("click", function (e) { if (!document.body.classList.contains("framepop") || !e.target.closest || !e.target.closest(".nav")) return; e.preventDefault(); e.stopImmediatePropagation(); try { frame.contentWindow.postMessage({ bcClose: 1 }, location.origin); } catch (x) {} }, true);
   window.addEventListener("hashchange", function () { if (/^#import=/.test(location.hash)) hashImport().then(route); else route(); });
 
   load(); hashImport().then(route);
