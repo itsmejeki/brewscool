@@ -13,6 +13,7 @@ window.BC = window.BC || {};
   var css = "";
   Object.keys(P).forEach(function (t) { var o = {}; P[t].split(/,(?![^(]*\))/).forEach(function (v, i) { o[K[i]] = v; }); P[t] = o; css += (t === "honey" ? ":root," : "") + 'html[data-theme="' + t + '"]{' + K.map(function (k) { return "--" + k + ":" + o[k]; }).join(";") + ";color-scheme:" + (t === "midnight" ? "dark" : "light") + "}\n"; });
   BC.PAL = P;
+  css += ":root{--fs:1;--fh:1}html[data-text=\"2\"]{--fs:1.17;--fh:1.1}html[data-text=\"3\"]{--fs:1.36;--fh:1.2}";
   var s = document.createElement("style"); s.id = "theme-vars"; s.textContent = css; (document.head || document.documentElement).appendChild(s);
   var KEY = "brewscool:theme", mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : { matches: false };
   function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} o = o || {}; return { color: N[o.color] ? o.color : "honey", auto: o.auto !== false }; }
@@ -21,10 +22,16 @@ window.BC = window.BC || {};
   function now() { if (alone) return "honey"; var o = read(); return o.auto && mq.matches ? "midnight" : o.color; }
   function apply() { var t = now(); document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "midnight" ? P[t].paper : P[t].crema); }
   BC.theme = { read: read, now: now, set: function (o) { var c = read(); if (o.color) c.color = o.color; if (o.auto != null) c.auto = !!o.auto; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} apply(); }, dark: function () { return mq.matches; }, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} apply(); } };
+  /* text size: 1 normal, 2 large, 3 extra large */
+  var TK = "brewscool:text";
+  function size() { var n; try { n = +localStorage.getItem(TK); } catch (e) {} return n === 2 || n === 3 ? n : 1; }
+  function sizeUp() { document.documentElement.setAttribute("data-text", alone ? 1 : size()); }
+  BC.TEXT = ["", "Normal", "Large", "Extra large"];
+  BC.text = { now: size, set: function (n) { try { localStorage.setItem(TK, n); } catch (e) {} sizeUp(); } };
   /* pictures (share cards, certificate) can't read page colors, so they get real ones; Midnight pictures use Honey */
   BC.pal = function () { var t = now(); return P[t === "midnight" ? "honey" : t]; };
   BC.solid = function (svg) { var p = BC.pal(); return svg.replace(/var\(--([a-z0-9]+)\)/g, function (m, k) { return p[k] || m; }); };
-  apply();
+  apply(); sizeUp();
   if (mq.addEventListener) mq.addEventListener("change", apply); else if (mq.addListener) mq.addListener(apply);
-  window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) apply(); });
+  window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) apply(); if (!e.key || e.key === TK) sizeUp(); });
 })(window.BC);

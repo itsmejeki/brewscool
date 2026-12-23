@@ -1,13 +1,13 @@
 /* reward animations: new stamps, milestone, page finished, golden passport */
-#cel h2{font:800 32px/1.08 'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+#cel h2{font:800 calc(32px*var(--fh))/1.08 'Bricolage Grotesque',system-ui,sans-serif;margin:0}
 #cel p{margin:0}
 #cel .sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px 88px;text-align:center;overflow:hidden}
 #cel .gpaper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
 #cel .go{position:absolute;left:20px;right:20px;bottom:22px;min-height:52px;border:1.5px solid var(--edge);border-radius:99px;background:var(--ink);color:var(--card);font-weight:700;z-index:9}
 #cel .card{position:relative;width:100%;background:var(--card);border:1.5px solid var(--edge);border-radius:20px;box-shadow:3px 4px 0 var(--sh);padding:16px 12px}
-#cel .card b{font:800 20px/1.1 'Bricolage Grotesque',system-ui,sans-serif;display:block;margin-bottom:12px}
+#cel .card b{font:800 calc(20px*var(--fs))/1.1 'Bricolage Grotesque',system-ui,sans-serif;display:block;margin-bottom:12px}
 #cel .st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 5px}
-#cel .st div{position:relative;font-size:10.5px;font-weight:600;line-height:1.15}
+#cel .st div{position:relative;font-size:calc(10.5px*var(--fs));font-weight:600;line-height:1.15}
 #cel .st svg{width:100%;display:block}
 #cel .fade{animation:cz-fade .4s both var(--d,0s)}
 @keyframes cz-fade{from{opacity:0;transform:translateY(12px)}}
@@ -57,8 +57,8 @@
 @keyframes cz-shut{from{transform:rotateY(-180deg)}}
 #cel .leaf>div{backface-visibility:hidden}
 #cel .inn{background:#FFF3CF;transform:rotateY(180deg);padding:16px 12px}
-#cel .cov{background:#8A5A3B;display:grid;place-items:center;color:#FFE7A3;font:800 17px/1.2 'Bricolage Grotesque',system-ui,sans-serif}
-#cel .gold{background:#F2C75F;color:#2A1E1A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:800 17px/1.2 'Bricolage Grotesque',system-ui,sans-serif;overflow:hidden;animation:cz-here 0s 1.77s both}
+#cel .cov{background:#8A5A3B;display:grid;place-items:center;color:#FFE7A3;font:800 calc(17px*var(--fs))/1.2 'Bricolage Grotesque',system-ui,sans-serif}
+#cel .gold{background:#F2C75F;color:#2A1E1A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:800 calc(17px*var(--fs))/1.2 'Bricolage Grotesque',system-ui,sans-serif;overflow:hidden;animation:cz-here 0s 1.77s both}
 @keyframes cz-here{from{opacity:0}to{opacity:1}}
 #cel .gold:after{content:"";position:absolute;inset:-20% auto -20% -60%;width:40%;background:rgba(255,255,255,.65);transform:rotate(18deg);animation:cz-shine .8s 2.8s ease-in-out both}
 @keyframes cz-shine{to{left:130%}}
@@ -66,8 +66,8 @@
 #cel .mini svg{width:100%;display:block}
 #cel .cf{position:absolute;top:-24px;width:11px;height:15px;border:1.5px solid var(--edge);animation:cz-fall var(--t) var(--d) linear both;z-index:6}
 @keyframes cz-fall{from{transform:none}to{transform:translate(var(--x),860px) rotate(var(--r))}}
-#cel .cert{position:relative;z-index:7;width:100%;background:#FFFBF4;color:#2A1E1A;border:2px solid #2A1E1A;outline:3px solid #F2C75F;border-radius:14px;padding:14px;animation:cz-up .7s 3.5s cubic-bezier(.25,1.25,.45,1) both;font-size:14px}
-#cel .cert strong{font:800 24px/1.15 'Bricolage Grotesque',system-ui,sans-serif;display:block}
+#cel .cert{position:relative;z-index:7;width:100%;background:#FFFBF4;color:#2A1E1A;border:2px solid #2A1E1A;outline:3px solid #F2C75F;border-radius:14px;padding:14px;animation:cz-up .7s 3.5s cubic-bezier(.25,1.25,.45,1) both;font-size:calc(14px*var(--fs))}
+#cel .cert strong{font:800 calc(24px*var(--fh))/1.15 'Bricolage Grotesque',system-ui,sans-serif;display:block}
 #cel .seals{display:flex;justify-content:center;gap:6px;margin-top:8px}
 #cel .seals svg{width:38px}
 @keyframes cz-up{from{transform:translateY(520px) rotate(5deg)}}
@@ -80,7 +80,7 @@
 #cel.scene{padding:0;background:none}
 #cel .sc{padding-bottom:calc(150px + var(--safe-b))}
 #cel .acts{position:absolute;left:20px;right:20px;bottom:calc(18px + var(--safe-b));z-index:9;display:flex;flex-direction:column;gap:10px;align-items:center}
-#cel .acts .btn{width:100%;max-width:380px;min-height:52px;font-size:16px}
+#cel .acts .btn{width:100%;max-width:380px;min-height:52px;font-size:calc(16px*var(--fs))}
 #cel .s2:after{height:calc(150px + var(--safe-b))}
 #cel .who{bottom:calc(132px + var(--safe-b))}
 #cel .s2>.acts{position:absolute}
