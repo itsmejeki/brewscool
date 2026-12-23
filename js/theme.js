@@ -1,0 +1,30 @@
+/* Brew's Cool colors: Honey, Pastel, Cinnamon, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
+window.BC = window.BC || {};
+(function (BC) {
+  "use strict";
+  var K = "ink,edge,sh,inkbg,card,paper,grid,line,crema,lighty,note,coral,peach,mint,sky,skyl,pink,rose,green,violet,teal,muted,dash,dim,dash2,star,star0,heart,rust,warn,scrim".split(",");
+  var P = {
+    honey: "#2A1E1A,#2A1E1A,#2A1E1A,#2A1E1A,#FFFBF4,#F8F3E9,#E8DFD0,#EDE3D6,#F2C75F,#F8E3AC,#FBF0D2,#E88A70,#F0C0B0,#C5DFD6,#BFD9E6,#D6E6EF,#EFCFDA,#EDB9CC,#A3D2B4,#D3C4EC,#24766F,#5C4B42,#B3A397,#6F5F55,#8E7D72,#A9502B,#D8CBBE,#B5412A,#83391F,#FADFD7,rgba(42,30,26,.5)",
+    pastel: "#2F2740,#2F2740,#2F2740,#2F2740,#FFFFFF,#F7F4FA,#E7E1EF,#E7E1EF,#D5C8F0,#E9E1F8,#F1ECFB,#F3AFC2,#FAD6CA,#CFEADD,#CFE3F6,#DEEBF8,#F8D5E3,#F5C3D7,#BFE3CC,#DCD0F5,#5A4D92,#5D5470,#B0A6C2,#6B627D,#85799B,#93467E,#D5CCE2,#B23A5E,#7A3B70,#FBDDE4,rgba(47,39,64,.5)",
+    cinnamon: "#33201A,#33201A,#33201A,#33201A,#FFF9EF,#F4EADC,#E2D3BE,#E9DAC5,#DDA377,#F0D5B5,#F6E5CD,#D67A58,#EBC3AB,#D5D2AE,#E5D6BA,#EDE2CB,#E6C0B4,#E3B29F,#C3C99A,#D9C3C0,#6A3F2C,#62493B,#B59F8B,#75604F,#8F7863,#9C4522,#DCC9B3,#A83A22,#7E3719,#F5D9CC,rgba(51,32,26,.5)",
+    midnight: "#F2E7D9,#A08C7C,#1C1613,#5B4A41,#3A312D,#2C2522,#382F2B,#574A43,#875F30,#655036,#4D4131,#AE5640,#74493D,#375E58,#3A5A6D,#38515F,#6B4557,#704759,#3F6650,#5B4F78,#2A6862,#D3C3B4,#7D6B5F,#C0AF9F,#9A8778,#F0A97C,#66564C,#F2917A,#F0B08C,#74392F,rgba(16,12,10,.62)"
+  };
+  var N = BC.THEMES = { honey: ["Honey", "Soft yellow, easy on the eyes"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], midnight: ["Midnight", "Dark, for night time"] };
+  var css = "";
+  Object.keys(P).forEach(function (t) { var o = {}; P[t].split(/,(?![^(]*\))/).forEach(function (v, i) { o[K[i]] = v; }); P[t] = o; css += (t === "honey" ? ":root," : "") + 'html[data-theme="' + t + '"]{' + K.map(function (k) { return "--" + k + ":" + o[k]; }).join(";") + ";color-scheme:" + (t === "midnight" ? "dark" : "light") + "}\n"; });
+  BC.PAL = P;
+  var s = document.createElement("style"); s.id = "theme-vars"; s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  var KEY = "brewscool:theme", mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : { matches: false };
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} o = o || {}; return { color: N[o.color] ? o.color : "honey", auto: o.auto !== false }; }
+  /* the lessons opened on their own (not inside the app) keep the original look */
+  var alone = /\/learn\//.test(location.pathname) && !/[?&]app=1/.test(location.search);
+  function now() { if (alone) return "honey"; var o = read(); return o.auto && mq.matches ? "midnight" : o.color; }
+  function apply() { var t = now(); document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "midnight" ? P[t].paper : P[t].crema); }
+  BC.theme = { read: read, now: now, set: function (o) { var c = read(); if (o.color) c.color = o.color; if (o.auto != null) c.auto = !!o.auto; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} apply(); }, dark: function () { return mq.matches; }, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} apply(); } };
+  /* pictures (share cards, certificate) can't read page colors, so they get real ones; Midnight pictures use Honey */
+  BC.pal = function () { var t = now(); return P[t === "midnight" ? "honey" : t]; };
+  BC.solid = function (svg) { var p = BC.pal(); return svg.replace(/var\(--([a-z0-9]+)\)/g, function (m, k) { return p[k] || m; }); };
+  apply();
+  if (mq.addEventListener) mq.addEventListener("change", apply); else if (mq.addListener) mq.addListener(apply);
+  window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) apply(); });
+})(window.BC);

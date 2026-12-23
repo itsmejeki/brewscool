@@ -1,15 +1,15 @@
 /* Brew's Cool reward animations. BC.scene(kind, data) returns the HTML for one celebration */
 (function (BC) {
   "use strict";
-  const INK = "#2A1E1A", COL = ["#F07A5F", "#FFC63D", "#8FD3A8", "#7CC4E8", "#F2A0C0"], R = [-8, 6, -4, 9, -6];
+  const INK = "#2A1E1A", COL = ["#F07A5F", "#F2C75F", "#8FD3A8", "#7CC4E8", "#F2A0C0"], R = [-8, 6, -4, 9, -6];
   BC.MILESTONES = [
-    { n: 10, name: "Regular", title: "You’re a Regular!", c: "#7CC4E8", bg: "#FFC63D" },
-    { n: 25, name: "Explorer", title: "You’re an Explorer!", c: "#F07A5F", bg: "#8CCFEC" },
-    { n: 50, name: "Coffee pro", title: "You’re a Coffee pro!", c: "#8FD3A8", bg: "#F7AFCB" }
+    { n: 10, name: "Regular", title: "You’re a Regular!", c: "#7CC4E8", bg: "var(--crema)" },
+    { n: 25, name: "Explorer", title: "You’re an Explorer!", c: "#F07A5F", bg: "var(--sky)" },
+    { n: 50, name: "Coffee pro", title: "You’re a Coffee pro!", c: "#8FD3A8", bg: "var(--rose)" }
   ];
   const stamp = (k, got, r) => `<svg viewBox="0 0 64 64" aria-hidden="true" style="transform:rotate(${got ? r || 0 : 0}deg)"><circle cx="32" cy="32" r="29" fill="${got ? "#F6E7D2" : "none"}" stroke="${got ? "#8A5A3B" : "#B3A397"}" stroke-width="2.6" ${got ? "" : 'stroke-dasharray="5 4"'}/>${got ? '<circle cx="32" cy="32" r="24" fill="none" stroke="#8A5A3B" stroke-width="1.2" stroke-dasharray="2 3"/>' : ""}<g transform="translate(12 12)" fill="none" stroke="${got ? "#6B4530" : "#C9BCB1"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${BC.ICONS[k]}"/></g></svg>`;
   const pts = (n, a, b) => Array.from({ length: n * 2 }, (_, i) => { const r = i % 2 ? b : a, t = i * Math.PI / n; return (50 + r * Math.cos(t)).toFixed(1) + "," + (50 + r * Math.sin(t)).toFixed(1); }).join(" ");
-  BC.seal = (got, label) => `<svg viewBox="0 0 100 100" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><polygon points="${pts(18, 47, 41)}" fill="${got ? "#FFC63D" : "none"}" stroke="${got ? INK : "#8E7D72"}" stroke-width="2.4" stroke-linejoin="round" ${got ? "" : 'stroke-dasharray="5 4"'}/>${got ? `<circle cx="50" cy="50" r="33" fill="#FFE08A" stroke="${INK}" stroke-width="1.8" stroke-dasharray="3 3"/>` : ""}<path d="M34 51l11 11 22-24" fill="none" stroke="${got ? INK : "#B3A397"}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  BC.seal = (got, label) => `<svg viewBox="0 0 100 100" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><polygon points="${pts(18, 47, 41)}" fill="${got ? "#F2C75F" : "none"}" stroke="${got ? INK : "#8E7D72"}" stroke-width="2.4" stroke-linejoin="round" ${got ? "" : 'stroke-dasharray="5 4"'}/>${got ? `<circle cx="50" cy="50" r="33" fill="#FFE08A" stroke="${INK}" stroke-width="1.8" stroke-dasharray="3 3"/>` : ""}<path d="M34 51l11 11 22-24" fill="none" stroke="${got ? INK : "#B3A397"}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const sparks = (d, rad, n, top) => `<span class="spk" style="top:${top || "50%"}" aria-hidden="true">${Array.from({ length: n }, (_, k) => { const a = k / n * 6.283, r = rad * (.75 + (k % 3) * .2); return `<i style="--d:${d}s;--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r)}px;background:${COL[k % 5]};border-radius:${k % 3 ? 3 : 50}px"></i>`; }).join("")}</span>`;
   BC.scene = function (kind, d) {
     if (kind === "stamps") return `<div class="sc gpaper s1"><div class="fade"><h2>Drink logged!</h2><p>${d.fresh} new stamp${d.fresh === 1 ? "" : "s"} in your passport</p></div><div class="card"><b>My coffee passport</b><div class="st">${d.slots.map((x, i) => { const t = .6 + (x.n || 0) * .5; return `<div>${stamp(x.icon, x.got && !x.fresh, R[i % 5])}${x.fresh ? `<span class="nw" style="--d:${t}s">${stamp(x.icon, 1, R[i % 5])}</span>${sparks(+(t + .2).toFixed(2), 48, 9, "34%")}` : ""}${x.name}</div>`; }).join("")}</div></div>@@</div>`;

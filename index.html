@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brew’s Cool: coffee tasting journal</title>
 <meta name="description" content="Log every coffee you drink, collect passport stamps for new brew methods, drinks, origins and processes, and learn as you go with guides and 3D how-tos.">
-<meta name="theme-color" content="#FFC63D">
+<meta name="theme-color" content="#F2C75F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/rewards.css">
 </head>
 <body>
-<div id="intro" aria-hidden="true"><div class="logo"><div class="hit"><svg class="cup" viewBox="0 0 96 96"><circle class="shade" cx="50" cy="52" r="36" fill="#FFC63D"/><g fill="none" stroke="#2A1E1A" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22,50 H66 V58 C66,70 58,76 44,76 C30,76 22,70 22,58Z" fill="#FFFBF4"/><path d="M66,54 C77,54 77,68 64,68"/><path d="M14,82 H74"/><g class="steam"><path d="M34,42 c-5,-5 5,-9 0,-14"/><path d="M47,42 c-5,-5 5,-9 0,-14"/></g><g class="stp"><g transform="rotate(-14 72 28)"><circle cx="72" cy="28" r="15" fill="#F07A5F"/><circle cx="72" cy="28" r="10.5" stroke="#FFFBF4" stroke-width="2.2" stroke-dasharray="3 3"/><path d="M66,28.5 l4,4 l8,-8.5" stroke="#FFFBF4" stroke-width="3.4"/></g></g></g></svg></div><i style="--x:120px;--y:0px;background:#F07A5F;border-radius:50%"></i><i style="--x:139px;--y:51px;background:#FFC63D;border-radius:3px"></i><i style="--x:135px;--y:113px;background:#8FD3A8;border-radius:3px"></i><i style="--x:60px;--y:104px;background:#7CC4E8;border-radius:50%"></i><i style="--x:26px;--y:146px;background:#F2A0C0;border-radius:3px"></i><i style="--x:-31px;--y:173px;background:#F07A5F;border-radius:3px"></i><i style="--x:-60px;--y:104px;background:#FFC63D;border-radius:50%"></i><i style="--x:-113px;--y:95px;background:#8FD3A8;border-radius:3px"></i><i style="--x:-165px;--y:60px;background:#7CC4E8;border-radius:3px"></i><i style="--x:-120px;--y:0px;background:#F2A0C0;border-radius:50%"></i><i style="--x:-139px;--y:-51px;background:#F07A5F;border-radius:3px"></i><i style="--x:-135px;--y:-113px;background:#FFC63D;border-radius:3px"></i><i style="--x:-60px;--y:-104px;background:#8FD3A8;border-radius:50%"></i><i style="--x:-26px;--y:-146px;background:#7CC4E8;border-radius:3px"></i><i style="--x:31px;--y:-173px;background:#F2A0C0;border-radius:3px"></i><i style="--x:60px;--y:-104px;background:#F07A5F;border-radius:50%"></i><i style="--x:113px;--y:-95px;background:#FFC63D;border-radius:3px"></i><i style="--x:165px;--y:-60px;background:#8FD3A8;border-radius:3px"></i></div><p class="tag"><span>Taste it.</span><span>Log it.</span><span>Collect it.</span></p></div>
+<div id="intro" aria-hidden="true"><div class="logo"><div class="hit"><svg class="cup" viewBox="0 0 96 96"><circle class="shade" cx="50" cy="52" r="36" fill="var(--crema)"/><g fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22,50 H66 V58 C66,70 58,76 44,76 C30,76 22,70 22,58Z" fill="var(--card)"/><path d="M66,54 C77,54 77,68 64,68"/><path d="M14,82 H74"/><g class="steam"><path d="M34,42 c-5,-5 5,-9 0,-14"/><path d="M47,42 c-5,-5 5,-9 0,-14"/></g><g class="stp"><g transform="rotate(-14 72 28)"><circle cx="72" cy="28" r="15" fill="var(--coral)"/><circle cx="72" cy="28" r="10.5" stroke="var(--card)" stroke-width="2.2" stroke-dasharray="3 3"/><path d="M66,28.5 l4,4 l8,-8.5" stroke="var(--card)" stroke-width="3.4"/></g></g></g></svg></div><i style="--x:120px;--y:0px;background:var(--coral);border-radius:50%"></i><i style="--x:139px;--y:51px;background:var(--crema);border-radius:3px"></i><i style="--x:135px;--y:113px;background:var(--green);border-radius:3px"></i><i style="--x:60px;--y:104px;background:#7CC4E8;border-radius:50%"></i><i style="--x:26px;--y:146px;background:#F2A0C0;border-radius:3px"></i><i style="--x:-31px;--y:173px;background:var(--coral);border-radius:3px"></i><i style="--x:-60px;--y:104px;background:var(--crema);border-radius:50%"></i><i style="--x:-113px;--y:95px;background:var(--green);border-radius:3px"></i><i style="--x:-165px;--y:60px;background:#7CC4E8;border-radius:3px"></i><i style="--x:-120px;--y:0px;background:#F2A0C0;border-radius:50%"></i><i style="--x:-139px;--y:-51px;background:var(--coral);border-radius:3px"></i><i style="--x:-135px;--y:-113px;background:var(--crema);border-radius:3px"></i><i style="--x:-60px;--y:-104px;background:var(--green);border-radius:50%"></i><i style="--x:-26px;--y:-146px;background:#7CC4E8;border-radius:3px"></i><i style="--x:31px;--y:-173px;background:#F2A0C0;border-radius:3px"></i><i style="--x:60px;--y:-104px;background:var(--coral);border-radius:50%"></i><i style="--x:113px;--y:-95px;background:var(--crema);border-radius:3px"></i><i style="--x:165px;--y:-60px;background:var(--green);border-radius:3px"></i></div><p class="tag"><span>Taste it.</span><span>Log it.</span><span>Collect it.</span></p></div>
 <script>
 /* opening animation: the full one the first time, about a second after that; tap to skip */
 (function () {
@@ -29,11 +30,11 @@
 <div id="learnwrap" hidden></div>
 <nav class="nav" aria-label="Main">
   <div class="in5">
-    <button type="button" data-tab="journal" aria-current="true"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3-1 5-1 8 1v14c-3-2-5-2-8-1zM20 5c-3-1-5-1-8 1v14c3-2 5-2 8-1z"/></svg></span>Journal</button>
-    <button type="button" data-tab="find"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(30 12 12)"/><path d="M9 6c4 3 0 7 4 10" stroke-linecap="round"/></svg></span>Find coffee</button>
+    <button type="button" data-tab="journal" aria-current="true"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3-1 5-1 8 1v14c-3-2-5-2-8-1zM20 5c-3-1-5-1-8 1v14c3-2 5-2 8-1z"/></svg></span>Journal</button>
+    <button type="button" data-tab="find"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.2" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(30 12 12)"/><path d="M9 6c4 3 0 7 4 10" stroke-linecap="round"/></svg></span>Find coffee</button>
     <button type="button" data-tab="log" aria-label="Log a drink"><span class="plus" aria-hidden="true">+</span></button>
-    <button type="button" data-tab="learn"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v4c2 2 8 2 10 0v-4"/></svg></span>Learn</button>
-    <button type="button" data-tab="news"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1E1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>News</button>
+    <button type="button" data-tab="learn"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v4c2 2 8 2 10 0v-4"/></svg></span>Learn</button>
+    <button type="button" data-tab="news"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>News</button>
   </div>
 </nav>
 <script src="js/data.js"></script>
@@ -42,6 +43,7 @@
 <script src="js/avatar.js"></script>
 <script src="js/rewards.js"></script>
 <script src="js/photos.js"></script>
+<script src="js/share.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
