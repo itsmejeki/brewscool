@@ -7544,7 +7544,8 @@ html.inapp .sonews{float:right;margin:4px -4px 8px 12px;shape-margin:0}
   /* Monday news arrives in news.json, so the app updates without a new version */
   function pullNews(){return fetch('news.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
     if(!d||!Array.isArray(d.items)||!d.items.length)return;
-    d.items.forEach(function(n){if(!NART[n.art])n.art='grad'});NEWS.splice.apply(NEWS,[0,NEWS.length].concat(d.items));NEWS_UPDATED=d.updated;if(state.view==='news'&&!document.querySelector('#modal:not([hidden]) .mbox'))render()})}
+    var FIT={x64review:'grinder',climatequality:'climate',canephora:'auction',roastchamp:'roastwin',icoexports:'export',onyx:'scale',enose:'nose',chiapas:'farmer'};/* these stories have their own picture, even when the weekly file still names an older one */
+    d.items.forEach(function(n){if(FIT[n.id])n.art=FIT[n.id];if(!NART[n.art])n.art='grad'});NEWS.splice.apply(NEWS,[0,NEWS.length].concat(d.items));NEWS_UPDATED=d.updated;if(state.view==='news'&&!document.querySelector('#modal:not([hidden]) .mbox'))render()})}
   pullNews().catch(function(){});
   doRefresh=function(btn){btn.classList.add('spin');btn.disabled=true;var sp=btn.querySelector('span');sp.textContent='Checking…';
     pullNews().then(function(){store.set('news-checked',new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));render()}).catch(function(){btn.classList.remove('spin');btn.disabled=false;sp.textContent='No connection. Try again'})};
