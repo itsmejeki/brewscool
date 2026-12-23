@@ -404,7 +404,7 @@
       '<p style="margin:0">Brew’s Cool is a tasting journal for anyone who loves coffee. Log what you drink in seconds, collect a stamp for every new brew method, drink, origin and process, and learn as you go with guides and 3D how-tos.</p>' +
       '<p style="margin:0">I made it because I kept forgetting the cups I loved: where I had them, what was in them, and what to try next.</p></section>' + (INAPP ? "" : testCard(true)) +
       '<section class="sec card"><h2 style="font-size:calc(22px*var(--fh))">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.7 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p>';
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.8 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p>';
   }
   function vBackup() {
     return back(DB.me ? "Back up my journal" : "Bring back my journal", DB.me ? plural(DB.entries.length, "tasting") + " on this phone" : "", DB.me ? "#me" : "#character") + (!DB.me ? "" : '<section class="sec card" style="background:var(--lighty)"><h2 style="font-size:calc(20px*var(--fs))">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section>') + '<section class="sec card"><h2 style="font-size:calc(20px*var(--fs))">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
@@ -431,7 +431,7 @@
       '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
       '<section class="sec card" style="background:var(--mint)"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips">' + tags.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
       '<section class="sec card" style="background:var(--pink)"><div class="sechead"><h2>My favorites</h2><button class="link" data-act="go" data-to="#taste">Edit</button></div>' + fr + "</section>" +
-      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.7 · <a href="privacy.html">Privacy</a></p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.8 · <a href="privacy.html">Privacy</a></p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
   }
   /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
   var W = null;
@@ -476,22 +476,30 @@
   }
 
   /* ---------- the quick tour ---------- */
-  var TS = -1, TOUR = [
-    { t: function () { var n = DB.me && DB.me.name; return n ? "Hi, " + esc(n) + "!" : "Welcome!"; }, p: "Want a quick look around? It’s 5 short stops. First, pick the text size that’s easiest to read:", x: function () { return textSeg(); }, go: "Show me around" },
-    { q: '.nav [data-tab="log"]', t: "Log every cup", p: "Tap the + after you drink something. Pick the drink, add stars and flavors, and save." },
-    { q: "#t-pass", t: "Collect stamps", p: "New drinks, brew methods, origins and processes all earn stamps. There are 72 to find, with awards along the way." },
-    { q: '.nav [data-tab="find"]', t: "Find your next coffee", p: "Answer a few questions and see beans that fit your taste." },
-    { q: '.nav [data-tab="learn"], .nav [data-tab="news"]', t: "Learn a little", p: "Short lessons, quick quizzes, and new coffee news every week." },
-    { q: ".top .avbtn", t: "This one’s all you", p: "Your character, colors, text size and backups are in here. You can replay this tour here too." },
-    { t: "You’re all set!", p: "What are you drinking today?", go: "end" }
-  ];
+  /* Siopao is the guide. When he is turned off, your own character shows you around instead */
+  var TS = -1, TOUR = [], sioName = function () { var n = DB.me && DB.me.name; return n ? ", " + esc(n) : ""; };
+  function tourStops() {
+    var on = BC.sio.on(), L = [
+      { m: "happy", t: on ? "Hi" + sioName() + "! I’m Siopao." : "Welcome" + sioName() + "!", p: (on ? "I’m a little bun who loves coffee. Want me to show you around? It’s " : "Want a quick look around? It’s ") + "@ short stops. First, pick the text size that’s easiest to read:", x: function () { return textSeg(); }, go: "Show me around" },
+      { m: "yum", q: '.nav [data-tab="log"]', t: "Log every cup", p: on ? "Tap the + after you drink something. Give it stars, and I’ll react! You can also pick how it made you feel and add photos." : "Tap the + after you drink something. Give it stars, pick flavors, and add photos if you like." },
+      { m: "excited", q: "#t-pass", t: "Collect stamps", p: "New drinks, brew methods, origins and processes all earn stamps. There are 72 to find, with badges and awards along the way." },
+      { here: 1, q: ".sotalk", t: "That’s me!", p: "Tap me here for a coffee pun. You’ll find me on other pages too, always up to something." },
+      { m: "smile", o: { prop: "lens" }, q: '.nav [data-tab="find"]', t: "Find your next coffee", p: "Answer four quick questions, and see beans that fit your taste." },
+      { m: "smile", o: { prop: "glasses", look: "-5,8" }, q: '.nav [data-tab="learn"], .nav [data-tab="news"]', t: "Learn a little", p: "Swipe through short lessons, learn how to taste coffee, and try a quiz. Fresh coffee news comes in every Monday." },
+      { m: "cheeky", q: ".top .avbtn", t: "This one’s all you", p: "Change your character, colors and text size, and save a backup of your journal." + (on ? " Need some quiet? You can turn me off here too. No hard feelings!" : " You can replay this tour here too.") },
+      { m: "love", t: "You’re all set!", p: on ? "Thanks for letting me show you around. So, what are we drinking today?" : "What are you drinking today?", go: "end" }
+    ];
+    L = L.filter(function (x) { return !x.q || (!x.here || on) && document.querySelector(x.q); });
+    L[0].p = L[0].p.replace("@", String(L.length - 2)); return L;
+  }
   function newHere() { if (!DB.tour && !DB.entries.length) tourStart(); }
-  function tourStart() { if ($("#tour")) return; closeSheet(); if (location.hash && location.hash !== "#journal") { history.replaceState(history.state, "", "#journal"); route(); } mark(); TS = 0; var d = document.createElement("div"); d.id = "tour"; d.innerHTML = '<div class="hole"></div><div class="tip" role="dialog" aria-modal="true" aria-labelledby="tour-h" tabindex="-1"></div>'; document.body.appendChild(d); tourShow(); }
-  function tourEnd(to) { var d = $("#tour"); if (d) { d.remove(); unmark(); } TS = -1; DB.tour = 1; save(); scrollTo(0, 0); if (to) setTimeout(function () { F = null; go(to); }, 60); }
+  function tourStart() { if ($("#tour")) return; closeSheet(); if (location.hash && location.hash !== "#journal") { history.replaceState(history.state, "", "#journal"); route(); } mark(); TS = 0; TOUR = tourStops(); document.body.classList.add("touring"); var d = document.createElement("div"); d.id = "tour"; d.innerHTML = '<div class="hole"></div><div class="tip" role="dialog" aria-modal="true" aria-labelledby="tour-h" tabindex="-1"></div>'; document.body.appendChild(d); tourShow(); }
+  function tourEnd(to) { var d = $("#tour"); if (d) { d.remove(); unmark(); } document.body.classList.remove("touring", "t-here"); TS = -1; DB.tour = 1; save(); scrollTo(0, 0); if (to) setTimeout(function () { F = null; go(to); }, 60); }
   function tourShow() {
     var d = $("#tour"), s = TOUR[TS], last = TS === TOUR.length - 1; if (!d || !s) return;
     var tip = d.querySelector(".tip"), hole = d.querySelector(".hole"), btn = function (a, l, c) { return '<button type="button" class="btn ' + (c || "") + '" data-act="' + a + '">' + l + "</button>"; };
-    tip.innerHTML = '<div class="who"><span class="bigav">' + avSVG(64) + '</span><div><h2 id="tour-h">' + (typeof s.t === "function" ? s.t() : s.t) + "</h2>" + (s.q ? '<span class="small muted">' + TS + " of " + (TOUR.length - 2) + "</span>" : "") + "</div></div><p>" + s.p + "</p>" + (s.x ? s.x() : "") +
+    document.body.classList.toggle("t-here", !!s.here);
+    tip.innerHTML = '<div class="who">' + (s.here ? "" : BC.sio.on() ? '<span class="tsio">' + BC.sio.bun(s.m, 84, s.o) + "</span>" : '<span class="bigav">' + avSVG(64) + "</span>") + '<div><h2 id="tour-h">' + s.t + "</h2>" + (s.q ? '<span class="small muted">' + TS + " of " + (TOUR.length - 2) + "</span>" : "") + "</div></div><p>" + s.p + "</p>" + (s.x ? s.x() : "") +
       '<div class="tbt">' + (last ? btn("tour-log", "+ Log a drink", "c") + btn("tour-end", "Look around first") : (TS ? btn("tour-back", "Back") : btn("tour-end", "Skip")) + btn("tour-next", s.go || "Next", "d")) + "</div>" + (s.q ? '<button type="button" class="link" data-act="tour-end">Skip the tour</button>' : "");
     tourPlace(); tip.scrollTop = 0; tip.focus({ preventScroll: true });
   }
@@ -503,7 +511,7 @@
     var els = [].slice.call(document.querySelectorAll(s.q)); if (!els.length) { TS++; tourShow(); return; }
     if (!still && !els[0].closest(".nav")) scrollBy(0, els[0].getBoundingClientRect().top - 90);
     var a = 1e4, b = 1e4, c = 0, e = 0; els.forEach(function (x) { var r = (x.querySelector(".plus") || x).getBoundingClientRect(); a = Math.min(a, r.left); b = Math.min(b, r.top); c = Math.max(c, r.right); e = Math.max(e, r.bottom); });
-    var m = 6; e = Math.min(e, b + vh * .38); a = Math.max(4, a - m); b = Math.max(4, b - m); c = Math.min(vw - 4, c + m); e = Math.min(vh - 2, e + m);
+    var m = 6; e = Math.min(e, b + vh * (vh < 700 ? .24 : .38)); a = Math.max(4, a - m); b = Math.max(4, b - m); c = Math.min(vw - 4, c + m); e = Math.min(vh - 2, e + m);
     hole.style.cssText = "left:" + a + "px;top:" + b + "px;width:" + (c - a) + "px;height:" + (e - b) + "px;border-radius:" + (els[0].getAttribute("data-tab") === "log" || els[0].classList.contains("avbtn") ? "50%" : "18px");
     var up = b > vh - e, room = Math.max(160, (up ? b : vh - e) - 26);
     tip.style.maxHeight = room + "px"; if (up) tip.style.bottom = vh - b + 14 + "px"; else tip.style.top = e + 14 + "px";
@@ -655,7 +663,7 @@
   function overlay() { return $("#sheet") || $("#cel") || $(".bigph") || $(".phed"); }
   function mark() { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); }
   function unmark() { if (history.state && history.state.ov) history.back(); }
-  window.addEventListener("popstate", function () { var o = $(".phed") || $(".bigph") || $("#cel") || $("#tour") || $("#sheet"); if (o) { if (o.id === "tour") { TS = -1; DB.tour = 1; save(); } o.remove(); if ($("#sheet")) mark(); } });
+  window.addEventListener("popstate", function () { var o = $(".phed") || $(".bigph") || $("#cel") || $("#tour") || $("#sheet"); if (o) { if (o.id === "tour") { document.body.classList.remove("touring", "t-here"); TS = -1; DB.tour = 1; save(); } o.remove(); if ($("#sheet")) mark(); } });
   function go(to) { if (history.state && history.state.ov) { if (location.hash === to) { history.replaceState(null, ""); route(); } else location.replace(to); return; }
     goTo(to); }
   function goTo(to) { if (location.hash === to) route(); else location.hash = to; }

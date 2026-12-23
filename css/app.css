@@ -369,3 +369,6 @@ html[data-text="3"] .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 /* which photos go on the share card */
 .shp{display:flex;gap:12px;padding:2px 0 10px}.shp button{position:relative;width:92px;height:74px;padding:0;border:1.5px solid var(--edge);border-radius:12px;background:var(--line);overflow:hidden;cursor:pointer;opacity:.6}.shp img{width:100%;height:100%;object-fit:cover;display:block}.shp button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2.5px var(--ink)}.shp i{position:absolute;right:5px;top:5px;width:23px;height:23px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:700 13px/20px 'Instrument Sans',sans-serif;text-align:center}.shp button[aria-pressed="true"] i{background:var(--crema)}
+/* Siopao shows you around: only one of him at a time */
+#tour .tsio{flex:none;width:84px;margin:-4px 0 -6px}.touring:not(.t-here) #view .sotalk{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){@keyframes t-hop{0%{opacity:0;transform:translateY(10px) scale(.7)}55%{opacity:1;transform:translateY(-6px) scale(1.06)}}#tour .tsio{animation:t-hop .42s ease-out}}
