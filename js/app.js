@@ -23,7 +23,13 @@
   var DB = { entries: [], syrups: [], finished: {}, v: 1 };
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && Array.isArray(o.entries)) DB = o; } catch (e) {} if (!Array.isArray(DB.syrups)) DB.syrups = []; if (!DB.finished) DB.finished = {}; DB.entries.forEach(fill); if (!DB.me) DB.me = null; if (DB.backedN == null && DB.backed) DB.backedN = DB.entries.length; if (DB.backedN > DB.entries.length) DB.backedN = DB.entries.length; if (DB.remindN > DB.entries.length) DB.remindN = DB.entries.length; }
   /* older tastings may miss newer fields */
-  function fill(e) { e.coffee = e.coffee || {}; e.place = e.place || {}; e.recipe = e.recipe || {}; e.score = e.score || {}; e.flavors = e.flavors || []; e.photos = Array.isArray(e.photos) ? e.photos : []; return e; }
+  function fill(e) { e.coffee = e.coffee || {}; e.place = e.place || {}; e.recipe = e.recipe || {}; e.score = e.score || {}; e.flavors = e.flavors || []; e.photos = Array.isArray(e.photos) ? e.photos : []; if (e.pv && typeof e.pv !== "object") delete e.pv; return e; }
+  /* how each photo was moved, zoomed and shaped; the log being edited wins over the saved one */
+  BC.pv = function (id) { if (F && F.pv && F.pv[id] && /^#log/.test(location.hash)) return BC.shot.ok(F.pv[id]); for (var i = 0; i < DB.entries.length; i++) { var p = DB.entries[i].pv; if (p && p[id]) return BC.shot.ok(p[id]); } return null; };
+  function editPhoto(e, id, after) {
+    BC.photos.get(id).then(function (u) { if (!u) throw 0; mark(); var shut = function () { if (!$("#sheet")) unmark(); };
+      BC.editPhoto(u, (e.pv || {})[id], e.photos.length > 1, function (v) { e.pv = e.pv || {}; e.pv[id] = v; shut(); after(); }, function (bad) { shut(); if (bad) toast("That photo couldn’t be opened."); }); }).catch(function () { toast("That photo couldn’t be opened."); });
+  }
   function has(o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; } catch (e) { toast("Couldn’t save on this phone. Is storage full?"); return false; } }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -207,7 +213,7 @@
     if (!LD) LD = LM === T.slice(0, 7) ? (by[T] || !list.length ? T : list[0].date) : list.length ? list[0].date : LM + "-01";
     var cells = ""; for (var i = 0; i < lead; i++) cells += "<span></span>";
     for (i = 1; i <= n; i++) { var k = LM + "-" + pad(i), t = k === T, fut = k > T, c = by[k] ? by[k].length : 0;
-      cells += '<button type="button" class="mday' + (t ? " today" : c ? " log" : fut ? " future" : "") + '" data-act="mday" data-v="' + k + '"' + (fut ? " disabled" : "") + ' aria-pressed="' + (LD === k) + '" aria-label="' + MONTHS[m] + " " + i + (t ? ", today" : "") + (c ? ", " + plural(c, "drink") : "") + (sd[k] ? ", new stamp" : "") + '"><b>' + i + "</b><i>" + (c > 1 ? "×" + c : c ? "✓" : "") + "</i>" + (sd[k] ? '<u></u>' : "") + "</button>"; }
+      cells += '<button type="button" style="--i:' + (i - 1) + '" class="mday' + (t ? " today" : c ? " log" : fut ? " future" : "") + '" data-act="mday" data-v="' + k + '"' + (fut ? " disabled" : "") + ' aria-pressed="' + (LD === k) + '" aria-label="' + MONTHS[m] + " " + i + (t ? ", today" : "") + (c ? ", " + plural(c, "drink") : "") + (sd[k] ? ", new stamp" : "") + '"><b>' + i + "</b><i>" + (c > 1 ? "×" + c : c ? "✓" : "") + "</i>" + (sd[k] ? '<u></u>' : "") + "</button>"; }
     var dl = by[LD] || [], dd = parse(LD), dn = newStamps(function (d) { return d === LD; });
     return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>' + MONTHS[m] + " " + y + "</b><small>" + plural(Object.keys(by).length, "day") + " logged · " + plural(list.length, "cup") + " · " + plural(ns.length, "new stamp") + "</small></div>" + mbtn(-1) + mbtn(1, LM >= T.slice(0, 7)) + "</header>" +
       '<section class="sec card" style="padding:12px 10px"><div class="mgrid head">' + ["MON","TUE","WED","THU","FRI","SAT","SUN"].map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div><div class="mgrid">' + cells + '</div></section><div class="legend"><span><i style="background:var(--lighty)"></i>Logged</span><span><i style="background:var(--teal)"></i>Today</span><span><i class="dot"></i>New stamp</span></div>' +
@@ -344,7 +350,7 @@
     var sy = syrList(e.recipe.syrup);
     h += '<section class="sec"><span class="flabel">Add to this log (optional)</span><div class="two"><button type="button" class="addb" data-act="syr-pick">' + BOTTLE + (sy.length ? "Syrup ✓" : "+ Syrup") + '</button><label class="addb" for="f-ph"' + (e.photos.length >= 2 ? ' data-full="1"' : "") + '>' + CAM + (e.photos.length ? "Photos " + e.photos.length + "/2" : "+ Photos") + '</label><input type="file" id="f-ph" accept="image/*" multiple class="sr"' + (e.photos.length >= 2 ? " disabled" : "") + "></div>" +
       (sy.length ? '<div class="chips">' + sy.map(function (x) { return '<button type="button" class="chip" style="background:var(--pink)" data-act="syr-off" data-v="' + esc(x) + '" aria-label="Remove ' + esc(x) + '">' + esc(x) + " ✕</button>"; }).join("") + "</div>" : "") +
-      (e.photos.length ? '<div class="phs">' + e.photos.map(function (id) { return '<div class="ph" data-phbox><img alt="Photo for this drink" data-ph="' + esc(id) + '"><button type="button" data-act="ph-del" data-id="' + esc(id) + '" aria-label="Remove photo"><span>✕</span></button></div>'; }).join("") + "</div>" : "") + "</section>";
+      (e.photos.length ? '<div class="phs">' + e.photos.map(function (id) { return '<div class="ph" data-phbox><img alt="Photo for this drink" data-ph="' + esc(id) + '"><button type="button" data-act="ph-del" data-id="' + esc(id) + '" aria-label="Remove photo"><span>✕</span></button><button type="button" class="phe" data-act="ph-edit" data-id="' + esc(id) + '"><b>Edit</b></button></div>'; }).join("") + "</div>" : "") + "</section>";
     var tx = function (k, l, ph, dl) { return '<div class="field"><label for="f-' + k.replace(".", "") + '">' + l + '</label><input class="in" id="f-' + k.replace(".", "") + '" data-f="' + k + '" value="' + esc(e[k.split(".")[0]][k.split(".")[1]]) + '" placeholder="' + ph + '"' + (dl ? ' list="' + dl + '"' : "") + "></div>"; };
     if (!QUICK) h += '<section class="sec"><span class="flabel">The coffee (optional)</span><div class="two"><div class="field"><label for="f-cn">Name</label><input class="in" id="f-cn" data-f="coffee.name" value="' + esc(e.coffee.name) + '" list="dl-coffees"></div><div class="field"><label for="f-cr">Roaster</label><input class="in" id="f-cr" data-f="coffee.roaster" value="' + esc(e.coffee.roaster) + '" list="dl-roasters"></div></div><div class="two"><div class="field"><label for="f-co">Origin</label><select class="in" id="f-co" data-f="coffee.origin">' + opts(BC.ORIGINS.concat(["Blend"]), e.coffee.origin, "Not sure") + '</select></div><div class="field"><label for="f-cp">Process</label><select class="in" id="f-cp" data-f="coffee.process">' + opts(BC.PROCESSES, e.coffee.process, "Not sure") + '</select></div></div><div class="field"><label for="f-rr">Roast</label><select class="in" id="f-rr" data-f="coffee.roast">' + opts(BC.ROASTS, e.coffee.roast, "Not sure") + "</select></div></section>" +
       '<section class="sec"><span class="flabel">Your recipe (optional)</span><div class="two">' + tx("recipe.dose", "Coffee (g)", "18") + tx("recipe.water", "Water or yield (g)", "36") + tx("recipe.grind", "Grind", "Fine, or your setting") + tx("recipe.grinder", "Grinder", "e.g. DF64") + tx("recipe.temp", "Temperature", "200°F") + tx("recipe.time", "Time", "28 secs") + tx("recipe.milk", "Milk", "Whole, oat…", "dl-milks") + "</div></section>" +
@@ -398,7 +404,7 @@
       '<p style="margin:0">Brew’s Cool is a tasting journal for anyone who loves coffee. Log what you drink in seconds, collect a stamp for every new brew method, drink, origin and process, and learn as you go with guides and 3D how-tos.</p>' +
       '<p style="margin:0">I made it because I kept forgetting the cups I loved: where I had them, what was in them, and what to try next.</p></section>' + (INAPP ? "" : testCard(true)) +
       '<section class="sec card"><h2 style="font-size:calc(22px*var(--fh))">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.5 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p>';
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.6 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p>';
   }
   function vBackup() {
     return back(DB.me ? "Back up my journal" : "Bring back my journal", DB.me ? plural(DB.entries.length, "tasting") + " on this phone" : "", DB.me ? "#me" : "#character") + (!DB.me ? "" : '<section class="sec card" style="background:var(--lighty)"><h2 style="font-size:calc(20px*var(--fs))">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section>') + '<section class="sec card"><h2 style="font-size:calc(20px*var(--fs))">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
@@ -406,7 +412,7 @@
   function vSiopao() {
     var on = DB.sio !== false;
     return back("Siopao", "", "#me") + '<section class="sec card" style="background:var(--lighty);margin-top:12px;align-items:center;text-align:center">' + BC.sio.bun("happy", 180, null, "meet") + '<h2>Hi, I’m Siopao!</h2><p style="margin:0">I’m a little steamed bun. I tag along while you drink coffee, and I make faces about it. Tap me to see them all.</p></section>' +
-      '<section class="sec card"><div class="rowx"><div style="flex:1"><h2 style="font-size:calc(20px*var(--fs))">Show Siopao</h2><p class="small" style="margin:4px 0 0">Turn him off and he stays out of every page. The feelings you saved are kept.</p></div><button type="button" class="tgl" role="switch" aria-checked="' + on + '" data-act="sio-on" aria-label="Show Siopao"><i></i></button></div></section>';
+      '<section class="sec card"><div class="rowx"><div style="flex:1"><h2 style="font-size:calc(20px*var(--fs))">Show Siopao</h2><p class="small" style="margin:4px 0 0">Turn him off and he stays out of every page. The feelings you saved are kept.</p></div><button type="button" class="sotg" role="switch" aria-checked="' + on + '" data-act="sio-on" aria-label="Show Siopao"><i></i></button></div></section>';
   }
   function vBadges() {
     var n = count(stampsOf(DB.entries)), lv = level(), W2 = { Regular: "A cup, for showing up", Explorer: "A compass, for trying new things", "Coffee pro": "A bean, for the serious ones", Golden: "A star, for every single stamp" };
@@ -425,7 +431,7 @@
       '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
       '<section class="sec card" style="background:var(--mint)"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips">' + tags.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
       '<section class="sec card" style="background:var(--pink)"><div class="sechead"><h2>My favorites</h2><button class="link" data-act="go" data-to="#taste">Edit</button></div>' + fr + "</section>" +
-      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.5 · <a href="privacy.html">Privacy</a></p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.6 · <a href="privacy.html">Privacy</a></p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
   }
   /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
   var W = null;
@@ -457,7 +463,7 @@
     return '<div class="ehead"><div class="einfo"><h2>' + esc(title(e)) + (e.fav ? ' <span class="heart">♥</span>' : "") + "</h2>" + (e.rating ? '<div class="est" role="img" aria-label="' + e.rating + ' of 5 stars">' + [0, 1, 2, 3, 4].map(function (i) { return '<b style="--i:' + i + '" class="' + (i < sz ? "" : i < e.rating ? "half" : "no") + '">★</b>'; }).join("") + "</div>" : '<div class="small muted" style="margin:8px 0">Not rated</div>') +
       '<div class="ekey"><div><span>' + EIC('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>') + get("Date") + "</span>" + (get("Where").length < 15 ? "<em>/</em>" : "") + "<span>" + EIC('<path d="M12 21c5-5.500 7-8.500 7-11.500a7 7 0 0 0-14 0C5 12.500 7 15.500 12 21z"/><circle cx="12" cy="9.500" r="2.400"/>') + esc(get("Where")) + "</span></div>" + (coffee ? "<div><span>" + EIC('<ellipse cx="12" cy="12" rx="6.500" ry="9" transform="rotate(35 12 12)"/><path d="M16 5.500c-4.500 4 0 7.500-7.500 13"/>') + esc(coffee) + "</span></div>" : "") + "</div></div>" +
       (m && BC.sio.on() ? '<div class="emood">' + BC.sio.bun(m, 84, null, "feel") + "</div>" : "") + "</div>" + (e.feel && !BC.sio.on() ? '<p class="small" style="margin:8px 0 0"><b>Felt:</b> ' + BC.FEELS[e.feel] + "</p>" : "") +
-      (n ? '<div class="pols' + (n > 1 ? " two" : "") + '">' + e.photos.map(function (id, i) { return '<button type="button" class="pol" style="--t:' + (i ? 3 : -2.5) + "deg;--i:" + i + '" data-phbox data-act="ph-open" data-id="' + esc(id) + '" aria-label="See photo larger"><img alt="Photo of this drink" data-ph="' + esc(id) + '"></button>'; }).join("") + "</div>" : "") +
+      (n ? '<div class="pols' + (n > 1 ? " two" : "") + '">' + e.photos.map(function (id, i) { return '<button type="button" class="pol" style="--t:' + (i ? 3 : -2.5) + "deg;--i:" + i + ";" + BC.shot.style((e.pv || {})[id]) + '" data-phbox data-act="ph-open" data-id="' + esc(id) + '" aria-label="See photo larger"><img alt="Photo of this drink" data-ph="' + esc(id) + '"></button>'; }).join("") + "</div>" : "") +
       (rest.length || e.flavors.length ? '<div class="eother"><h3>Other details</h3><dl>' + rest.map(function (x) { return '<div class="' + (wide[x[0]] ? "w" : "") + '"><dt>' + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + (e.flavors.length ? '<div class="w"><dt>Flavors</dt><dd class="chips">' + e.flavors.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + "</dd></div>" : "") + "</dl></div>" : "") +
       '<button class="btn d block" style="margin-top:14px" data-act="share" data-v="drink" data-id="' + e.id + '">' + SHI + 'Share this drink</button><div class="two" style="margin-top:10px"><button class="btn y" data-act="edit" data-id="' + e.id + '">Edit</button><button class="btn" data-act="favtoggle" data-id="' + e.id + '">' + (e.fav ? "♥ Unfavorite" : "♡ Favorite") + '</button></div><button class="btn block" style="margin-top:10px;min-height:46px;font-size:calc(15px*var(--fs))" data-act="del" data-id="' + e.id + '">Delete</button>';
   }
@@ -521,7 +527,7 @@
   function shareData() {
     var me = DB.me || {}, base = { me: me, logo: LOGO(), level: level() }, S = stampsOf(DB.entries), n = count(S);
     if (SH.v === "drink") { var e = DB.entries.filter(function (x) { return x.id === SH.id; })[0]; if (!e) return null; var ic = e.drink ? BC.DRINK_ICON(e.drink) : methodOf(e) ? BC.METHODS.filter(function (m) { return m[0] === methodOf(e); })[0][1] : "cup";
-      return Object.assign(base, { kind: "drink", title: title(e), rating: e.rating, chips: e.flavors.slice(0, 4), where: e.setting === "home" ? "Made at home" : e.setting === "cafe" ? "At a café" : "Out and about", place: e.setting === "home" ? "" : e.place.name, notes: e.notes, date: MONTHS[parse(e.date).getMonth()] + " " + parse(e.date).getDate(), day: nice(e.date), photos: e.photos, icon: stampSVG(ic, true, 0), file: "my-coffee" }); }
+      return Object.assign(base, { kind: "drink", title: title(e), rating: e.rating, chips: e.flavors.slice(0, 4), where: e.setting === "home" ? "Made at home" : e.setting === "cafe" ? "At a café" : "Out and about", place: e.setting === "home" ? "" : e.place.name, notes: e.notes, date: MONTHS[parse(e.date).getMonth()] + " " + parse(e.date).getDate(), day: nice(e.date), photos: e.photos, feel: BC.sio.on() || e.feel ? BC.sio.of(e) : "", icon: stampSVG(ic, true, 0), file: "my-coffee" }); }
     if (SH.v === "month") { var d0 = parse(LM + "-01"), on = {}, list = inMonth(LM), top = {}, best = ""; list.forEach(function (e) { on[+e.date.slice(8)] = 1; var t = title(e); top[t] = (top[t] || 0) + 1; if (!best || top[t] > top[best]) best = t; });
       var cafes = groupBy(list, placeKey).length, ns = newStamps(function (d) { return d.slice(0, 7) === LM; }).length;
       return Object.assign(base, { kind: "month", label: MONTHS[d0.getMonth()], lead: (d0.getDay() + 6) % 7, days: new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate(), on: on, stats: [[String(list.length), list.length === 1 ? "cup" : "cups"], [String(cafes), cafes === 1 ? "café" : "cafés"], [best || "–", "top drink"]], more: ns ? plural(ns, "new stamp") : "", file: "my-coffee-month" }); }
@@ -534,11 +540,11 @@
     var d = shareData(), o = SH.o, t = function (k, l, s) { return '<div class="tgl"><div><b>' + l + "</b>" + (s ? "<span>" + s + "</span>" : "") + "</div>" + sw("sh-opt", l, o[k], k) + "</div>"; };
     return back(d.kind === "drink" ? "Share this drink" : d.kind === "month" ? "Share my month" : "Share this", "This is the picture people will see", d.kind === "drink" ? "#journal" : d.kind === "month" ? "#month" : "#passport") +
       '<section class="sec"><img id="sh-img" class="shc" alt="" width="1080" height="1350"></section><section class="sec card" style="gap:2px;padding:8px 14px">' +
-      (d.kind === "drink" && d.photos.length ? t("photo", "My photo") + (d.photos.length > 1 && o.photo ? '<button type="button" class="link" data-act="sh-next" style="align-self:flex-start;min-height:44px">Use my other photo</button>' : "") : "") + (d.me.name ? t("name", "My name") : "") + (d.me.av ? t("av", "My character") : "") + (d.level ? t("badge", "My badge", d.level) : "") + (d.kind === "drink" && d.place ? t("place", d.where === "At a café" ? "Café name" : "Place name", "Only shows if you turn it on") : "") + (d.kind === "drink" && d.notes ? t("notes", "My notes", "Only shows if you turn it on") : "") +
+      (d.kind === "drink" && d.photos.length ? t("photo", "My photo") + (d.photos.length > 1 && o.photo ? '<button type="button" class="link" data-act="sh-next" style="align-self:flex-start;min-height:44px">Use my other photo</button>' : "") : "") + (d.kind === "drink" && d.feel ? t("feel", "My feeling", BC.FEELS[d.feel]) : "") + (d.me.name ? t("name", "My name") : "") + (d.me.av ? t("av", "My character") : "") + (d.level ? t("badge", "My badge", d.level) : "") + (d.kind === "drink" && d.place ? t("place", d.where === "At a café" ? "Café name" : "Place name", "Only shows if you turn it on") : "") + (d.kind === "drink" && d.notes ? t("notes", "My notes", "Only shows if you turn it on") : "") +
       '</section><section class="sec"><button type="button" class="btn d block" data-act="sh-go">' + SHI + 'Share</button><button type="button" class="btn block" data-act="sh-save">Save picture</button></section>';
   }
   function paintShare() {
-    var d = shareData(), my = ++SHN, ph = d.kind === "drink" && SH.o.photo && d.photos.length ? BC.photos.get(d.photos[SH.o.ph % d.photos.length]).catch(function () {}) : Promise.resolve();
+    var d = shareData(), my = ++SHN, ph = d.kind === "drink" && SH.o.photo && d.photos.length ? BC.photos.view(d.photos[SH.o.ph % d.photos.length]).catch(function () {}) : Promise.resolve();
     ph.then(function (u) { d.photo = u; return BC.card(d, SH.o); }).then(function (c) { if (my !== SHN) return; SHC = { c: c, name: d.file + ".png" }; var i = $("#sh-img"); if (i) { i.src = c.toDataURL("image/png"); i.alt = "Your share picture"; } }).catch(function () { toast("That picture couldn’t be made. Please try again."); });
   }
 
@@ -562,7 +568,7 @@
     var have = {}, n = 0, upd = 0; DB.entries.forEach(function (x) { have[x.id] = x; });
     (o.entries || []).map(normalize).filter(Boolean).forEach(function (x) {
       var h = have[x.id]; if (!h) { DB.entries.push(x); have[x.id] = x; n++; return; }
-      var ch = false; if (!(h.photos || []).length && (x.photos || []).length) { h.photos = x.photos; ch = true; }
+      var ch = false; if (!(h.photos || []).length && (x.photos || []).length) { h.photos = x.photos; if (x.pv) h.pv = x.pv; ch = true; }
       ["recipe", "score"].forEach(function (k) { if (!has(h[k]) && has(x[k])) { h[k] = x[k]; ch = true; } });
       if (!h.serve && x.serve) { h.serve = x.serve; ch = true; }
       if (!h.place.name && x.place.name && h.setting === x.setting) { h.place = x.place; ch = true; }
@@ -631,17 +637,25 @@
     HERE = location.hash;
   }
   var HERE = "", ARR = 0;
-  function arrive(v) { clearTimeout(ARR); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); ARR = setTimeout(function () { v.classList.remove("enter"); }, $("#intro") ? 6500 : 2600); }
+  function arrive(v) { clearTimeout(ARR); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); ARR = setTimeout(function () { v.classList.remove("enter"); }, $("#intro") ? 6500 : 3200); if (/^#tasting/.test(location.hash)) guide(v); }
+  /* How to taste: each part plays the first time you scroll to it */
+  var GIO = null;
+  function guide(v) {
+    if (GIO) GIO.disconnect(); if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    GIO = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.replace("rv", "rvd"); GIO.unobserve(x.target); } }); }, { threshold: .12 });
+    [".fw-st li", ".fw-c", ".fw-g button"].forEach(function (q) { v.querySelectorAll(q).forEach(function (x, i) { x.style.setProperty("--i", i); }); });
+    v.querySelectorAll(".fw-st li,.fw-c,#fw-cat,.fw,.fw-g").forEach(function (x) { x.classList.add("rv"); GIO.observe(x); });
+  }
   document.addEventListener("pointerup", function (e) { if (e.target.closest && e.target.closest("#view button,#view a,#view input,#view select,#view label")) $("#view").classList.remove("enter"); }, true);
   var PREFILL = null;
   function quickPref() { try { return localStorage.getItem("brewscool:quick") !== "0"; } catch (e) { return true; } }
   function logWith(fn) { F = null; PREFILL = fn; go("#log"); }
   function again() { var y = scrollY; closeSheet(); route(); scrollTo(0, y); }
   /* pop-ups add a history step, so the phone's Back button closes them instead of leaving the page */
-  function overlay() { return $("#sheet") || $("#cel") || $(".bigph"); }
+  function overlay() { return $("#sheet") || $("#cel") || $(".bigph") || $(".phed"); }
   function mark() { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); }
   function unmark() { if (history.state && history.state.ov) history.back(); }
-  window.addEventListener("popstate", function () { var o = $(".bigph") || $("#cel") || $("#tour") || $("#sheet"); if (o) { if (o.id === "tour") { TS = -1; DB.tour = 1; save(); } o.remove(); if ($("#sheet")) mark(); } });
+  window.addEventListener("popstate", function () { var o = $(".phed") || $(".bigph") || $("#cel") || $("#tour") || $("#sheet"); if (o) { if (o.id === "tour") { TS = -1; DB.tour = 1; save(); } o.remove(); if ($("#sheet")) mark(); } });
   function go(to) { if (history.state && history.state.ov) { if (location.hash === to) { history.replaceState(null, ""); route(); } else location.replace(to); return; }
     goTo(to); }
   function goTo(to) { if (location.hash === to) route(); else location.hash = to; }
@@ -702,7 +716,7 @@
     if (e.target.id === "f-ph" && e.target.files.length) {
       var fs = [].slice.call(e.target.files, 0, 2 - F.photos.length), D = F, extra = e.target.files.length > fs.length;
       fs.reduce(function (p, f) { return p.then(function () { return BC.photos.shrink(f); }).then(function (u) { var id = uid(); return BC.photos.put(id, u).then(function () { D.photos.push(id); }); }); }, Promise.resolve())
-        .catch(function () { toast("That photo couldn’t be added. Try a different one."); }).then(function () { if (F === D && /^#log/.test(location.hash)) reLog(); if (extra) toast("You can add 2 photos per drink"); });
+        .then(function () { return fs.length === 1; }, function () { toast("That photo couldn’t be added. Try a different one."); }).then(function (one) { if (F === D && /^#log/.test(location.hash)) { reLog(); if (one) editPhoto(D, D.photos[D.photos.length - 1], reLog); } if (extra) toast("You can add 2 photos per drink"); });
       return;
     }
     if (e.target.id === "f-imp" && e.target.files[0]) {
@@ -714,7 +728,7 @@
     if (b.dataset.tab) { e.preventDefault(); var t = b.dataset.tab; if (t === "log") { F = null; go("#log"); } else go("#" + t); return; }
     var a = b.dataset.act;
     if (a === "go") go(b.dataset.to);
-    else if (a === "fw" || a === "fw-n" || a === "fw-c") BC.taste.tap(a, b.dataset.v);
+    else if (a === "fw" || a === "fw-n" || a === "fw-c") { BC.taste.tap(a, b.dataset.v); if (a === "fw") { var fg = $(".fw-g"); if (fg) { fg.querySelectorAll("button").forEach(function (x, i) { x.style.setProperty("--i", i); }); fg.classList.add("rvd"); } } }
     else if (a === "fw-log") logWith(function () { QUICK = false; });
     else if (a === "app-hide") { DB.appHide = 1; save(); again(); toast("Okay! It’s always in Meet the maker"); }
     else if (a === "set") { F[b.dataset.k] = b.dataset.v; if (b.dataset.k === "drink") { var i = $("#f-dr"); if (i) i.value = ""; } var y = scrollY; $("#view").innerHTML = vLog(); BC.photos.fill($("#view")); scrollTo(0, y); }
@@ -744,8 +758,10 @@
     }
     else if (a === "syr-done") { var ty = $("#sy-name"); if (ty && ty.value.trim()) { var L3 = syrList(F.recipe.syrup), v3 = ty.value.replace(/\s*\+\s*/g, " and ").trim(); if (L3.indexOf(v3) < 0) L3.push(v3); F.recipe.syrup = L3.join(" + "); reLog(); } closeSheet(); unmark(); }
     else if (a === "syr-new") { var tn = $("#sy-name").value.trim(); closeSheet(); BACKLOG = true; SF = { name: tn }; go("#syrup"); }
-    else if (a === "ph-del") { F.photos = F.photos.filter(function (x) { return x !== b.dataset.id; }); reLog(); }
-    else if (a === "ph-open") { var big = document.createElement("div"); big.className = "bigph"; big.innerHTML = '<img alt="Photo of this drink" data-ph="' + esc(b.dataset.id) + '"><button type="button" class="rbtn" aria-label="Close photo">✕</button>'; big.onclick = function () { big.remove(); if (!$("#sheet")) unmark(); }; document.body.appendChild(big); BC.photos.fill(big); big.querySelector("button").focus(); }
+    else if (a === "ph-del") { F.photos = F.photos.filter(function (x) { return x !== b.dataset.id; }); if (F.pv) delete F.pv[b.dataset.id]; reLog(); }
+    else if (a === "ph-edit") editPhoto(F, b.dataset.id, reLog);
+    else if (a === "ph-edit2") { var pe = DB.entries.filter(function (x) { return x.photos.indexOf(b.dataset.id) >= 0; })[0], bg = $(".bigph"); if (bg) bg.remove(); if (pe) editPhoto(pe, b.dataset.id, function () { save(); again(); openSheet(vEntry(pe)); toast("Photo saved"); }); }
+    else if (a === "ph-open") { var big = document.createElement("div"); big.className = "bigph"; big.innerHTML = '<img alt="Photo of this drink" data-ph="' + esc(b.dataset.id) + '"><button type="button" class="rbtn" aria-label="Close photo">✕</button><button type="button" class="btn" data-act="ph-edit2" data-id="' + esc(b.dataset.id) + '">Edit photo</button>'; big.onclick = function (ev) { if (ev.target.closest(".btn")) return; big.remove(); if (!$("#sheet")) unmark(); }; document.body.appendChild(big); BC.photos.fill(big); big.querySelector("button").focus(); }
     else if (a === "av" || a === "av-pre" || a === "av-ex") {
       if (a === "av") W.av[b.dataset.k] = b.dataset.v; else if (a === "av-pre") W.av = JSON.parse(JSON.stringify(BC.CHARACTERS[+b.dataset.v][1]));
       else { var xi = W.av.ex.indexOf(b.dataset.v); if (xi >= 0) W.av.ex.splice(xi, 1); else W.av.ex.push(b.dataset.v); }
@@ -767,7 +783,7 @@
     else if (a === "tour-log") tourEnd("#log");
     else if (a === "ob-skip") { DB.me = Object.assign({}, location.hash === "#taste" ? { name: W.name.trim(), av: W.av } : { name: W.name.trim() }); save(); W = null; history.replaceState(null, "", "#journal"); route(); newHere(); }
     else if (a === "cert") certificate();
-    else if (a === "share") { SH = { v: b.dataset.v, id: b.dataset.id, x: b.dataset.x, o: { photo: true, name: true, av: true, badge: true, place: false, notes: false, ph: 0 } }; SHC = null; if (SH.v === "month" && !LM) LM = mkey(new Date()); var c6 = $("#cel"); if (c6) c6.remove(); go("#share"); }
+    else if (a === "share") { SH = { v: b.dataset.v, id: b.dataset.id, x: b.dataset.x, o: { feel: true, photo: true, name: true, av: true, badge: true, place: false, notes: false, ph: 0 } }; SHC = null; if (SH.v === "month" && !LM) LM = mkey(new Date()); var c6 = $("#cel"); if (c6) c6.remove(); go("#share"); }
     else if (a === "sh-opt") { SH.o[b.dataset.v] = !SH.o[b.dataset.v]; if (b.dataset.v === "photo") again(); else { b.setAttribute("aria-checked", String(SH.o[b.dataset.v])); paintShare(); } }
     else if (a === "sh-next") { SH.o.ph++; paintShare(); }
     else if (a === "sh-go" || a === "sh-save") { if (!SHC) return; BC.sendPicture(SHC.c, SHC.name, "My coffee in Brew’s Cool", a === "sh-save").then(function (r) { if (r === "saved") toast("Saved! Look in your Downloads"); }); }
