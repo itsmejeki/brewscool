@@ -7380,7 +7380,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-clearlog]'
 </script>
 <style id="inapp-css">
 html.inapp body>header,html.inapp #bottomnav,html.inapp body>footer,html.inapp #backj,html.inapp .homelinks{display:none!important}
-html.inapp body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+html.inapp body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}html.inapp.lift-pad body{padding-bottom:108px}html.lift-on .bm-float{display:none}
 html.inapp #app{padding-top:10px}
 .inapp-back[hidden]{display:none!important}
 .b3stage,.s3stage,.pl3labels{--fs:1;--fh:1}
@@ -7555,6 +7555,7 @@ html.inapp .sonews{float:right;margin:4px -4px 8px 12px;shape-margin:0}
   document.addEventListener('pointerup',function(e){if(e.target.closest&&e.target.closest('#app button,#app a,#app input'))app.classList.remove('ent')},true);
   var _go=go;go=function(v,o){if(v==='taste'||v==='journal'&&state.jview==='guide'){state.jview=null;try{parent.postMessage({bcApp:'taste'},location.origin)}catch(e){}return}arrive();if(v==='journal'){try{parent.postMessage({bcApp:'log',prefill:state.jprefill||null},location.origin)}catch(e){}state.jprefill=null;return}return _go.apply(this,arguments)};
   window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d.bcCard){var c=d.bcCard.split('/');if(c[1])state.sel[c[0]]=c[1];try{history.replaceState({bc:1,v:c[0]},'','#'+d.bcCard)}catch(x){}go(c[0],{fromPop:true});return}if(d.bcTab){var v=d.bcTab==='learn'?'home':d.bcTab;if(state.view!==v||d.force)go(v);else arrive()}});
+  if(SIO)SIO.lift(function(){var m=document.getElementById('modal');return !m||m.hidden});
   try{render()}catch(e){}
 })();
 </script>
