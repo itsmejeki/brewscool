@@ -30,13 +30,19 @@
     const p = BC.pal(), c = document.createElement("canvas"), g = c.getContext("2d"), P = pen(g, p); c.width = W; c.height = H;
     const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => svg(BC.avatar(Object.assign({}, d.me.av || BC.CHARACTERS[7][1], x), s), s);
     if (d.kind === "drink") {
-      P.grid(); const notes = o.notes && d.notes, ph = notes ? 400 : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
+      P.grid(); const notes = o.notes && d.notes, ph = notes ? 400 : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, two = photo && d.photo2 ? await img(d.photo2).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
+      if (two) {
+        [[photo, 286, 76, -.045], [two, 786, 128, .045]].forEach(a => { const h = ph - 78; g.save(); g.translate(a[1], a[2]); g.rotate(a[3]); P.box(-250, 0, 500, h + 40, 6, p.card); P.cover(a[0], -230, 20, 460, h); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-230, 20, 460, h); g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-a[3] * 2.4); g.fillRect(-88, -28, 176, 56); g.restore(); });
+        P.text(d.title, 58, ph + 262, 88, { max: o.feel && d.feel ? 700 : 964, min: 50 });
+        if (o.feel && d.feel) { const s = await svg(BC.sio.art(d.feel), 200); g.drawImage(s, W - 262, ph + 84, 200, 200 * s.naturalHeight / s.naturalWidth); }
+      } else {
       g.save(); g.translate(540, 90); g.rotate(-.04);
       P.box(-410, 0, 820, ph + 172, 6, p.card); g.save(); g.beginPath(); g.rect(-382, 28, 764, ph); g.clip();
       if (photo) P.cover(photo, -382, 28, 764, ph); else { g.fillStyle = p.sky; g.fillRect(-382, 28, 764, ph); g.drawImage(big, -165, 28 + (ph - 330) / 2, 330, 330); }
       g.restore(); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-382, 28, 764, ph); P.text(d.title, -372, ph + 124, 92, { max: o.feel && d.feel ? 540 : 744, min: 54 });
       g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-.05); g.fillRect(-116, -34, 232, 66); g.restore();
       if (o.feel && d.feel) { const s = await svg(BC.sio.art(d.feel), 236); g.save(); g.translate(540, 90); g.rotate(-.04); g.drawImage(s, 186, ph - 54, 236, 236 * s.naturalHeight / s.naturalWidth); g.restore(); }
+      }
       let y = 90 + ph + 262;
       if (d.rating) { for (let i = 0; i < 5; i++) { const x = 66 + i * 84, f = Math.min(1, Math.max(0, d.rating - i)); g.font = "84px sans-serif"; g.textAlign = "left"; star(g, x + 36, y - 32, 38, p, f); } }
       P.text(o.place && d.place ? d.place : d.where, W - 60, y - 14, 44, { body: 1, w: 700, a: "right", max: d.rating ? 500 : 900, min: 32 });
