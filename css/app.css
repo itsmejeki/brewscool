@@ -329,7 +329,7 @@ body:has(#intro:not(.out)) #view.enter,body:has(#intro:not(.out)) #view.enter *{
 }
 
 /* Siopao and feelings */
-.sohide{position:relative;padding-top:66px}.sohide>.card{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}.sohide .sopk{top:-14px!important;height:84px!important}
+.sohide{position:relative;display:block}.sohide .sotalk{margin-bottom:-2px;padding-right:22px}.sohide>.card{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
 .feel{display:flex;flex-direction:column;align-items:center;gap:5px;margin:14px 0 12px}.feel:has(.so[data-sio="log"]){margin:34px 0 4px}.feel .ptag{font-size:calc(16px*var(--fs));font-weight:700;padding:5px 16px;background:var(--lighty)}
 #feel{display:flex;flex-direction:column}#feel .link{align-self:flex-start}
 .fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.fgrid button{border:1.5px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 calc(12.5px*var(--fs))/1.15 'Instrument Sans',sans-serif;min-height:84px;cursor:pointer;transition:transform .14s}.fgrid .sio{width:54px}.fgrid button[aria-pressed="true"]{background:var(--crema);box-shadow:2px 3px 0 var(--sh)}.fgrid button:active{transform:scale(.94)}
