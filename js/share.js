@@ -28,7 +28,7 @@
   BC.card = async function (d, o) {
     await fonts();
     const p = BC.pal(), c = document.createElement("canvas"), g = c.getContext("2d"), P = pen(g, p); c.width = W; c.height = H;
-    const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, logo = await svg(d.logo, 108), av = (x, s) => svg(BC.avatar(Object.assign({}, d.me.av || BC.CHARACTERS[7][1], x), s), s);
+    const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => svg(BC.avatar(Object.assign({}, d.me.av || BC.CHARACTERS[7][1], x), s), s);
     if (d.kind === "drink") {
       P.grid(); const notes = o.notes && d.notes, ph = notes ? 400 : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
       g.save(); g.translate(540, 90); g.rotate(-.04);
@@ -42,8 +42,9 @@
       y += 40; let x = 60; const cols = [p.lighty, p.peach, p.pink, p.mint]; for (let i = 0; i < d.chips.length; i++) { g.font = "700 38px " + F2; const w = g.measureText(d.chips[i]).width + 62; if (x + w > W - 60) break; P.pill(d.chips[i], x, y, cols[i % 4]); x += w + 20; }
       if (notes) P.wrap("“" + d.notes.replace(/\s+/g, " ").trim() + "”", 60, y + (d.chips.length ? 138 : 60), 42, W - 120, 3, 56);
       g.fillStyle = p.crema; g.fillRect(0, 1150, W, 200); P.line(1148); let tx = 56;
-      if (face) { P.round(await av({ eyes: "open", mouth: "side" }, 144), 50, 1180, 144); tx = 216; }
-      if (who) { P.text(who + "’s cup", tx, 1246, 48, { body: 1, w: 700, max: 400, min: 32 }); P.text(d.date, tx, 1294, 36, { body: 1, w: 500 }); } else P.text(d.date, tx, 1266, 44, { body: 1, w: 700 });
+      if (face) { P.round(await av({ eyes: "open", mouth: "side" }, 144), 50, 1180, 144); tx = 216; if (lv) { g.drawImage(await bd(72), 138, 1266, 72, 72); tx = 230; } } else if (lv) { g.drawImage(await bd(96), 50, 1202, 96, 96); tx = 166; }
+      const line2 = lv ? lv + " · " + d.day : d.date;
+      if (who) { P.text(who + "’s cup", tx, 1246, 48, { body: 1, w: 700, max: 400, min: 32 }); P.text(line2, tx, 1294, 36, { body: 1, w: 500, max: 400, min: 26 }); } else P.text(lv ? line2 : d.date, tx, 1266, 44, { body: 1, w: 700, max: 410, min: 30 });
       await brand(g, P, logo, 648, 1196);
     } else if (d.kind === "award") {
       g.fillStyle = p.sky; g.fillRect(0, 0, W, H); g.fillStyle = p.skyl; for (let a = 0; a < 360; a += 24) { const r = 1400, q = z => z * Math.PI / 180; g.beginPath(); g.moveTo(540, 540); g.lineTo(540 + r * Math.cos(q(a)), 540 + r * Math.sin(q(a))); g.lineTo(540 + r * Math.cos(q(a + 12)), 540 + r * Math.sin(q(a + 12))); g.fill(); }
@@ -53,8 +54,9 @@
       else { const s = face ? 292 : 560, X = face ? W - s - 40 : 260, Y = face ? 56 : 80, h = s * 122 / 96; g.save(); g.translate(X + s / 2, Y + h / 2); if (face) g.rotate(.14); g.drawImage(await svg(medal(d.n, p.coral), s, Math.round(h)), -s / 2, -h / 2, s, h); P.text(String(d.n), 0, -h / 2 + s * .605, s * .32, { a: "center" }); g.restore(); }
       g.fillStyle = p.card; g.fillRect(0, 870, W, 480); P.line(868);
       P.text(who ? d.title.replace("{who}", who + d.verb[0]) : d.title.replace("{who}", d.verb[1]), 56, 990, 96, { max: 968, min: 50 }); P.text(d.sub, 56, 1062, 44, { body: 1, w: 500, max: 968, min: 30 }); await brand(g, P, logo, 50, 1182);
+      if (lv && !(d.n && !d.stamps && !d.seal)) { g.drawImage(await bd(104), W - 160, 1184, 104, 104); P.text(lv, W - 178, 1252, 46, { a: "right", max: 320 }); }
     } else {
-      g.fillStyle = p.pink; g.fillRect(0, 0, W, H); P.text(who ? who + "’s " + d.label : "My " + d.label, 56, 142, 90, { max: face ? 780 : 960, min: 52 }); if (face) P.round(await av({ eyes: "open", mouth: "calm" }, 168), W - 224, 40, 168);
+      g.fillStyle = p.pink; g.fillRect(0, 0, W, H); P.text(who ? who + "’s " + d.label : "My " + d.label, 56, 142, 90, { max: face ? 780 : 960, min: 52 }); if (face) P.round(await av({ eyes: "open", mouth: "calm" }, 168), W - 224, 40, 168); if (lv) { P.text(lv, 58, 204, 44, { body: 1, w: 700 }); if (face) g.drawImage(await bd(80), W - 110, 142, 80, 80); }
       const cw = 126, gp = 15, x0 = 54, rows = Math.ceil((d.lead + d.days) / 7), ch = rows > 5 ? 84 : 99; "MTWTFSS".split("").forEach((z, i) => P.text(z, x0 + i * (cw + gp) + cw / 2, 278, 36, { body: 1, w: 700, a: "center" }));
       for (let i = 1; i <= d.days; i++) { const q = d.lead + i - 1, x = x0 + (q % 7) * (cw + gp), y = 304 + Math.floor(q / 7) * (ch + gp), on = d.on[i]; P.box(x, y, cw, ch, 26, on ? p.crema : null, !on); P.text(String(i), x + cw / 2, y + ch / 2 + 14, 40, { body: 1, w: 700, a: "center" }); }
       d.stats.forEach((s, i) => { const x = 54 + i * 328, f = [p.card, p.mint, p.sky][i]; P.box(x, 916, 316, 178, 36, f); P.text(s[0], x + 30, 1002, 76, { max: 258, min: 36 }); P.text(s[1], x + 30, 1058, 38, { body: 1, w: 600 }); });

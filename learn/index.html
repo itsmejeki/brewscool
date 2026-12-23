@@ -7213,7 +7213,7 @@ helpUI();
     IDX.push({label:'Find your coffee',sub:'Get matched to beans to buy',go:'match',k:'find your coffee beans match buy',x:''});
     IDX.push({label:'Start here',sub:'A step-by-step path for beginners',go:'start',k:'start here beginner path learn course lessons',x:''});
     IDX.push({label:'My tasting journal',sub:'Log and rate what you drink',go:'journal',k:'my tasting journal notebook log diary notes rate review',x:'cafe review'});
-    IDX.push({label:'How to taste coffee',sub:'Tasting journal · guide & flavor wheel',go:'journal',jv:'guide',k:'how to taste coffee tasting guide flavor wheel',x:'aroma acidity sweetness body aftertaste balance slurp cupping'});
+    IDX.push({label:'How to taste coffee',sub:'5 steps, 7 things to notice, flavor wheel',go:'journal',jv:'guide',k:'how to taste coffee tasting guide flavor wheel',x:'aroma acidity sweetness body aftertaste balance slurp cupping'});
     IDX.push({label:'Quiz yourself',sub:'10 quick questions',go:'quiz',k:'quiz test',x:''});}
   function search(q){if(!IDX)build();const w=norm(q).trim().split(/\s+/).filter(Boolean);if(!w.length)return[];
     return IDX.map(e=>{let sc=0;for(const t of w){let m=0;if(e.k.startsWith(t))m=6;else if((' '+e.k).includes(' '+t))m=4;else if(e.k.includes(t))m=3;else if(e.x.includes(t))m=1;if(!m)return null;sc+=m}if(e.item)sc+=.5;if(e.news)sc-=.5;return {e,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,8).map(r=>r.e)}
@@ -7474,6 +7474,8 @@ html.inapp .bm-hero .btn.accent{background:var(--nb-coral)!important;color:var(-
 html.inapp .bm-bean{border:1.5px solid var(--edge)!important;border-radius:14px!important}
 .inapp-back{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(251,246,236,.94);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--edge);font:700 calc(15px*var(--fs)) 'Instrument Sans',system-ui,sans-serif}
 .inapp-back button{min-height:40px;padding:0 14px;border:1.5px solid var(--edge);border-radius:99px;background:var(--card);font:inherit;color:var(--ink);cursor:pointer}
+html.inapp .ltaste{background:var(--pink);color:var(--ink)}html.inapp .ltaste small{color:var(--ink)}html.inapp .ltaste svg{flex:none}
+@media (prefers-reduced-motion:no-preference){@keyframes ia-rise{from{opacity:0;transform:translateY(20px)}60%{opacity:1;transform:translateY(-3px)}}html.inapp #app.ent>*:not(.inapp-learn),html.inapp #app.ent>.inapp-learn>button,html.inapp #app.ent .lgroup{animation:ia-rise .5s cubic-bezier(.2,.8,.3,1) backwards}html.inapp #app.ent .ltaste,html.inapp #app.ent>*:nth-child(2){animation-delay:.06s}html.inapp #app.ent .lgroup:nth-child(1){animation-delay:.12s}html.inapp #app.ent .lgroup:nth-child(2){animation-delay:.18s}html.inapp #app.ent .lgroup:nth-child(3){animation-delay:.24s}html.inapp #app.ent .lgroup:nth-child(n+4){animation-delay:.3s}html.inapp .lit,html.inapp .lstart,html.inapp .btn{transition:transform .14s}html.inapp .lit:active,html.inapp .btn:active{transform:scale(.94)}html.inapp .lstart:active{transform:scale(.98)}}
 .inapp-learn h2{font-family:'Bricolage Grotesque',sans-serif;font-size:calc(28px*var(--fh));margin:6px 0 12px}
 </style>
 <script>
@@ -7484,8 +7486,10 @@ html.inapp .bm-bean{border:1.5px solid var(--edge)!important;border-radius:14px!
   bar.innerHTML='<button type="button" id="inapp-up">← Learn</button><span id="inapp-t"></span>';
   var app=document.getElementById('app');app.parentNode.insertBefore(bar,app);
   bar.querySelector('#inapp-up').addEventListener('click',function(){go('home')});
+  /* the tasting guide lives in the app, next to the journal */
+  var TASTE='<button class="lstart ltaste" data-go="taste"><svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M12 32C22 22 42 22 52 32C46 46 18 46 12 32Z" fill="var(--coral)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 32C24 36 40 36 52 32" fill="none" stroke="var(--ink)" stroke-width="2.4"/><path d="M25 38C25 52 39 52 39 38Z" fill="var(--rose)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 17c-3-3 3-5 0-9M33 17c-3-3 3-5 0-9M43 17c-3-3 3-5 0-9" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/></svg><span><b>How to taste coffee</b><small>5 steps, 7 things to notice, and the flavor wheel.</small></span></button>';
   /* Learn tab home = the lesson index, not the old website home */
-  renderHome=function(){app.innerHTML='<div class="inapp-learn"><h2>Learn</h2>'+learnHTML()+'</div>'};
+  renderHome=function(){app.innerHTML='<div class="inapp-learn"><h2>Learn</h2>'+learnHTML().replace('</button>','</button>'+TASTE)+'</div>'};
   var _render=render;render=function(){var r=_render.apply(this,arguments);var top=state.view==='home'||state.view==='match'||state.view==='news';bar.hidden=top;document.documentElement.dataset.sec=(LEARN.find(function(g){return g[2].indexOf(state.view)>=0})||[''])[0];if(state.view==='news')paintNews();var t=document.getElementById('inapp-t');if(t&&!top)t.textContent=(typeof viewTitle==='function'?viewTitle():'');return r};
   /* news cards: one color per subject */
   function paintNews(){var C={Harvest:0,Origins:2,Gear:1,Machines:1,Tea:2,Science:3,Safety:3,Competition:4,Industry:5};document.querySelectorAll('.ncard[data-news]').forEach(function(c){var n=NEWS.find(function(x){return x.id===c.dataset.news});if(n)c.dataset.nc=C[n.cat]!=null?C[n.cat]:0})}
@@ -7497,8 +7501,11 @@ html.inapp .bm-bean{border:1.5px solid var(--edge)!important;border-radius:14px!
   doRefresh=function(btn){btn.classList.add('spin');btn.disabled=true;var sp=btn.querySelector('span');sp.textContent='Checking…';
     pullNews().then(function(){store.set('news-checked',new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));render()}).catch(function(){btn.classList.remove('spin');btn.disabled=false;sp.textContent='No connection. Try again'})};
   /* the journal lives in the new app now */
-  var _go=go;go=function(v,o){if(v==='journal'){try{parent.postMessage({bcApp:'log',prefill:state.jprefill||null},location.origin)}catch(e){}state.jprefill=null;return}return _go.apply(this,arguments)};
-  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d.bcCard){var c=d.bcCard.split('/');if(c[1])state.sel[c[0]]=c[1];try{history.replaceState({bc:1,v:c[0]},'','#'+d.bcCard)}catch(x){}go(c[0],{fromPop:true});return}if(d.bcTab){var v=d.bcTab==='learn'?'home':d.bcTab;if(state.view!==v||d.force)go(v)}});
+  /* cards rise softly once when a page opens */
+  var arrT=0;function arrive(){clearTimeout(arrT);app.classList.remove('ent');void app.offsetWidth;app.classList.add('ent');arrT=setTimeout(function(){app.classList.remove('ent')},1500)}
+  document.addEventListener('pointerup',function(e){if(e.target.closest&&e.target.closest('#app button,#app a,#app input'))app.classList.remove('ent')},true);
+  var _go=go;go=function(v,o){if(v==='taste'||v==='journal'&&state.jview==='guide'){state.jview=null;try{parent.postMessage({bcApp:'taste'},location.origin)}catch(e){}return}arrive();if(v==='journal'){try{parent.postMessage({bcApp:'log',prefill:state.jprefill||null},location.origin)}catch(e){}state.jprefill=null;return}return _go.apply(this,arguments)};
+  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d.bcCard){var c=d.bcCard.split('/');if(c[1])state.sel[c[0]]=c[1];try{history.replaceState({bc:1,v:c[0]},'','#'+d.bcCard)}catch(x){}go(c[0],{fromPop:true});return}if(d.bcTab){var v=d.bcTab==='learn'?'home':d.bcTab;if(state.view!==v||d.force)go(v);else arrive()}});
   try{render()}catch(e){}
 })();
 </script>
