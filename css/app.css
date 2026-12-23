@@ -373,4 +373,4 @@ html[data-text="3"] .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tour .tsio{flex:none;width:84px;margin:-4px 0 -6px}.touring:not(.t-here) #view .sotalk{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){@keyframes t-hop{0%{opacity:0;transform:translateY(10px) scale(.7)}55%{opacity:1;transform:translateY(-6px) scale(1.06)}}#tour .tsio{animation:t-hop .42s ease-out}}
 /* room under long pages, so Siopao never covers the last thing on the page */
-:root{--lift:calc(var(--nav-h) + var(--safe-b))}.lift-pad #view{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 112px)}
+:root{--lift:calc(var(--nav-h) + var(--safe-b))}.lift-pad #view{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 91px)}
