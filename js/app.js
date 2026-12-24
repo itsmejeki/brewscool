@@ -477,6 +477,7 @@
 
   /* Siopao gives you a lift back to the top of long pages, but stays away from forms, the tour and first setup */
   BC.sio.lift(function () { return $("#learnwrap").hidden && TS < 0 && !document.body.classList.contains("ob") && !overlay() && !/^#(log|share|character|taste|startover|syrup)\b/.test(location.hash); });
+  BC.sio.side(function () { return $("#learnwrap").hidden && TS < 0 && !document.body.classList.contains("ob") && !overlay() && !/^#(log|share|character|taste|startover|syrup)\b/.test(location.hash); });
 
   /* ---------- the quick tour ---------- */
   /* Siopao is the guide. When he is turned off, your own character shows you around instead */

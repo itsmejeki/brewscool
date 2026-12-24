@@ -95,4 +95,39 @@ BC.sio.lift = function (free) {
   addEventListener("scroll", check, { passive: true }); addEventListener("hashchange", function () { hide(); H.classList.remove("lift-pad"); clear(); });
   function clear() { seen = ""; (document.getElementById("view") || document.body).style.paddingBottom = ""; }
 };
+/* hide and seek: when no Siopao is on the screen, a small one peeks from the left or right side now and then. Tap him and he says hi */
+BC.sio.side = function (free) {
+  var WAIT = [20000, 45000], STAY = 3600, SAYS = ["You found me!", "Boo! Did I scare you?", "I’m not here…", "Bean watching you.", "Just checking your foam.", "Shh. Hide and seek."], FACE = ["smile", "happy", "cheeky", "shock", "smile"];
+  var el = null, say = null, T = 0, next = 0, last = "", still = 0, y0 = 0, n = Math.floor(Math.random() * 6), f = -1, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function later() { next = Date.now() + WAIT[0] + Math.random() * (WAIT[1] - WAIT[0]); }
+  function other() { return [].some.call(document.querySelectorAll(".sio"), function (x) { if (el && el.contains(x)) return false; var r = x.getBoundingClientRect(); return r.width > 30 && r.bottom > 6 && r.top < innerHeight - 6 && (!x.checkVisibility || x.checkVisibility({ visibilityProperty: true })); }); }
+  function bye(fast) { if (!el) return; clearTimeout(T); var o = el; el = null; if (say) say.remove(); say = null; o.classList.add("bye"); setTimeout(function () { o.remove(); }, calm ? 0 : fast ? 200 : 320); later(); }
+  /* the emptiest of a few random spots: never on a small button or a box you type in */
+  function spot(left) {
+    var top = 90, end = innerHeight - 120 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0), best = -1, low = 9, i, y;
+    if (document.querySelector("#learnwrap") === null) end = innerHeight - 120;
+    for (i = 0; i < 10; i++) { y = top + Math.random() * (end - top); var bad = 0; [22, 48, 74].forEach(function (d) { [10, 30, 46].forEach(function (x) { var e = document.elementFromPoint(left ? x : innerWidth - x, y + d); if (!e) return; var c = e.closest("button,a,input,select,textarea,label"); if (c && (c.offsetHeight < 80 || /INPUT|SELECT|TEXTAREA/.test(c.tagName))) bad += 9; else if (e.children.length === 0 && e.textContent.trim()) bad += 1; }); }); if (bad < low) { low = bad; best = y; } if (!bad) break; }
+    return best;
+  }
+  function peek() {
+    var left = last === "l" ? Math.random() < .3 : last === "r" ? Math.random() > .3 : Math.random() < .5, y = spot(left); if (y < 0) { left = !left; y = spot(left); } if (y < 0) { next = Date.now() + 3000; return; }
+    last = left ? "l" : "r"; f = (f + 1) % FACE.length; el = document.createElement("div"); el.className = "sioside " + last; el.setAttribute("aria-hidden", "true"); el.style.top = y + "px";
+    el.innerHTML = '<button type="button" tabindex="-1">' + BC.sio.art(FACE[f], { look: left ? "7,1" : "-7,1" }) + "</button>"; y0 = scrollY;
+    el.firstChild.onclick = function () {
+      if (!el || say) return; clearTimeout(T); el.classList.add("hi"); el.firstChild.innerHTML = BC.sio.art("excited", { look: left ? "6,0" : "-6,0" }); n = (n + 1) % SAYS.length;
+      say = document.createElement("p"); say.className = "sobub sioq now " + last; say.setAttribute("role", "status"); say.textContent = SAYS[n]; say.style.top = y + 18 + "px"; document.body.appendChild(say); T = setTimeout(bye, 2400);
+    };
+    document.body.appendChild(el); T = setTimeout(bye, STAY);
+  }
+  function tick() {
+    if (el) { if (!free() || other() || !BC.sio.on()) bye(true); return; }
+    if (!BC.sio.on() || !free() || document.hidden || innerHeight < 300 || other()) { if (next < Date.now() + WAIT[0] / 2) next = Date.now() + WAIT[0] / 2; return; }
+    if (Date.now() < next || Date.now() - still < 900 || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; peek();
+  }
+  addEventListener("scroll", function () { still = Date.now(); if (el && Math.abs(scrollY - y0) > 50) bye(true); }, { passive: true }); addEventListener("hashchange", function () { bye(true); });
+  var cs = document.createElement("style"); cs.textContent = ".sioside{position:fixed;z-index:24;width:62px;height:104px;overflow:hidden;pointer-events:none}.sioside.l{left:0}.sioside.r{right:0}.sioside button{position:absolute;top:10px;width:88px;border:0;padding:0;margin:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}.sioside.l button{left:-34px;transform:rotate(17deg)}.sioside.r button{right:-34px;transform:rotate(-17deg)}.sioside svg{display:block;width:100%;height:auto;overflow:visible}" +
+    ".sobub.sioq{position:fixed;z-index:25;margin:0;width:max-content;max-width:210px}.sobub.sioq.l{left:70px}.sobub.sioq.r{right:70px}.sobub.sioq.l:after{right:auto;left:-5.8px;transform:rotate(225deg)}" +
+    "@media (prefers-reduced-motion:no-preference){@keyframes sp-l{0%{transform:translateX(-62px) rotate(4deg)}16%,38%{transform:translateX(-27px) rotate(9deg)}56%{transform:translateX(5px) rotate(21deg)}100%{transform:rotate(17deg)}}@keyframes sp-r{0%{transform:translateX(62px) rotate(-4deg)}16%,38%{transform:translateX(27px) rotate(-9deg)}56%{transform:translateX(-5px) rotate(-21deg)}100%{transform:rotate(-17deg)}}@keyframes sp-lo{to{transform:translateX(-66px) rotate(4deg)}}@keyframes sp-ro{to{transform:translateX(66px) rotate(-4deg)}}@keyframes sp-hi{30%{margin-top:-9px}60%{margin-top:2px}}.sioside.l button{animation:sp-l 1.15s ease-out}.sioside.r button{animation:sp-r 1.15s ease-out}.sioside.hi button{animation:sp-hi .4s ease-out}.sioside.l.bye button{animation:sp-lo .26s ease-in forwards}.sioside.r.bye button{animation:sp-ro .26s ease-in forwards}}";
+  document.head.appendChild(cs); later(); setInterval(tick, 400);
+};
 })(window.BC);
