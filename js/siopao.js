@@ -102,32 +102,55 @@ BC.sio.side = function (free) {
   function later() { next = Date.now() + WAIT[0] + Math.random() * (WAIT[1] - WAIT[0]); }
   function other() { return [].some.call(document.querySelectorAll(".sio"), function (x) { if (el && el.contains(x)) return false; var r = x.getBoundingClientRect(); return r.width > 30 && r.bottom > 6 && r.top < innerHeight - 6 && (!x.checkVisibility || x.checkVisibility({ visibilityProperty: true })); }); }
   function bye(fast) { if (!el) return; clearTimeout(T); var o = el; el = null; if (say) say.remove(); say = null; o.classList.add("bye"); setTimeout(function () { o.remove(); }, calm ? 0 : fast ? 200 : 320); later(); }
+  /* where he can hide: edge, how far his head is tipped, and whether only his eyes show. His bottom never shows */
+  var W = 74, HT = W * 292 / 320, HIDE = { l: [1, 0, 90], r: [-1, 0, -90], b: [0, -1, 0], t: [0, 1, 180], c: [0, -1, 0] }, BAG = [];
+  function pose() { if (!BAG.length) { BAG = ["c e", "l e", "c e", "r e", "c e", "b e", "c e", "t e", "l 18", "r 18", "l 52", "r 52"]; for (var i = BAG.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = BAG[i]; BAG[i] = BAG[k]; BAG[k] = x; } if (BAG[BAG.length - 1] === last) BAG.unshift(BAG.pop()); } return BAG.pop(); }
+  function navH() { return document.getElementById("learnwrap") ? parseFloat(getComputedStyle(document.querySelector(".nav") || document.body).height) || 0 : 0; }
   /* the emptiest of a few random spots: never on a small button or a box you type in */
-  function spot(left) {
-    var top = 90, end = innerHeight - 120 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0), best = -1, low = 9, i, y;
-    if (document.querySelector("#learnwrap") === null) end = innerHeight - 120;
-    for (i = 0; i < 10; i++) { y = top + Math.random() * (end - top); var bad = 0; [22, 48, 74].forEach(function (d) { [10, 30, 46].forEach(function (x) { var e = document.elementFromPoint(left ? x : innerWidth - x, y + d); if (!e) return; var c = e.closest("button,a,input,select,textarea,label"); if (c && (c.offsetHeight < 80 || /INPUT|SELECT|TEXTAREA/.test(c.tagName))) bad += 9; else if (e.children.length === 0 && e.textContent.trim()) bad += 1; }); }); if (bad < low) { low = bad; best = y; } if (!bad) break; }
+  function spot(e) {
+    var side = e === "l" || e === "r", X = innerWidth, Y = innerHeight - navH(), best = -1, low = 9, i, v;
+    for (i = 0; i < 12; i++) {
+      if (side) v = 80 + Math.random() * (Y - 190); else { v = Math.random() * (X * .5 - 118); if (Math.random() < .5) v = X - 110 - v; }
+      var bad = 0; [30, 55, 80].forEach(function (a) { [8, 28, 44].forEach(function (d) { var q = document.elementFromPoint(side ? (e === "l" ? d : X - d) : v + a, side ? v + a : e === "t" ? d : Y - d); if (!q) return; var c = q.closest("button,a,input,select,textarea,label"); if (c && (c.offsetHeight < 80 || /INPUT|SELECT|TEXTAREA/.test(c.tagName))) bad += 9; else if (/^H[1-6]$/.test(q.tagName)) bad += 3; else if (q.children.length === 0 && q.textContent.trim()) bad += 1; }); });
+      if (bad < low) { low = bad; best = v; } if (!bad) break;
+    }
+    return best;
+  }
+  /* a card with some empty room above its top edge: he hides behind it and moves with the page */
+  function card() {
+    var Y = innerHeight - navH(), L = [].filter.call((document.getElementById("view") || document.body).querySelectorAll("div,section,article,button,a,li"), function (x) { if (x.offsetWidth < 130 || x.offsetHeight < 56 || x.closest(".solift,.sioside,.nptop,.npstack,#pile")) return false; var q = x.getBoundingClientRect(); return q.top > 130 && q.top < Y - 50 && parseFloat(getComputedStyle(x).borderTopWidth) > 0; }), best = null, low = 1.5;
+    for (var i = 0; i < 24 && L.length; i++) {
+      var x = L[Math.floor(Math.random() * L.length)], q = x.getBoundingClientRect(), c = q.left + 52 + Math.random() * (q.width - 104), bad = 0;
+      [-32, -16, 0, 16, 32].forEach(function (a) { [6, 20, 36, 44].forEach(function (d) { var h = document.elementFromPoint(c + a, q.top - d); if (!h || h.closest("svg,img,input,select,textarea,label")) { bad += 9; return; } var b = h.closest("button,a"); if (b && b.offsetHeight < 80) bad += 9; for (var k = h.firstChild; k; k = k.nextSibling) if (k.nodeType === 3 && k.data.trim()) { var g = document.createRange(); g.selectNodeContents(k); [].forEach.call(g.getClientRects(), function (z) { if (c + a > z.left - 4 && c + a < z.right + 4 && q.top - d > z.top - 2 && q.top - d < z.bottom + 2) bad += 9; }); } }); });
+      if (bad < low) { best = [c - 55, q.top + 1]; low = bad; } if (!bad) break;
+    }
     return best;
   }
   function peek() {
-    var left = last === "l" ? Math.random() < .3 : last === "r" ? Math.random() > .3 : Math.random() < .5, y = spot(left); if (y < 0) { left = !left; y = spot(left); } if (y < 0) { next = Date.now() + 3000; return; }
-    last = left ? "l" : "r"; f = (f + 1) % FACE.length; el = document.createElement("div"); el.className = "sioside " + last; el.setAttribute("aria-hidden", "true"); el.style.top = y + "px";
-    el.innerHTML = '<button type="button" tabindex="-1">' + BC.sio.art(FACE[f], { look: left ? "7,1" : "-7,1" }) + "</button>"; y0 = scrollY;
+    var P = pose(), e = P[0], eyes = P[2] === "e", K = e === "c" ? card() : null, v = e === "c" ? (K ? K[0] : -1) : spot(e); if (v < 0) { next = Date.now() + 1500; return; } last = P;
+    var N = HIDE[e], side = N[0], jit = Math.random() * 20 - 10, ang = eyes ? N[2] + jit : +P.slice(2) * side, d = eyes ? W * 199 / 320 - HT / 2 : 8, look = eyes ? Math.round(-jit / 3) + ",-5" : side * 7 + ",1";
+    f = (f + 1) % FACE.length; el = document.createElement("div"); el.className = "sioside" + (eyes ? " eyes" : ""); el.setAttribute("aria-hidden", "true");
+    el.style.cssText = (side ? (e === "l" ? "left:0;" : "right:0;") + "top:" + v + "px;" : (K ? "position:absolute;top:0;left:0;" : (e === "t" ? "top:0;" : "bottom:" + navH() + "px;") + "left:" + v + "px;")) + "--nx:" + N[0] + ";--ny:" + N[1] + ";--a:" + ang + "deg";
+    var cx = side ? (side > 0 ? d : 110 - d) : 55, cy = side ? 55 : e === "t" ? d : 110 - d;
+    el.innerHTML = '<button type="button" tabindex="-1" style="left:' + (cx - W / 2) + "px;top:" + (cy - HT / 2) + "px;width:" + W + 'px">' + BC.sio.art(eyes ? "smile" : FACE[f], { look: look }) + "</button>"; y0 = scrollY;
     el.firstChild.onclick = function () {
-      if (!el || say) return; clearTimeout(T); el.classList.add("hi"); el.firstChild.innerHTML = BC.sio.art("excited", { look: left ? "6,0" : "-6,0" }); n = (n + 1) % SAYS.length;
-      say = document.createElement("p"); say.className = "sobub sioq now " + last; say.setAttribute("role", "status"); say.textContent = SAYS[n]; say.style.top = y + 18 + "px"; document.body.appendChild(say); T = setTimeout(bye, 2400);
+      if (!el || say) return; clearTimeout(T); el.classList.add("hi"); el.firstChild.innerHTML = BC.sio.art("excited", { look: eyes ? "0,-4" : side * 6 + ",0" }); n = (n + 1) % SAYS.length;
+      say = document.createElement("p"); say.className = "sobub sioq now " + e; say.setAttribute("role", "status"); say.textContent = SAYS[n]; document.body.appendChild(say);
+      if (side) say.style.top = v + 55 - say.offsetHeight / 2 + "px"; else { var w = say.offsetWidth, x = Math.max(10, Math.min(innerWidth - w - 10, v + 55 - w / 2)); say.style.left = x + "px"; say.style.setProperty("--tx", v + 50 - x + "px"); if (K) { var u = el.getBoundingClientRect(); say.style.top = u.bottom - 70 - say.offsetHeight + "px"; } else if (e === "t") say.style.top = "76px"; else say.style.bottom = navH() + 76 + "px"; }
+      T = setTimeout(bye, 2400);
     };
-    document.body.appendChild(el); T = setTimeout(bye, STAY);
+    document.body.appendChild(el); if (K) { var z = el.getBoundingClientRect(); el.style.left = v - z.left + "px"; el.style.top = K[1] - 110 - z.top + "px"; } T = setTimeout(bye, STAY);
   }
   function tick() {
     if (el) { if (!free() || other() || !BC.sio.on()) bye(true); return; }
     if (!BC.sio.on() || !free() || document.hidden || innerHeight < 300 || other()) { if (next < Date.now() + WAIT[0] / 2) next = Date.now() + WAIT[0] / 2; return; }
     if (Date.now() < next || Date.now() - still < 900 || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; peek();
   }
-  addEventListener("scroll", function () { still = Date.now(); if (el && Math.abs(scrollY - y0) > 50) bye(true); }, { passive: true }); addEventListener("hashchange", function () { bye(true); });
-  var cs = document.createElement("style"); cs.textContent = ".sioside{position:fixed;z-index:24;width:62px;height:104px;overflow:hidden;pointer-events:none}.sioside.l{left:0}.sioside.r{right:0}.sioside button{position:absolute;top:10px;width:88px;border:0;padding:0;margin:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}.sioside.l button{left:-34px;transform:rotate(17deg)}.sioside.r button{right:-34px;transform:rotate(-17deg)}.sioside svg{display:block;width:100%;height:auto;overflow:visible}" +
-    ".sobub.sioq{position:fixed;z-index:25;margin:0;width:max-content;max-width:210px}.sobub.sioq.l{left:70px}.sobub.sioq.r{right:70px}.sobub.sioq.l:after{right:auto;left:-5.8px;transform:rotate(225deg)}" +
-    "@media (prefers-reduced-motion:no-preference){@keyframes sp-l{0%{transform:translateX(-62px) rotate(4deg)}16%,38%{transform:translateX(-27px) rotate(9deg)}56%{transform:translateX(5px) rotate(21deg)}100%{transform:rotate(17deg)}}@keyframes sp-r{0%{transform:translateX(62px) rotate(-4deg)}16%,38%{transform:translateX(27px) rotate(-9deg)}56%{transform:translateX(-5px) rotate(-21deg)}100%{transform:rotate(-17deg)}}@keyframes sp-lo{to{transform:translateX(-66px) rotate(4deg)}}@keyframes sp-ro{to{transform:translateX(66px) rotate(-4deg)}}@keyframes sp-hi{30%{margin-top:-9px}60%{margin-top:2px}}.sioside.l button{animation:sp-l 1.15s ease-out}.sioside.r button{animation:sp-r 1.15s ease-out}.sioside.hi button{animation:sp-hi .4s ease-out}.sioside.l.bye button{animation:sp-lo .26s ease-in forwards}.sioside.r.bye button{animation:sp-ro .26s ease-in forwards}}";
+  addEventListener("scroll", function () { still = Date.now(); if (el && Math.abs(scrollY - y0) > (say || el.style.position !== "absolute" ? 50 : 500)) bye(true); }, { passive: true }); addEventListener("hashchange", function () { bye(true); });
+  var cs = document.createElement("style"), mv = function (k) { return "translate(calc(var(--nx)*" + k + "px),calc(var(--ny)*" + k + "px)) rotate(var(--a))"; };
+  cs.textContent = ".sioside{position:fixed;z-index:24;width:110px;height:110px;overflow:hidden;pointer-events:none}.sioside button{position:absolute;border:0;padding:0;margin:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transform:rotate(var(--a))}.sioside svg{display:block;width:100%;height:auto;overflow:visible}.sioside.eyes:not(.hi) .mo{display:none}.sioside.eyes.hi button{transform:" + mv(13) + "}" +
+    ".sobub.sioq{position:fixed;z-index:25;margin:0;width:max-content;max-width:210px}.sobub.sioq.l{left:66px}.sobub.sioq.r{right:66px}.sobub.sioq.l:after{right:auto;left:-5.8px;transform:rotate(225deg)}.sobub.sioq.c:after,.sobub.sioq.b:after{right:auto;left:clamp(12px,var(--tx),calc(100% - 22px));bottom:-5.8px;transform:rotate(135deg)}.sobub.sioq.t:after{right:auto;left:clamp(12px,var(--tx),calc(100% - 22px));bottom:auto;top:-5.8px;transform:rotate(-45deg)}" +
+    "@media (prefers-reduced-motion:no-preference){@keyframes sp-in{0%{transform:" + mv(-60) + "}16%,38%{transform:" + mv(-25) + "}56%{transform:" + mv(4) + "}100%{transform:rotate(var(--a))}}@keyframes sp-out{to{transform:" + mv(-64) + "}}.sioside button{animation:sp-in 1.15s ease-out;transition:transform .22s cubic-bezier(.3,1.6,.5,1)}.sioside.hi button{animation:none}.sioside.bye button{animation:sp-out .26s ease-in forwards}}";
   document.head.appendChild(cs); later(); setInterval(tick, 400);
 };
 })(window.BC);
