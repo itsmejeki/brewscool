@@ -19,7 +19,7 @@ var SAY = {
   home: ["I like you a latte.", "Espresso yourself!", "You mocha me happy.", "Better latte than never.", "Sip happens.", "Don’t worry, brew happy.", "Bean thinking about you.", "What’s brewin’, good lookin’?", "I’m steamed. In a good way.", "Bun there, sipped that.", "You’re brew-tiful.", "Let’s stay grounded today.", "Thanks a latte for coming back.", "Take life one cup at a time.", "Affogato my wallet. You pay?", "I’m kind of a big dough.", "We make a great blend.", "This is how I roll. I’m a bun."],
   learn: ["I’m a smart bun.", "Knowledge is pour.", "Bean there, learned that.", "Study now, sip later.", "Grounds for an A+.", "Brain: fully steamed.", "Stay in brew school!", "Pour over your notes.", "Learning a latte.", "Class is brewing."],
   card: ["I read this twice.", "Wait, go back. I blinked.", "Is this on the quiz?", "Ooh, pictures."],
-  news: ["Shh. I’m at the good part.", "I only read the coffee parts.", "Any news about buns?"],
+  news: ["Extra, extra! Espresso!", "Hot off the French press.", "Shh. I’m at the good part.", "Brew-king news!", "Read it and steep.", "Any news about buns?", "Stay grounded, folks.", "I only read the coffee parts.", "Your daily grind.", "Tea-riffic story!"],
   find: ["I’m looking for a bean like you.", "This one? No. That one!", "Follow the smell."],
   log: ["Tell me everything.", "Can I have a sip?"], meet: ["Hi hi!", "That tickles."]
 }, at = {};
@@ -56,15 +56,27 @@ document.addEventListener("click", function (e) {
   var bub = b.closest(".sotalk"); if (bub && (bub = bub.querySelector(".sobub"))) { var c = bub.cloneNode(); c.classList.add("now"); c.textContent = BC.sio.line(k); bub.replaceWith(c); return; }
   if (k === "feel") t = NAME[v.dataset.f]; else var L = SAY[k]; if (!L && !t) return; if (L) at[k] = at[k] == null ? 0 : (at[k] + 1) % L.length; t = t || L[at[k]];
   var top = b.closest(".nptop"); if (top) {
-    var hd = top.querySelector(".nphead"), c1 = hd.firstChild; if (c1.classList.contains("sobub")) return;
-    box = document.createElement("p"); box.className = "sobub npsay now"; box.setAttribute("role", "status"); box.textContent = t; var q = top.getBoundingClientRect(), z = b.getBoundingClientRect(), m = document.createRange(); m.selectNodeContents(hd);
-    box.style.right = q.right - z.left + 11 + "px"; box.style.maxWidth = z.left - m.getBoundingClientRect().right - 21 + "px"; top.appendChild(box); tm = setTimeout(hush, 3200); return;
+    if (!top.querySelector(".nphead .sobub")) BC.sio.newsay(false, t); return;
   }
   box = document.createElement("div"); box.className = "sosay"; box.setAttribute("role", "status"); box.textContent = t; document.body.appendChild(box);
   var r = b.getBoundingClientRect(), w = box.offsetWidth, W = document.documentElement.clientWidth, side = b.closest(".sopk"), x = side ? r.left - w - 6 : r.left + r.width / 2 - w * .7;
   box.style.left = Math.max(8, Math.min(W - w - 8, x)) + "px"; box.style.top = (side ? r.top + 12 : r.bottom + 8) + "px"; tm = setTimeout(hush, 2600);
 }, true);
 addEventListener("scroll", hush, true);
+
+/* News: his pun sits in the empty space between the title and him, never over either one */
+var newsAt = -1;
+BC.sio.newsay = function (end, t) {
+  var top = document.querySelector("#npile .nptop"), o = top && top.querySelector(".npsay"), b = top && top.querySelector(".npsio"); if (!o || !b) return;
+  if (end) { o.hidden = true; return; } if (!t) { if (newsAt < 0) newsAt = Math.floor(Math.random() * SAY.news.length); newsAt = (newsAt + 1) % SAY.news.length; t = SAY.news[newsAt]; }
+  var c = o.cloneNode(); c.hidden = false; c.classList.add("now"); c.textContent = t; o.replaceWith(c); fit();
+};
+function fit() {
+  var top = document.querySelector("#npile .nptop"), o = top && top.querySelector(".npsay"), b = top && top.querySelector(".npsio"); if (!o || !b || o.hidden) return;
+  var q = top.getBoundingClientRect(), z = b.offsetLeft, m = document.createRange(); m.selectNodeContents(top.querySelector(".nphead"));
+  o.style.right = top.clientWidth - z + 11 + "px"; o.style.maxWidth = z - (m.getBoundingClientRect().right - q.left) - 21 + "px";
+}
+addEventListener("resize", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
 /* the way back up: at the end of a long page he pops up from the bottom. When he is turned off, a plain arrow does the job */
 BC.sio.lift = function (free) {
