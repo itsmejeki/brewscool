@@ -50,8 +50,8 @@
         /* two photos: worked out from the bottom up, so the photos get all the room that is left. With a feeling, the place goes under the stars and he sits at the right */
         const end = notes ? 1106 - 56 * (lines - 1) - (d.chips.length ? 138 : 60) : d.chips.length ? 1030 : 1110, under = felt ? d.rating ? 204 : 174 : 136; let T = end - under, h = T - 90 - 179, more = Math.max(0, h - 480); h -= more; T -= more * .5; tags = end - more * .3;
         [[photo, 286, 76, -.045, h + 52], [two, 786, 128, .045, h]].forEach(a => { const k = a[4]; g.save(); g.translate(a[1], a[2]); g.rotate(a[3]); P.box(-250, 0, 500, k + 40, 6, p.card); P.cover(a[0], -230, 20, 460, k); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-230, 20, 460, k); g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-a[3] * 2.4); g.fillRect(-88, -28, 176, 56); g.restore(); });
-        P.text(d.title, 58, T, 88, { max: 964, min: 50 }); y = T + 100;
-        if (felt) { const s = await svg(BC.sio.art(d.feel), 166), t = T + (d.rating ? 26 : 4); g.drawImage(s, W - 226, t, 166, 166 * s.naturalHeight / s.naturalWidth); if (d.pun) P.say(d.pun, W - 232, t + 82, { side: 1, size: 36 }); }
+        const tw = 58 + P.text(d.title, 58, T, 88, { max: 964, min: 50 }), up = tw < 565 ? 46 : tw < 835 ? 28 : 0; y = T + 100;
+        if (felt) { const s = await svg(BC.sio.art(d.feel), 166), t = T + (d.rating ? 26 : 4) - up; g.drawImage(s, W - 226, t, 166, 166 * s.naturalHeight / s.naturalWidth); if (d.pun) P.say(d.pun, W - 232, t + 82, { side: 1, size: 36 }); }
       } else {
       g.save(); g.translate(540, 90); g.rotate(-.04);
       P.box(-410, 0, 820, ph + 172, 6, p.card); g.save(); g.beginPath(); g.rect(-382, 28, 764, ph); g.clip();
