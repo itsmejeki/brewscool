@@ -17,6 +17,15 @@
       grid() { g.fillStyle = p.paper; g.fillRect(0, 0, W, H); g.fillStyle = p.grid; for (let i = 54; i < W; i += 54) g.fillRect(i, 0, 2.5, H); for (let i = 54; i < H; i += 54) g.fillRect(0, i, W, 2.5); },
       cover(im, x, y, w, h) { const r = Math.max(w / im.width, h / im.height), a = w / r, b = h / r; g.drawImage(im, (im.width - a) / 2, (im.height - b) / 2, a, b, x, y, w, h); },
       round(im, x, y, d) { g.save(); g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, 7); g.clip(); g.drawImage(im, x, y, d, d); g.restore(); g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, 7); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.stroke(); },
+      /* his callout: one line, or two even ones; right is where the pointer ends, mid is its height */
+      say(t, right, mid, max, size) {
+        g.font = "700 " + size + "px " + F2; let L = [t]; const wd = z => g.measureText(z).width;
+        if (wd(t) > max) { const w = t.split(" "); let best = 1e9; for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), m = Math.max(wd(a), wd(b)); if (m < best) { best = m; L = [a, b]; } } }
+        const lh = size * 1.22, bw = Math.max(...L.map(wd)) + size * 1.3, bh = L.length * lh + size * .85, x = right - 18 - bw, y = mid - bh / 2;
+        P.rr(x + 5, y + 8, bw, bh, 26); g.fillStyle = p.ink; g.fill(); P.box(x, y, bw, bh, 26, p.card);
+        g.beginPath(); g.moveTo(x + bw - 3, mid - 15); g.lineTo(x + bw + 18, mid); g.lineTo(x + bw - 3, mid + 15); g.fillStyle = p.card; g.fill(); g.lineWidth = 4.5; g.lineJoin = "round"; g.beginPath(); g.moveTo(x + bw, mid - 15); g.lineTo(x + bw + 18, mid); g.lineTo(x + bw, mid + 15); g.stroke();
+        L.forEach((z, i) => P.text(z, x + bw / 2, y + size * .425 + lh * i + size * .93, size, { body: 1, w: 700, a: "center" })); return x;
+      },
       line(y) { g.fillStyle = p.ink; g.fillRect(0, y, W, 4.5); }
     };
     return P;
@@ -28,26 +37,28 @@
   BC.card = async function (d, o) {
     await fonts();
     const p = BC.pal(), c = document.createElement("canvas"), g = c.getContext("2d"), P = pen(g, p); c.width = W; c.height = H;
-    const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => { const A = d.me.av || BC.CHARACTERS[7][1], y = Object.assign({}, x); if (A.v === 2) { delete y.eyes; delete y.mouth; } const Z = Object.assign({}, A, y); /* one Siopao on a picture is enough */ if (d.kind === "drink" && o.feel !== false && d.feel && Array.isArray(Z.ex)) Z.ex = Z.ex.filter(k => k !== "buddy"); return svg(BC.avatar(Z, s), s); };
+    const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => { const A = d.me.av || BC.CHARACTERS[7][1], y = Object.assign({}, x); if (A.v === 2) { delete y.eyes; delete y.mouth; } const Z = Object.assign({}, A, y); /* on a drink card the shoulder buddy stays home */ if (d.kind === "drink" && Array.isArray(Z.ex)) Z.ex = Z.ex.filter(k => k !== "buddy"); return svg(BC.avatar(Z, s), s); };
     if (d.kind === "drink") {
-      P.grid(); const notes = o.notes && d.notes, ph = notes ? 400 : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, two = photo && d.photo2 ? await img(d.photo2).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
+      P.grid(); const notes = o.notes && d.notes, felt = o.feel && d.feel, low = felt && BC.shareLay !== "photo", ph = notes ? low ? 336 : 400 : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, two = photo && d.photo2 ? await img(d.photo2).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
       if (two) {
         [[photo, 286, 76, -.045], [two, 786, 128, .045]].forEach(a => { const h = ph - 78; g.save(); g.translate(a[1], a[2]); g.rotate(a[3]); P.box(-250, 0, 500, h + 40, 6, p.card); P.cover(a[0], -230, 20, 460, h); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-230, 20, 460, h); g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-a[3] * 2.4); g.fillRect(-88, -28, 176, 56); g.restore(); });
-        P.text(d.title, 58, ph + 262, 88, { max: o.feel && d.feel ? 700 : 964, min: 50 });
-        if (o.feel && d.feel) { const s = await svg(BC.sio.art(d.feel), 200); g.drawImage(s, W - 262, ph + 84, 200, 200 * s.naturalHeight / s.naturalWidth); }
+        P.text(d.title, 58, ph + 262, 88, { max: felt && !low ? 780 : 964, min: 50 });
+        if (felt && !low) { const s = await svg(BC.sio.art(d.feel), 156); g.drawImage(s, W - 216, ph + 134, 156, 156 * s.naturalHeight / s.naturalWidth); if (d.pun) P.say(d.pun, W - 210, ph + 100, 380, 36); }
       } else {
       g.save(); g.translate(540, 90); g.rotate(-.04);
       P.box(-410, 0, 820, ph + 172, 6, p.card); g.save(); g.beginPath(); g.rect(-382, 28, 764, ph); g.clip();
       if (photo) P.cover(photo, -382, 28, 764, ph); else { g.fillStyle = p.sky; g.fillRect(-382, 28, 764, ph); g.drawImage(big, -165, 28 + (ph - 330) / 2, 330, 330); }
-      g.restore(); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-382, 28, 764, ph); P.text(d.title, -372, ph + 124, 92, { max: o.feel && d.feel ? 540 : 744, min: 54 });
+      g.restore(); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-382, 28, 764, ph); P.text(d.title, -372, ph + 124, 92, { max: felt && !low ? 590 : 744, min: 54 });
       g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-.05); g.fillRect(-116, -34, 232, 66); g.restore();
-      if (o.feel && d.feel) { const s = await svg(BC.sio.art(d.feel), 236); g.save(); g.translate(540, 90); g.rotate(-.04); g.drawImage(s, 186, ph - 54, 236, 236 * s.naturalHeight / s.naturalWidth); g.restore(); }
+      if (felt && !low) { const s = await svg(BC.sio.art(d.feel), 156), h = 156 * s.naturalHeight / s.naturalWidth; g.save(); g.translate(540, 90); g.rotate(-.04); g.drawImage(s, 240, ph + 20, 156, h); if (d.pun) P.say(d.pun, 238, ph - 32, 400, 36); g.restore(); }
       }
       let y = 90 + ph + 262;
       if (d.rating) { for (let i = 0; i < 5; i++) { const x = 66 + i * 84, f = Math.min(1, Math.max(0, d.rating - i)); g.font = "84px sans-serif"; g.textAlign = "left"; star(g, x + 36, y - 32, 38, p, f); } }
       P.text(o.place && d.place ? d.place : d.where, W - 60, y - 14, 44, { body: 1, w: 700, a: "right", max: d.rating ? 500 : 900, min: 32 });
       y += 40; let x = 60; const cols = [p.lighty, p.peach, p.pink, p.mint]; for (let i = 0; i < d.chips.length; i++) { g.font = "700 38px " + F2; const w = g.measureText(d.chips[i]).width + 62; if (x + w > W - 60) break; P.pill(d.chips[i], x, y, cols[i % 4]); x += w + 20; }
       if (notes) P.wrap("“" + d.notes.replace(/\s+/g, " ").trim() + "”", 60, y + (d.chips.length ? 138 : 60), 42, W - 120, 3, 56);
+      /* he sits behind the bottom strip, small, with his pun beside him: the one part of the card that is always empty */
+      if (low) { const s = await svg(BC.sio.art(d.feel), 164), h = 164 * s.naturalHeight / s.naturalWidth, top = 1150 - 164 * .9125 * .93; g.drawImage(s, W - 60 - 164, top, 164, h); if (d.pun) P.say(d.pun, W - 60 - 170, top + 78, 560, 40); }
       g.fillStyle = p.crema; g.fillRect(0, 1150, W, 200); P.line(1148); let tx = 56;
       if (face) { P.round(await av({ eyes: "open", mouth: "side" }, 144), 50, 1180, 144); tx = 216; if (lv) { g.drawImage(await bd(72), 138, 1266, 72, 72); tx = 230; } } else if (lv) { g.drawImage(await bd(96), 50, 1202, 96, 96); tx = 166; }
       const line2 = lv ? lv + " · " + d.day : d.date;
