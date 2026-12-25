@@ -19,11 +19,11 @@
       grid() { g.fillStyle = p.paper; g.fillRect(0, 0, W, H); g.fillStyle = p.grid; for (let i = 54; i < W; i += 54) g.fillRect(i, 0, 2.5, H); for (let i = 54; i < H; i += 54) g.fillRect(0, i, W, 2.5); },
       cover(im, x, y, w, h) { const r = Math.max(w / im.width, h / im.height), a = w / r, b = h / r; g.drawImage(im, (im.width - a) / 2, (im.height - b) / 2, a, b, x, y, w, h); },
       round(im, x, y, d) { g.save(); g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, 7); g.clip(); g.drawImage(im, x, y, d, d); g.restore(); g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, 7); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.stroke(); },
-      /* his callout. side: beside him, on one line, pointing right at (x, y). Otherwise above him, narrow and stacked, its right edge at o.right, pointing down at (x, y) */
+      /* his callout. side: beside him, on one or two lines, pointing right at (x, y). Otherwise above him, narrow and stacked, its right edge at o.right, pointing down at (x, y) */
       say(t, x, y, o) {
         const z = o.size, one = o.side, wd = v => g.measureText(v).width, bit = t.split(/ |(?<=-)/); g.font = "700 " + z + "px " + F2; let L = [t], n = 1;
         const fit = m => { const out = []; let l = ""; bit.forEach(b => { const v = !l ? b : l + (l.slice(-1) === "-" ? "" : " ") + b; if (l && wd(v) > m) { out.push(l); l = b; } else l = v; }); out.push(l); return out; };
-        if (!one) for (; n < 5; n++) { let m = Math.max(...bit.map(wd)); while (fit(m).length > n && m < 600) m += 4; L = fit(m); if (m <= 220) break; }
+        for (; n < 5; n++) { let m = Math.max(...bit.map(wd)); while (fit(m).length > n && m < 600) m += 4; L = fit(m); if (m <= (one ? 292 : 220)) break; }
         const lh = z * 1.2, bw = Math.max(...L.map(wd)) + z * 1.2, bh = L.length * lh + z * .8, X = one ? x - 20 - bw : Math.min(o.right - bw, x - 46), Y = one ? y - bh / 2 : y - 20 - bh;
         P.rr(X + 5, Y + 8, bw, bh, 24); g.fillStyle = p.ink; g.fill(); P.box(X, Y, bw, bh, 24, p.card);
         const a = one ? [[X + bw, y - 15], [x, y], [X + bw, y + 15]] : [[x - 15, Y + bh], [x, y], [x + 15, Y + bh]], k = one ? [-4, 0] : [0, -4];
@@ -44,12 +44,14 @@
     const p = BC.pal(), c = document.createElement("canvas"), g = c.getContext("2d"), P = pen(g, p); c.width = W; c.height = H;
     const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => { const A = d.me.av || BC.CHARACTERS[7][1], y = Object.assign({}, x); if (A.v === 2) { delete y.eyes; delete y.mouth; } const Z = Object.assign({}, A, y); /* on a drink card the shoulder buddy stays home */ if (d.kind === "drink" && Array.isArray(Z.ex)) Z.ex = Z.ex.filter(k => k !== "buddy"); return svg(BC.avatar(Z, s), s); };
     if (d.kind === "drink") {
-      P.grid(); const notes = o.notes && d.notes, felt = o.feel && d.feel, ph = notes ? (o.photo && d.photo && d.photo2 ? 552 : 568) - 56 * P.rows("“" + d.notes.replace(/\s+/g, " ").trim() + "”", 42, W - 120, 3) : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, two = photo && d.photo2 ? await img(d.photo2).catch(() => null) : null, down = two && felt ? 64 : 0, big = photo ? null : await svg(d.icon, 330);
+      P.grid(); const notes = o.notes && d.notes, felt = o.feel && d.feel, lines = notes ? P.rows("“" + d.notes.replace(/\s+/g, " ").trim() + "”", 42, W - 120, 3) : 0, ph = notes ? 568 - 56 * lines : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, two = photo && d.photo2 ? await img(d.photo2).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
+      let y, tags = 0;
       if (two) {
-        [[photo, 286, 76, -.045], [two, 786, 128, .045]].forEach(a => { const h = ph - 78; g.save(); g.translate(a[1], a[2]); g.rotate(a[3]); P.box(-250, 0, 500, h + 40, 6, p.card); P.cover(a[0], -230, 20, 460, h); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-230, 20, 460, h); g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-a[3] * 2.4); g.fillRect(-88, -28, 176, 56); g.restore(); });
-        P.text(d.title, 58, ph + 262 + down, 88, { max: 964, min: 50 });
-        /* two photos: he and his pun get the gap under them, and everything else moves down a little */
-        if (felt) { const s = await svg(BC.sio.art(d.feel), 156); g.drawImage(s, W - 216, ph + 116, 156, 156 * s.naturalHeight / s.naturalWidth); if (d.pun) P.say(d.pun, W - 222, ph + 192, { side: 1, size: 40 }); }
+        /* two photos: worked out from the bottom up, so the photos get all the room that is left. With a feeling, the place goes under the stars and he sits at the right */
+        const end = notes ? 1106 - 56 * (lines - 1) - (d.chips.length ? 138 : 60) : d.chips.length ? 1030 : 1110, under = felt ? d.rating ? 204 : 174 : 136; let T = end - under, h = T - 90 - 179, more = Math.max(0, h - 480); h -= more; T -= more * .5; tags = end - more * .3;
+        [[photo, 286, 76, -.045, h + 52], [two, 786, 128, .045, h]].forEach(a => { const k = a[4]; g.save(); g.translate(a[1], a[2]); g.rotate(a[3]); P.box(-250, 0, 500, k + 40, 6, p.card); P.cover(a[0], -230, 20, 460, k); g.lineWidth = 4.5; g.strokeStyle = p.ink; g.strokeRect(-230, 20, 460, k); g.fillStyle = "rgba(214,201,176,.94)"; g.rotate(-a[3] * 2.4); g.fillRect(-88, -28, 176, 56); g.restore(); });
+        P.text(d.title, 58, T, 88, { max: 964, min: 50 }); y = T + 100;
+        if (felt) { const s = await svg(BC.sio.art(d.feel), 166), t = T + (d.rating ? 26 : 4); g.drawImage(s, W - 226, t, 166, 166 * s.naturalHeight / s.naturalWidth); if (d.pun) P.say(d.pun, W - 232, t + 82, { side: 1, size: 36 }); }
       } else {
       g.save(); g.translate(540, 90); g.rotate(-.04);
       P.box(-410, 0, 820, ph + 172, 6, p.card); g.save(); g.beginPath(); g.rect(-382, 28, 764, ph); g.clip();
@@ -60,10 +62,10 @@
       if (felt) { const s = await svg(BC.sio.art(d.feel), 156), h = 156 * s.naturalHeight / s.naturalWidth; g.save(); g.translate(540, 90); g.rotate(-.04); g.drawImage(s, 240, ph + 20, 156, h); g.restore(); if (d.pun) P.say(d.pun, 540 + 318 * Math.cos(.04) + (ph + 20) * Math.sin(.04), 90 + (ph + 20) - 318 * Math.sin(.04) - 6, { right: W - 34, size: 36 }); }
       }
       /* the stars and everything under them sit lower, so the pictures have room */
-      let y = 90 + ph + 262 + down + (two ? 16 : 46);
+      if (!two) y = 90 + ph + 262 + 46;
       if (d.rating) { for (let i = 0; i < 5; i++) { const x = 66 + i * 84, f = Math.min(1, Math.max(0, d.rating - i)); g.font = "84px sans-serif"; g.textAlign = "left"; star(g, x + 36, y - 32, 38, p, f); } }
-      P.text(o.place && d.place ? d.place : d.where, W - 60, y - 14, 44, { body: 1, w: 700, a: "right", max: d.rating ? 500 : 900, min: 32 });
-      y += 40; let x = 60; const cols = [p.lighty, p.peach, p.pink, p.mint]; for (let i = 0; i < d.chips.length; i++) { g.font = "700 38px " + F2; const w = g.measureText(d.chips[i]).width + 62; if (x + w > W - 60) break; P.pill(d.chips[i], x, y, cols[i % 4]); x += w + 20; }
+      const at = o.place && d.place ? d.place : d.where; if (two && felt) { P.text(at, 62, y + (d.rating ? 58 : -20), 44, { body: 1, w: 700, max: 430, min: 30 }); } else { P.text(at, W - 60, y - 14, 44, { body: 1, w: 700, a: "right", max: d.rating ? 500 : 900, min: 32 }); }
+      if (two) y = tags; else y += 40; let x = 60; const cols = [p.lighty, p.peach, p.pink, p.mint]; for (let i = 0; i < d.chips.length; i++) { g.font = "700 38px " + F2; const w = g.measureText(d.chips[i]).width + 62; if (x + w > W - 60) break; P.pill(d.chips[i], x, y, cols[i % 4]); x += w + 20; }
       if (notes) P.wrap("“" + d.notes.replace(/\s+/g, " ").trim() + "”", 60, y + (d.chips.length ? 138 : 60), 42, W - 120, 3, 56);
       g.fillStyle = p.crema; g.fillRect(0, 1150, W, 200); P.line(1148); let tx = 56;
       if (face) { P.round(await av({ eyes: "open", mouth: "side" }, 144), 50, 1180, 144); tx = 216; if (lv) { g.drawImage(await bd(72), 138, 1266, 72, 72); tx = 230; } } else if (lv) { g.drawImage(await bd(96), 50, 1202, 96, 96); tx = 166; }
