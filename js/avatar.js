@@ -173,10 +173,9 @@
       X += `<path d="M47 95 H73 L70.500 124 H49.500Z" fill="#FFFBF4" ${st}/><path d="M48 102 H72 L70.900 115 H49.100Z" fill="#C98A4B" ${st} stroke-width="1.800"/><path d="M45.500 90 H74.500 V95.500 H45.500Z" fill="#FFFBF4" ${st}/>`;
       for (const a of [1, -1]) { const t = v => a === 1 ? v : 120 - v; X += `<path d="M${t(39)} 104 C${t(41)} 100 ${t(46)} 99 ${t(50)} 101 C${t(55)} 102 ${t(57)} 104 ${t(55)} 106.500 C${t(58)} 107.500 ${t(58)} 111 ${t(55)} 112 C${t(57)} 114 ${t(55)} 117 ${t(52)} 117 C${t(49)} 118.500 ${t(46)} 118 ${t(44)} 115Z" fill="${s}" ${st}/><path d="M${t(50)} 106.500 H${t(55)} M${t(50)} 112 H${t(55)}" fill="none" stroke="${O}" stroke-width="1.800" stroke-linecap="round"/>`; }
     }
-    /* his buddy hangs on from behind the shoulder: body behind it, arms over the front, drawn with the same lines as the character.
-       Left out of very small pictures, where another Siopao is often on the page */
+    /* his buddy hangs on from behind the shoulder: body behind it, arms over the front, drawn with the same lines as the character. */
     let U = "", G = "";
-    if (has("buddy") && (size || 120) >= 70) {
+    if (has("buddy")) {
       const w = "#FFFDF9";
       const hx = hat === "hijab" ? -5 : 0;
       U = `<g transform="translate(${26.5 + hx} ${80.5 - hx * .35}) rotate(-14)">` + L("M0 -11 C0 -13 .3 -14.500 .8 -16", O, 2) + `<g ${st} style="stroke-width:1.600"><path d="M.8 -15.500 C-5.500 -21.500 -10 -18.500 -9 -14.500 C-6 -11.800 -2 -12.500 .8 -15.500Z" fill="#EF4450"/><path d="M.8 -15.500 C7 -21.500 11.500 -18.500 10.500 -14.500 C7.500 -11.800 3.500 -12.500 .8 -15.500Z" fill="#EF4450"/></g>` +
