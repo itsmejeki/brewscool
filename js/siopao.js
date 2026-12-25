@@ -21,7 +21,22 @@ var SAY = {
   card: ["I read this twice.", "Wait, go back. I blinked.", "Is this on the quiz?", "Ooh, pictures."],
   news: ["Extra, extra! Espresso!", "Hot off the French press.", "Shh. I’m at the good part.", "Brew-king news!", "Read it and steep.", "Any news about buns?", "Stay grounded, folks.", "I only read the coffee parts.", "Your daily grind.", "Tea-riffic story!"],
   find: ["I’m looking for a bean like you.", "This one? No. That one!", "Follow the smell."],
-  log: ["Tell me everything.", "Can I have a sip?"], meet: ["Hi hi!", "That tickles."]
+  log: ["Tell me everything.", "Can I have a sip?"], meet: ["Hi hi!", "That tickles."],
+  /* said on an opened log, by feeling. Keep them short: they sit beside the stars */
+  "f-love": ["Love at first sip.", "Brewed for each other.", "My heart skipped a bean.", "Head over beans.", "Be my blend forever.", "You’re my cup of tea."],
+  "f-happy": ["Pure hap-bean-ness!", "Joy to the mug!", "All smiles and steam.", "So bubbly inside!", "Happy to the last drop."],
+  "f-excited": ["Un-bean-lievable!", "Holy mocha!", "Pour-fection!", "That’s tea-rrific!", "Best. Brew. Ever!"],
+  "f-yum": ["Sip, sip, hooray!", "Dough-licious!", "Yum’s the word.", "That hit the spout.", "Brew-licious!"],
+  "f-smile": ["Snug as a mug.", "Foam sweet foam.", "A hug in a mug.", "Warm and steamy.", "Bun-dled up."],
+  "f-silly": ["Bun and games!", "I’m a silly bun.", "Crema-zy, right?", "Latte laughs today.", "I bean what I said."],
+  "f-cheeky": ["Bun intended.", "Just frothing around.", "Psst. Got a sip?", "Hey there, hot stuff.", "I’m a hot bun."],
+  "f-drool": ["Sip, sip, repeat.", "One more, pour favor.", "Refill, anyone?", "More, tea-se!", "I want s’more."],
+  "f-drool2": ["Brew it again. Now!", "I need it a latte.", "Hurry, pour me one!", "No time to steep!", "Gimme, gimme, java."],
+  "f-shock": ["What the froth?!", "Holy moka!", "Well, steam my bun!", "What a plot swirl!", "Did you bean that?"],
+  "f-unsure": ["To bean or not?", "Let me steep on it.", "Mixed fillings here.", "I’m on the froth.", "Hmm. Brew-zarre."],
+  "f-meh": ["It’s just oat-kay.", "Kind of a drip.", "Not my cup of tea.", "So-so. Dough-dough.", "Bean better."],
+  "f-sad": ["A latte letdown.", "Better luck next cup.", "Down in the grounds.", "That was a bitter end.", "I’m a sad little bun."],
+  "f-dizzy": ["Jitter bun!", "I can hear colors.", "The room is swirling.", "Whoa, that’s strong.", "Too much pour-wer!"]
 }, at = {};
 BC.sio = {
   on: function () { try { return (JSON.parse(localStorage.getItem("brewscool:v1")) || {}).sio !== false; } catch (e) { return true; } },
@@ -36,8 +51,10 @@ BC.sio = {
   /* he hops and says something when tapped */
   bun: function (m, z, o, say) { return '<button type="button" class="so" data-sio="' + (say || "") + '" style="width:' + z + 'px" aria-label="Siopao' + (NAME[m] && !say ? ", " + NAME[m].toLowerCase() : "") + '. Tap to say hi">' + BC.sio.art(m, o) + "</button>"; },
   /* a new line each time; never the same one twice in a row */
-  line: function (k) { var L = SAY[k], n; do n = Math.floor(Math.random() * L.length); while (L.length > 1 && n === at[k]); at[k] = n; return L[n]; },
+  line: function (k) { var L = SAY[k], n; do n = Math.floor(Math.random() * L.length); while (L.length > 1 && n === at[k]); at[k] = n; return k.slice(0, 2) === "f-" ? L[n].replace(/(\w)-(?=\w)/g, "$1\u2060-\u2060") : L[n]; },
   talk: function (k, z, h, o, head) { return '<div class="sotalk">' + (head || "") + '<p class="sobub">' + BC.sio.line(k) + '</p><div class="sopk pkin" style="height:' + h + 'px">' + BC.sio.bun("smile", z, o, k) + "</div></div>"; },
+  /* line him up with his callout on an opened log, without making the top part taller */
+  aim: function () { var h = document.querySelector(".ehead"), p = h && h.querySelector(".epun"), b = h && h.querySelector(".emood"); if (!p || !b) return; p.style.cssText = ""; var R = document.createRange(); R.selectNodeContents(p); p.style.cssText = "flex:none;width:" + Math.ceil(R.getBoundingClientRect().width + 24) + "px"; var top = p.getBoundingClientRect().top - h.getBoundingClientRect().top + p.offsetHeight / 2 - b.offsetHeight * .56; b.style.marginTop = Math.round(Math.max(0, Math.min(h.querySelector(".einfo").offsetHeight - b.offsetHeight, top))) + "px"; },
   peek: function (m, z, h, o, say) { return '<div class="sopk" style="height:' + h + 'px;top:-' + (h - 4) + 'px">' + BC.sio.bun(m, z, o, say) + "</div>"; }
 };
 var css = ".so{position:relative;display:block;padding:0;border:0;background:none;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.sio{display:block;width:100%;height:auto;overflow:visible}html[data-theme=midnight] .sio .h{stroke:#F2E8DA;stroke-width:18;stroke-linejoin:round}" +
@@ -54,6 +71,8 @@ document.addEventListener("click", function (e) {
   e.preventDefault(); b.classList.add("now"); var k = b.dataset.sio, v = b.querySelector(".sio"), F = Object.keys(NAME), t;
   if (k === "meet") { var nx = F[(F.indexOf(v.dataset.f) + 1) % F.length]; b.innerHTML = BC.sio.art(nx); t = NAME[nx]; } else v.replaceWith(v.cloneNode(true));
   var bub = b.closest(".sotalk"); if (bub && (bub = bub.querySelector(".sobub"))) { var c = bub.cloneNode(); c.classList.add("now"); c.textContent = BC.sio.line(k); bub.replaceWith(c); return; }
+  /* opened log: another pun for the same feeling, in the space beside the stars */
+  var pun = k === "feel" && b.closest(".ehead"); if (pun && (pun = pun.querySelector(".epun"))) { var pc = pun.cloneNode(); pc.classList.add("now"); pc.textContent = BC.sio.line("f-" + v.dataset.f); pun.replaceWith(pc); BC.sio.aim(); return; }
   if (k === "feel") t = NAME[v.dataset.f]; else var L = SAY[k]; if (!L && !t) return; if (L) at[k] = at[k] == null ? 0 : (at[k] + 1) % L.length; t = t || L[at[k]];
   var top = b.closest(".nptop"); if (top) {
     if (!top.querySelector(".nphead .sobub")) BC.sio.newsay(false, t); return;
