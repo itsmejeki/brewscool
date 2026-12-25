@@ -211,15 +211,41 @@
     return { t: t, done: week.filter(function (e) { return tryDone(t, e, before); })[0] || null };
   }
   /* ---------- want to try: starred in the lessons, shown here; a tap opens the recipe ---------- */
-  var WKEY = "brewschool:drink-want", WALL = false, WADD = false;
-  /* something the person typed themselves is kept in the same list as "own:Maple latte" */
-  function ownWant(id) { var n = String(id).slice(4), k = BC.DRINK_ICON(n), d = k === "latte" && /tea|chai|matcha|hojicha/i.test(n) ? "cup" : k; return [id, "own", n, "", '<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#FFF8EC"/><path transform="translate(51 31) scale(1.45)" d="' + BC.ICONS[d] + '" fill="none" stroke="#2A1E1A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>']; }
+  var WKEY = "brewschool:drink-want", WALL = false;
+  /* something the person typed themselves is kept in the same list as "own:Maple latte", with the café and town on their own lines */
+  function ownWant(id) { var o = String(id).slice(4).split("\n"), n = o[0], k = BC.DRINK_ICON(n), d = k === "latte" && /tea|chai|matcha|hojicha/i.test(n) ? "cup" : k; return [id, "own", n, "", '<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#FFF8EC"/><path transform="translate(51 31) scale(1.45)" d="' + BC.ICONS[d] + '" fill="none" stroke="#2A1E1A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', o[1] || "", o[2] || ""]; }
   function wants() { var w = []; try { w = JSON.parse(localStorage.getItem(WKEY) || "[]"); } catch (e) {} return (Array.isArray(w) ? w : []).map(function (id) { return typeof id === "string" && /^own:./.test(id) ? ownWant(id) : BC.GUIDE.filter(function (g) { return g[0] === id; })[0]; }).filter(Boolean).reverse(); }
-  function addWant(t) {
-    t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 60); if (!t) return ""; var L = wants(), g = BC.GUIDE.filter(function (x) { return plain(x[2]) === plain(t); })[0];
-    if (L.some(function (x) { return plain(x[2]) === plain(t); })) return "That one’s already on your list";
-    setWants(L.map(function (x) { return x[0]; }).reverse().concat(g ? g[0] : "own:" + t)); return g ? "Added, and there’s a recipe for it" : "Added to your list";
+  function addWant(id) {
+    var ids = wants().map(function (x) { return x[0]; }).reverse(), k = function (g) { return plain(g[2]) + "|" + plain(g[5]); }, me = /^own:/.test(id) ? k(ownWant(id)) : "";
+    if (ids.indexOf(id) >= 0 || (me && wants().some(function (g) { return g[1] === "own" && k(g) === me; }))) return "That one’s already on your list";
+    setWants(ids.concat(id)); return "Added to your list";
   }
+  /* the Add sheet: look through the recipes, or type a drink from a café */
+  var ALSO = { "w-suada": "Vietnamese iced coffee phin", "w-egg": "Vietnamese ca phe trung", "w-barako": "Filipino Philippines Batangas", "w-kaapi": "Indian South India", "w-cafecito": "Cuban Cuba", "w-olla": "Mexican Mexico cinnamon", "w-yuenyeung": "Hong Kong coffee milk tea", "w-frappe": "Greek Greece iced", "w-buna": "Ethiopian Ethiopia", "w-qahwa": "Arab cardamom", "w-irish": "whiskey cream", "d-dalgona": "Korean whipped", "d-mocha": "chocolate", "d-spanish": "condensed milk", "d-salt": "Vietnam", "d-coldfoam": "iced", "d-shaken": "iced brown sugar", "d-tonic": "iced", "b-chai": "chai tea latte Indian spiced", "b-matcha": "matcha latte Japanese green", "b-hojicha": "roasted Japanese green", "b-iced": "iced tea" };
+  function wantFind(q) { q = (q || "").trim(); return BC.GUIDE.map(function (g, i) { return { g: g, i: i, s: q ? BC.find.score(q, g[2], ALSO[g[0]] || "") : 1 }; }).filter(function (x) { return x.s; }).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (x) { return x.g; }); }
+  function wantRows(q) {
+    q = (q || "").replace(/\s+/g, " ").trim(); var L = wantFind(q), on = wants().map(function (g) { return g[0]; });
+    return '<button type="button" class="waddb" data-act="want-own"><b aria-hidden="true">+</b><span>' + (q ? "Add “" + esc(q) + "” from a café" : "Add a drink from a café") + "</span></button>" +
+      (L.length ? '<b class="wlab" role="status">' + (q ? plural(L.length, "recipe") + " in the app" : "Recipes in the app") + "</b>" : '<p class="wlab" role="status" style="margin:0">No recipe for that yet, but you can still add it.</p>') + L.map(function (g) {
+      var has = on.indexOf(g[0]) >= 0; return '<button type="button" class="wrow wgo" data-act="want-pick" data-v="' + g[0] + '"' + (has ? " disabled" : "") + '><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b><small>" + (has ? "On your list" : "Add to my list") + "</small></span></button>"; }).join("");
+  }
+  var WHEAD = function (t) { return '<div class="ehead"><h2 style="margin:0;font-size:calc(24px*var(--fh))">' + t + '</h2><button type="button" class="wx" data-act="close" aria-label="Close">✕</button></div>'; };
+  function wantSheet(q) {
+    openSheet('<div class="wsh">' + WHEAD("What do you want to try?") + '<label class="sr" for="w-q">Search drinks</label><input class="in" id="w-q" type="text" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Search or type a drink" value="' + esc(q || "") + '"><div class="wlist" id="w-list">' + wantRows(q) + "</div></div>"); $("#sheet").classList.add("wantsh"); fitSheet();
+  }
+  function wantOwn(q) {
+    openSheet('<div class="wsh">' + WHEAD("Add a drink from a café") + '<div class="field"><label for="w-dr">Drink</label><input class="in" id="w-dr" maxlength="60" autocomplete="off" placeholder="e.g. Maple latte" value="' + esc(q || "") + '"></div><div class="field"><label for="w-pn">Café name (optional)</label><input class="in" id="w-pn" maxlength="80" autocomplete="off"><div id="w-ps"></div></div><div class="field"><label for="w-pl">Town or address (optional)</label><input class="in" id="w-pl" maxlength="120" autocomplete="off"></div><div class="btnrow"><button type="button" class="btn c" data-act="want-save">Add to my list</button><button type="button" class="link" data-act="want-back">Back to search</button></div></div>'); $("#sheet").classList.add("wantsh"); fitSheet();
+    var f = $(q ? "#w-pn" : "#w-dr"); f.focus({ preventScroll: true });
+  }
+  /* cafés already in the journal, so nobody types an address twice */
+  function wantSpots(q) {
+    q = (q || "").trim(); var L = !q ? [] : spotsOf().filter(function (g) { return g[0].setting === "cafe"; }).map(function (g) { return { v: g[0].place.name, l: locOf(g), s: BC.find.score(q, g[0].place.name, "") }; }).filter(function (x) { return x.s && x.v !== q; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+    return L.length ? '<div class="wsug">' + L.map(function (x) { return '<button type="button" data-act="want-spot" data-v="' + esc(x.v) + '" data-l="' + esc(x.l || "") + '"><b>' + esc(x.v) + "</b>" + (x.l ? "<small>" + esc(x.l) + "</small>" : "") + "</button>"; }).join("") + "</div>" : "";
+  }
+  /* keep the sheet above the keyboard */
+  function fitSheet() { var s = $("#sheet.wantsh"), v = window.visualViewport; if (!s || !v) return; var up = innerHeight - v.height > 120 && v.scale < 1.05; s.style.top = up ? v.offsetTop + "px" : ""; s.style.bottom = up ? "auto" : ""; s.style.height = up ? v.height + "px" : ""; }
+  if (window.visualViewport) ["resize", "scroll"].forEach(function (t) { visualViewport.addEventListener(t, fitSheet); });
+  document.addEventListener("input", function (e) { if (e.target.id === "w-q") { $("#w-list").innerHTML = wantRows(e.target.value); $("#sheet .box").scrollTop = 0; } else if (e.target.id === "w-pn") $("#w-ps").innerHTML = wantSpots(e.target.value); });
   function setWants(ids) { try { localStorage.setItem(WKEY, JSON.stringify(ids)); } catch (e) {} }
   function unwant(id) { setWants(wants().map(function (g) { return g[0]; }).reverse().filter(function (x) { return x !== id; })); }
   /* the lesson drawing, moved in close so it reads at this size */
@@ -227,11 +253,11 @@
   function wantCard() {
     var L = wants(); if (!L.length && !DB.entries.length) return ""; var few = L.length > 3 && !WALL ? L.slice(0, 3) : L;
     return '<section class="sec card wantc" id="t-want"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + BC.GUIDE_DEFS + '</defs></svg><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">Want to try</h2><button class="link" data-act="go" data-to="#learn/drinks">Find more</button></div>' + few.map(function (g) {
-      var own = g[1] === "own"; return '<div class="wrow"><button type="button" class="wgo" ' + (own ? 'data-act="want-log" data-v="' + esc(g[0]) + '"' : 'data-act="go" data-to="#learn/' + g[1] + "/" + g[0] + '/recipe"') + '><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b><small>" + (own ? "Log it when you try it" : g[1] === "tea-brewing" ? "See how to make it" : "See the recipe") + ' ›</small></span></button><button type="button" class="wx" data-act="unwant" data-v="' + esc(g[0]) + '" aria-label="Remove ' + esc(g[2]) + '">✕</button></div>'; }).join("") + (L.length > 3 ? '<button type="button" class="link" data-act="want-all" style="align-self:flex-start;min-height:44px">' + (WALL ? "Show fewer" : "Show all " + L.length) + "</button>" : "") +
-      (WADD ? '<div class="wadd"><label class="sr" for="w-add">What do you want to try?</label><input class="in" id="w-add" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="e.g. Maple latte"><button type="button" class="btn c" data-act="want-save">Add</button></div>' : '<button type="button" class="waddb" data-act="want-add"><b aria-hidden="true">+</b>Add your own</button>') + "</section>";
+      var own = g[1] === "own"; return '<div class="wrow"><button type="button" class="wgo" ' + (own ? 'data-act="want-log" data-v="' + esc(g[0]) + '"' : 'data-act="go" data-to="#learn/' + g[1] + "/" + g[0] + '/recipe"') + '><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b>" + (own && (g[5] || g[6]) ? '<em>' + esc([g[5], g[6]].filter(Boolean).join(" · ")) + "</em>" : "") + "<small>" + (own ? "Log it when you try it" : g[1] === "tea-brewing" ? "See how to make it" : "See the recipe") + ' ›</small></span></button><button type="button" class="wx" data-act="unwant" data-v="' + esc(g[0]) + '" aria-label="Remove ' + esc(g[2]) + '">✕</button></div>'; }).join("") + (L.length > 3 ? '<button type="button" class="link" data-act="want-all" style="align-self:flex-start;min-height:44px">' + (WALL ? "Show fewer" : "Show all " + L.length) + "</button>" : "") +
+      '<button type="button" class="waddb" data-act="want-add"><b aria-hidden="true">+</b>Add a drink</button>' + "</section>";
   }
   /* a drink that gets logged leaves the list */
-  function wantDone(e, id) { var g = wants().filter(function (x) { return x[0] === id || plain(x[2]) === plain(e.drink); })[0]; if (!g) return ""; unwant(g[0]); return g[2]; }
+  function wantDone(e, id) { var g = wants().filter(function (x) { return x[0] === id || (plain(x[2]) === plain(e.drink) && (!x[5] || sameName(x[5], e.place.name))); })[0]; if (!g) return ""; unwant(g[0]); return g[2]; }
 
   function tryCard() {
     var x = weekTry(), t = x.t, ok = !!x.done;
@@ -1046,9 +1072,15 @@
     else if (a === "pl-no") { notCafe(F.place.name); save(); var ph = $("#plhelp"); if (ph) ph.innerHTML = placeHelp(F); }
     else if (a === "maps") keepDraft();
     else if (a === "unwant") { unwant(b.dataset.v); again(); toast("Removed. You can add it again in Learn"); }
-    else if (a === "want-add") { WADD = true; again(); var wi = $("#w-add"); if (wi) wi.focus({ preventScroll: true }); }
-    else if (a === "want-save") { var wt = addWant(($("#w-add") || {}).value); WADD = !wt; again(); if (wt) toast(wt); else { var w2 = $("#w-add"); if (w2) w2.focus({ preventScroll: true }); } }
-    else if (a === "want-log") { var wn = b.dataset.v; logWith(function (f) { f.drink = wn.slice(4); f.wantid = wn; }); }
+    else if (a === "want-add") wantSheet("");
+    else if (a === "want-own") wantOwn($("#w-q").value.replace(/\s+/g, " ").trim());
+    else if (a === "want-back") wantSheet($("#w-dr").value.trim());
+    else if (a === "want-spot") { $("#w-pn").value = b.dataset.v; if (b.dataset.l) $("#w-pl").value = b.dataset.l; $("#w-ps").innerHTML = ""; }
+    else if (a === "want-pick" || a === "want-save") {
+      var wv = b.dataset.v; if (a === "want-save") { var wc = ["#w-dr", "#w-pn", "#w-pl"].map(function (x) { return $(x).value.replace(/\s+/g, " ").trim(); }); if (!wc[0]) { toast("Type the drink’s name first"); $("#w-dr").focus(); return; } wv = ("own:" + wc.join("\n")).replace(/\n+$/, ""); }
+      var wt = addWant(wv); again(); unmark(); toast(wt);
+    }
+    else if (a === "want-log") { var wn = b.dataset.v, wo = ownWant(wn); logWith(function (f) { f.drink = wo[2]; f.wantid = wn; if (wo[5] || wo[6]) { f.setting = "cafe"; f.place.name = wo[5]; f.place.location = wo[6]; } }); }
     else if (a === "want-all") { WALL = !WALL; again(); }
     else if (a === "mg-tog") { if (MG.on[b.dataset.k]) delete MG.on[b.dataset.k]; else MG.on[b.dataset.k] = 1; again(); }
     else if (a === "mg-keep") { MG.keep = b.dataset.k; again(); }
@@ -1157,7 +1189,7 @@
     else if (a === "cel-pass" || a === "cel-done") { var c = $("#cel"); if (c) c.remove(); if (a === "cel-pass") go("#passport"); else unmark(); }
   });
   document.addEventListener("keydown", function (e) { var w = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".fw-w"); if (w) { e.preventDefault(); BC.taste.tap("fw", w.dataset.v); } });
-  document.addEventListener("keydown", function (e) { if (e.target.id !== "w-add") return; if (e.key === "Enter") { e.preventDefault(); $("[data-act=want-save]").click(); } else if (e.key === "Escape") { WADD = false; again(); } });
+  document.addEventListener("keydown", function (e) { if (e.key !== "Enter") return; if (e.target.id === "w-q") e.target.blur(); else if (/^w-(dr|pn)$/.test(e.target.id)) { e.preventDefault(); $(e.target.id === "w-dr" ? "#w-pn" : "#w-pl").focus(); } else if (e.target.id === "w-pl") $("[data-act=want-save]").click(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var bp = $(".bigph"); if (bp) { bp.remove(); return; } if (overlay()) { var c = $("#cel"); if (c) c.remove(); closeSheet(); unmark(); } } });
   window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { var nm = d.prefill && d.prefill.name; logWith(function (f) { if (nm) f.drink = nm; }); } if (d.bcApp === "taste") go("#tasting"); if ("bcPop" in d) document.body.classList.toggle("framepop", !!d.bcPop); });
   /* a card is open in Learn, Find coffee or News: a tap on the dimmed menu only closes the card */
