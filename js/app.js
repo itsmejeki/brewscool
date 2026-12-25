@@ -210,6 +210,21 @@
     var t = open[sh % open.length];
     return { t: t, done: week.filter(function (e) { return tryDone(t, e, before); })[0] || null };
   }
+  /* ---------- want to try: starred in the lessons, shown here; a tap opens the recipe ---------- */
+  var WKEY = "brewschool:drink-want", WALL = false;
+  function wants() { var w = []; try { w = JSON.parse(localStorage.getItem(WKEY) || "[]"); } catch (e) {} return (Array.isArray(w) ? w : []).map(function (id) { return BC.GUIDE.filter(function (g) { return g[0] === id; })[0]; }).filter(Boolean).reverse(); }
+  function setWants(ids) { try { localStorage.setItem(WKEY, JSON.stringify(ids)); } catch (e) {} }
+  function unwant(id) { setWants(wants().map(function (g) { return g[0]; }).reverse().filter(function (x) { return x !== id; })); }
+  /* the lesson drawing, moved in close so it reads at this size */
+  function wantPic(g) { return g[4].replace('viewBox="0 0 160 120"', 'viewBox="' + (g[0].charAt(0) === "d" ? "26 14 106 106" : g[0].charAt(0) === "w" ? "31 25 97 97" : "24 8 112 112") + '"'); }
+  function wantCard() {
+    var L = wants(); if (!L.length) return ""; var few = L.length > 3 && !WALL ? L.slice(0, 3) : L;
+    return '<section class="sec card wantc" id="t-want"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + BC.GUIDE_DEFS + '</defs></svg><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">Want to try</h2><button class="link" data-act="go" data-to="#learn/drinks">Find more</button></div>' + few.map(function (g) {
+      return '<div class="wrow"><button type="button" class="wgo" data-act="go" data-to="#learn/' + g[1] + "/" + g[0] + '/recipe"><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b><small>" + (g[1] === "tea-brewing" ? "See how to make it" : "See the recipe") + ' ›</small></span></button><button type="button" class="wx" data-act="unwant" data-v="' + g[0] + '" aria-label="Remove ' + esc(g[2]) + '">✕</button></div>'; }).join("") + (L.length > 3 ? '<button type="button" class="link" data-act="want-all" style="align-self:flex-start;min-height:44px">' + (WALL ? "Show fewer" : "Show all " + L.length) + "</button>" : "") + "</section>";
+  }
+  /* a drink that gets logged leaves the list */
+  function wantDone(e) { var g = wants().filter(function (x) { return plain(x[2]) === plain(e.drink); })[0]; if (!g) return ""; unwant(g[0]); return g[2]; }
+
   function tryCard() {
     var x = weekTry(), t = x.t, ok = !!x.done;
     return '<section class="sec card taped" style="background:' + (ok ? "var(--green)" : "var(--crema)") + '"><h2 style="font-size:calc(22px*var(--fh))">' + (ok ? "Done! You tried " : "This week’s try: ") + esc(t[0]) + '</h2><p style="margin:0">' + (ok ? "Logged " + nice(x.done.date) + ". A new one comes on Monday." : esc(t[4]) + "." + (t[1] === "x" || t[1] === "r" ? "" : " Log it to earn the stamp.")) + '</p><div class="btnrow">' +
@@ -398,9 +413,9 @@
     if (!INAPP && list.length && !DB.appHide && !remind) h += '<section class="sec card" style="background:var(--pink)"><div class="rowx">' + APPIC() + '<div style="flex:1"><h2 style="font-size:calc(19px*var(--fs))">Take Brew’s Cool with you</h2><p class="small" style="margin:2px 0 0">Your journal, one tap from your home screen.</p></div></div><div class="btnrow"><button class="btn d" data-act="go" data-to="#getapp/home">See why</button><button class="link" data-act="app-hide" style="min-height:44px">Not now</button></div></section>';
     if (remind) h += '<section class="sec card" style="background:var(--sky)"><h2 style="font-size:calc(20px*var(--fs))">Time for a backup</h2><p style="margin:0">You’ve logged ' + newer + " drinks" + (DB.backedN || DB.backed ? " since your last one" : "") + '. Save a copy, so you don’t lose them if something happens to this phone.</p><div class="btnrow"><button class="btn d" data-act="export">Save a backup file</button><button class="link" data-act="bk-later" style="min-height:44px">Later</button></div></section>';
     if (!list.length) {
-      h += '<section class="sec card taped" style="background:var(--crema)"><h2 style="font-size:calc(22px*var(--fh))">Log your first drink</h2><p style="margin:0">Every drink you log earns stamps for your passport: the brew method, the drink, the origin and the process.</p><button class="btn c" data-act="go" data-to="#log" style="align-self:flex-start">+ Log a drink</button><button class="link" data-act="go" data-to="#backup" style="align-self:flex-start">Have a backup file? Import it</button></section>' + (taste() ? pickCard() : "");
+      h += '<section class="sec card taped" style="background:var(--crema)"><h2 style="font-size:calc(22px*var(--fh))">Log your first drink</h2><p style="margin:0">Every drink you log earns stamps for your passport: the brew method, the drink, the origin and the process.</p><button class="btn c" data-act="go" data-to="#log" style="align-self:flex-start">+ Log a drink</button><button class="link" data-act="go" data-to="#backup" style="align-self:flex-start">Have a backup file? Import it</button></section>' + wantCard() + (taste() ? pickCard() : "");
     }
-    else h += tryCard() + pickCard();
+    else h += tryCard() + wantCard() + pickCard();
     h += '<section class="sec card" id="t-pass"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">My coffee passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + "</button></div><div class=\"stamps\">" +
       preview.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="small">' + got.length + " of " + m.length + " brew methods" + (next ? " · next: " + esc(next[0]) : " · all collected!") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section>';
     h += '<section class="sec"><h2>' + MONTHS[now.getMonth()] + ' so far</h2>' + monthTiles(mk, true) + '</section>';
@@ -586,7 +601,7 @@
       '<p style="margin:0">Brew’s Cool is a tasting journal for anyone who loves coffee. Log what you drink in seconds, collect a stamp for every new brew method, drink, origin and process, and learn as you go with guides and 3D how-tos.</p>' +
       '<p style="margin:0">I made it because I kept forgetting the cups I loved: where I had them, what was in them, and what to try next.</p></section>' + (INAPP ? "" : testCard(true)) +
       '<section class="sec card"><h2 style="font-size:calc(22px*var(--fh))">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.17 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p><p class="small muted" style="text-align:center;margin-top:10px">© 2026 The Jeki Studio. All rights reserved.<br>Brew’s Cool, its drawings, characters (yes, Siopao too) and writing may not be copied or reused without permission.</p>';
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.18 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p><p class="small muted" style="text-align:center;margin-top:10px">© 2026 The Jeki Studio. All rights reserved.<br>Brew’s Cool, its drawings, characters (yes, Siopao too) and writing may not be copied or reused without permission.</p>';
   }
   function vBackup() {
     return back(DB.me ? "Back up my journal" : "Bring back my journal", DB.me ? plural(DB.entries.length, "tasting") + " on this phone" : "", DB.me ? "#me" : "#character") + (!DB.me ? "" : '<section class="sec card" style="background:var(--lighty)"><h2 style="font-size:calc(20px*var(--fs))">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section>') + '<section class="sec card"><h2 style="font-size:calc(20px*var(--fs))">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
@@ -613,7 +628,7 @@
       '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
       '<section class="sec card" style="background:var(--mint)"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips">' + tags.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
       '<section class="sec card" style="background:var(--pink)"><div class="sechead"><h2>My favorites</h2><button class="link" data-act="go" data-to="#taste">Edit</button></div>' + fr + "</section>" +
-      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.17 · <a href="privacy.html">Privacy</a><br>© 2026 The Jeki Studio. All rights reserved.</p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.18 · <a href="privacy.html">Privacy</a><br>© 2026 The Jeki Studio. All rights reserved.</p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
   }
   /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
   var W = null;
@@ -827,7 +842,7 @@
     if (o.photos) Object.keys(o.photos).forEach(function (id) { BC.photos.put(id, o.photos[id]).catch(function () {}); });
     if (o.me && typeof o.me === "object" && !(DB.me && (DB.me.av || DB.me.taste))) DB.me = o.me;
     if (Array.isArray(o.vols) && o.vols.length > (DB.vols || []).length) DB.vols = o.vols;
-    if (o.finished) Object.keys(o.finished).forEach(function (k) { DB.finished[k] = o.finished[k]; }); fixKeys(); if (o.appset) DB.appset = 1; if (Array.isArray(o.notcafe)) o.notcafe.forEach(notCafe); if (Array.isArray(o.notsame)) DB.notsame = (DB.notsame || []).concat(o.notsame.filter(function (x) { return (DB.notsame || []).indexOf(x) < 0; }));
+    if (o.finished) Object.keys(o.finished).forEach(function (k) { DB.finished[k] = o.finished[k]; }); fixKeys(); if (o.appset) DB.appset = 1; if (Array.isArray(o.want)) { var ow = wants().map(function (g) { return g[0]; }).reverse(); setWants(ow.concat(o.want.filter(function (x) { return typeof x === "string" && ow.indexOf(x) < 0; }))); } if (Array.isArray(o.notcafe)) o.notcafe.forEach(notCafe); if (Array.isArray(o.notsame)) DB.notsame = (DB.notsame || []).concat(o.notsame.filter(function (x) { return (DB.notsame || []).indexOf(x) < 0; }));
     save();
     return n ? "Imported " + n + " tasting" + (n === 1 ? "" : "s") + "!" : upd ? "Added missing details to " + upd + " tasting" + (upd === 1 ? "" : "s") + "." : "";
   }
@@ -857,7 +872,7 @@
     closeSheet();
     if (!DB.me && v !== "character" && v !== "taste" && v !== "backup") { v = "character"; history.replaceState(null, "", "#character"); }
     document.body.classList.toggle("ob", (v === "character" || v === "taste" || v === "backup") && !DB.me);
-    if (FRAME_TABS[v]) { HERE = location.hash; showFrame(v, h[1] ? (v === "news" ? "news/" + h[1] : h[1] + (h[2] ? "/" + h[2] : "")) : ""); view.innerHTML = ""; nav(v); return; }
+    if (FRAME_TABS[v]) { HERE = location.hash; showFrame(v, h[1] ? (v === "news" ? "news/" + h[1] : h[1] + (h[2] ? "/" + h[2] : "") + (h[3] ? "/" + h[3] : "")) : ""); view.innerHTML = ""; nav(v); return; }
     $("#learnwrap").hidden = true; if (document.body.classList.contains("framepop")) { document.body.classList.remove("framepop"); try { frame.contentWindow.postMessage({ bcClose: 1 }, location.origin); } catch (e) {} }
     if (v !== "log") dropDraft(); if (v === "log") { var dr = !F && !PREFILL && getDraft(); if (dr && (dr.f.id || null) === (h[1] || null)) { F = fill(dr.f); QUICK = dr.q; } if (!F || (h[1] || null) !== (F.id || null)) { var ex = h[1] && DB.entries.filter(function (x) { return x.id === h[1]; })[0]; F = ex ? fill(JSON.parse(JSON.stringify(ex))) : blank(); BALL = false; if (ex && atHome(ex)) F.bagk = coffeeKey(ex.coffee); if (ex) QUICK = !(ex.coffee.origin || ex.coffee.process || ex.coffee.roast || has(ex.recipe) || has(ex.score)); else { QUICK = quickPref(); if (PREFILL) { PREFILL(F); PREFILL = null; } } } view.innerHTML = vLog(); nav("log"); }
     else if (v === "passport") { view.innerHTML = vPassport(); nav("journal"); }
@@ -1013,6 +1028,8 @@
     else if (a === "pl-yes") { F.setting = "cafe"; reLog(); }
     else if (a === "pl-no") { notCafe(F.place.name); save(); var ph = $("#plhelp"); if (ph) ph.innerHTML = placeHelp(F); }
     else if (a === "maps") keepDraft();
+    else if (a === "unwant") { unwant(b.dataset.v); again(); toast("Removed. You can add it again in Learn"); }
+    else if (a === "want-all") { WALL = !WALL; again(); }
     else if (a === "mg-tog") { if (MG.on[b.dataset.k]) delete MG.on[b.dataset.k]; else MG.on[b.dataset.k] = 1; again(); }
     else if (a === "mg-keep") { MG.keep = b.dataset.k; again(); }
     else if (a === "mg-yes") { mergeNow(); route(); }
@@ -1089,13 +1106,13 @@
       F.coffee.name = (F.coffee.name || "").trim(); F.coffee.roaster = (F.coffee.roaster || "").trim();
       if (atHome(F)) { var bn = bagNow(F); if (bn > 1) F.bag = bn; else delete F.bag; if (F.cf) DB.finished[bagKey(F)] = today(); } else delete F.bag; delete F.bagk; delete F.cn; delete F.cd; delete F.cf;
       var before = stampsOf(DB.entries), isNew = !F.id;
-      if (isNew) { F.id = uid(); F.created = Date.now(); DB.entries.push(F); } else DB.entries = DB.entries.map(function (x) { return x.id === F.id ? F : x; });
+      var wd = isNew ? wantDone(F) : ""; if (isNew) { F.id = uid(); F.created = Date.now(); DB.entries.push(F); } else DB.entries = DB.entries.map(function (x) { return x.id === F.id ? F : x; });
       if (!save()) return;
       if (F.photos.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       var after = stampsOf(DB.entries), fresh = [];
       ["methods","drinks","origins","processes"].forEach(function (k) { Object.keys(after[k]).forEach(function (n) { if (!before[k][n]) { var ic = k === "methods" ? BC.METHODS.filter(function (m) { return m[0] === n; })[0][1] : k === "drinks" ? BC.DRINK_ICON(n) : k === "origins" ? "bean" : "drop"; fresh.push([k, n, ic]); } }); });
       F = null; dropDraft(); history.replaceState(null, "", "#journal"); route();
-      if (isNew || fresh.length) reward(before, after, fresh); else toast("Changes saved");
+      if (isNew || fresh.length) reward(before, after, fresh); else toast("Changes saved"); if (wd) toast(wd + " is off your Want to try list");
     }
     else if (a === "open") { var en = DB.entries.filter(function (x) { return x.id === b.dataset.id; })[0]; if (en) openSheet(vEntry(en)); }
     else if (a === "edit") { closeSheet(); F = null; go("#log/" + b.dataset.id); }
@@ -1113,7 +1130,7 @@
       var ids = []; DB.entries.forEach(function (x) { ids = ids.concat(x.photos || []); });
       Promise.all(ids.map(function (id) { return BC.photos.get(id).catch(function () {}); })).then(function (us) {
         var ph = {}; ids.forEach(function (id, k) { if (us[k]) ph[id] = us[k]; });
-        var blob = new Blob([JSON.stringify({ app: "brewscool", v: 2, exported: new Date().toISOString(), entries: DB.entries, syrups: DB.syrups, finished: DB.finished, appset: DB.appset || (INAPP ? 1 : 0), notsame: DB.notsame || [], notcafe: DB.notcafe || [], me: DB.me, vols: DB.vols || [], photos: ph })], { type: "application/json" }), url = URL.createObjectURL(blob), l = document.createElement("a");
+        var blob = new Blob([JSON.stringify({ app: "brewscool", v: 2, exported: new Date().toISOString(), entries: DB.entries, syrups: DB.syrups, finished: DB.finished, appset: DB.appset || (INAPP ? 1 : 0), notsame: DB.notsame || [], notcafe: DB.notcafe || [], want: wants().map(function (g) { return g[0]; }).reverse(), me: DB.me, vols: DB.vols || [], photos: ph })], { type: "application/json" }), url = URL.createObjectURL(blob), l = document.createElement("a");
         l.href = url; l.download = "brewscool-backup-" + today() + ".json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); DB.backed = today(); DB.backedN = DB.entries.length; save(); if (/^#(me|backup|journal|startover)?$/.test(location.hash)) again(); toast("Saved! Look in your Downloads");
       });
     }
