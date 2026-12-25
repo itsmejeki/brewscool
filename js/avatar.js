@@ -15,7 +15,7 @@
     ["Long hair", { skin: "a", hair: "long", hc: "#A6552F", top: "#8FD3A8", eyes: "open", mouth: "calm", ex: [], bg: "#F9B6A4" }],
     ["Hijab", { skin: "c", hair: "hijab", hc: "#0F7F78", top: "#CDB8F0", eyes: "closed", mouth: "smile", ex: [], bg: "#FFE08A" }],
     ["Short hair and collar", { skin: "a", hair: "side", hc: "#B9B3AC", top: "#5C7FA8", eyes: "open", mouth: "calm", ex: ["glasses", "collar"], bg: "#B9E3D8" }],
-    ["Beard and apron", { skin: "e", hair: "bald", hc: "#2B1B17", top: "#F07A5F", eyes: "closed", mouth: "smile", ex: ["beard", "apron"], bg: "#CDB8F0" }],
+    ["Beard", { skin: "e", hair: "bald", hc: "#2B1B17", top: "#F07A5F", eyes: "closed", mouth: "smile", ex: ["beard"], bg: "#CDB8F0" }],
     ["Bun and a coffee cup", { skin: "b", hair: "bun", hc: "#2B1B17", top: "#A9DBF2", eyes: "closed", mouth: "smile", ex: ["cup"], bg: "#F7C6DA" }],
     ["Beanie", { skin: "c", hair: "beanie", hc: "#F07A5F", top: "#3F5552", eyes: "open", mouth: "side", ex: [], bg: "#FFFBF4" }],
     ["Braids and earrings", { skin: "e", hair: "braids", hc: "#2B1B17", top: "#F7AFCB", eyes: "closed", mouth: "smile", ex: ["earrings"], bg: "#8FD3A8" }]
@@ -73,7 +73,7 @@
     brow: [["soft", "Soft"], ["bold", "Bold"], ["up", "Raised"], ["flat", "Straight"]],
     mouth: [["smile", "Smile"], ["grin", "Big grin"], ["side", "Smirk"], ["calm", "Calm"], ["wow", "Wow"]],
     fac: [["none", "None"], ["stubble", "Stubble"], ["mustache", "Mustache"], ["goatee", "Goatee"], ["full", "Full beard"]],
-    cl: [["hoodie", "Hoodie"], ["tee", "T-shirt"], ["stripe", "Striped tee"], ["collar", "Collared shirt"], ["turtle", "Turtleneck"], ["apron", "Apron"], ["barista", "Barista apron"]],
+    cl: [["hoodie", "Hoodie"], ["tee", "T-shirt"], ["stripe", "Striped tee"], ["collar", "Collared shirt"], ["turtle", "Turtleneck"], ["barista", "Barista apron"]],
     gl: [["none", "None"], ["round", "Round"], ["square", "Square"], ["sun", "Sunglasses"]],
     ear: [["none", "None"], ["studs", "Studs"], ["hoops", "Hoops"]]
   };
@@ -81,8 +81,9 @@
   /* comes with the installed app; anyone can try these on */
   BC.APPSET = [["cl", "barista"], ["hat", "siopao"], ["ex", "buddy"], ["bg", "cafe"]];
   BC.appOnly = o => o && o.v === 2 ? BC.APPSET.filter(x => x[0] === "ex" ? (o.ex || []).includes(x[1]) : o[x[0]] === x[1]) : [];
-  BC.appStrip = function (o, was) { was = was && BC.appStrip(was) || {}; o = JSON.parse(JSON.stringify(o)); for (const x of BC.appOnly(o)) { if (x[0] === "ex") o.ex = o.ex.filter(k => k !== x[1]); else o[x[0]] = was[x[0]] || { cl: "apron", hat: "none", bg: "#FFE08A" }[x[0]]; } return o; };
-  const pick = (k, v) => BC.PARTS[k].some(x => x[0] === v) ? v : BC.PARTS[k][0][0];
+  BC.appStrip = function (o, was) { was = was && BC.appStrip(was) || {}; o = JSON.parse(JSON.stringify(o)); for (const x of BC.appOnly(o)) { if (x[0] === "ex") o.ex = o.ex.filter(k => k !== x[1]); else o[x[0]] = was[x[0]] || { cl: "hoodie", hat: "none", bg: "#FFE08A" }[x[0]]; } return o; };
+  /* the first, plain apron is no longer offered; anyone already wearing it keeps it */
+  const pick = (k, v) => k === "cl" && v === "apron" || BC.PARTS[k].some(x => x[0] === v) ? v : BC.PARTS[k][0][0];
   /* an older character, with its parts pulled apart so each one can be changed */
   BC.avatar2 = function (o) {
     o = JSON.parse(JSON.stringify(o || BC.CHARACTERS[0][1])); if (o.v === 2) return o;
@@ -172,10 +173,19 @@
       X += `<path d="M47 95 H73 L70.500 124 H49.500Z" fill="#FFFBF4" ${st}/><path d="M48 102 H72 L70.900 115 H49.100Z" fill="#C98A4B" ${st} stroke-width="1.800"/><path d="M45.500 90 H74.500 V95.500 H45.500Z" fill="#FFFBF4" ${st}/>`;
       for (const a of [1, -1]) { const t = v => a === 1 ? v : 120 - v; X += `<path d="M${t(39)} 104 C${t(41)} 100 ${t(46)} 99 ${t(50)} 101 C${t(55)} 102 ${t(57)} 104 ${t(55)} 106.500 C${t(58)} 107.500 ${t(58)} 111 ${t(55)} 112 C${t(57)} 114 ${t(55)} 117 ${t(52)} 117 C${t(49)} 118.500 ${t(46)} 118 ${t(44)} 115Z" fill="${s}" ${st}/><path d="M${t(50)} 106.500 H${t(55)} M${t(50)} 112 H${t(55)}" fill="none" stroke="${O}" stroke-width="1.800" stroke-linecap="round"/>`; }
     }
-    /* his buddy sits on the shoulder; left out of very small pictures, where another Siopao is often on the page */
-    if (has("buddy") && BC.sio && (size || 120) >= 70) X += BC.sio.art("happy").replace('class="sio" ', 'x="11" y="64" width="32" height="29.2" overflow="visible" ');
+    /* his buddy hangs on from behind the shoulder: body behind it, arms over the front, drawn with the same lines as the character.
+       Left out of very small pictures, where another Siopao is often on the page */
+    let U = "", G = "";
+    if (has("buddy") && (size || 120) >= 70) {
+      const w = "#FFFDF9";
+      U = `<g transform="translate(26.500 80.500) rotate(-14)">` + L("M0 -11 C0 -13 .3 -14.500 .8 -16", O, 2) + `<g ${st} style="stroke-width:1.600"><path d="M.8 -15.500 C-5.500 -21.500 -10 -18.500 -9 -14.500 C-6 -11.800 -2 -12.500 .8 -15.500Z" fill="#EF4450"/><path d="M.8 -15.500 C7 -21.500 11.500 -18.500 10.500 -14.500 C7.500 -11.800 3.500 -12.500 .8 -15.500Z" fill="#EF4450"/></g>` +
+        P("M-17 22 C-21 6 -13 -5 -6 -8.500 C-4.300 -12 -2 -9.300 0 -11 C2 -9.300 4.300 -12 6 -8.500 C13 -5 21 6 17 22Z", w, 2.2) + L("M-4.500 -8 C-5 -5.500 -6.300 -4 -8 -3 M0 -9.500 V-5 M4.500 -8 C5 -5.500 6.300 -4 8 -3", O, 1.500) +
+        L("M-8.800 4 C-7.800 1.800 -5 1.800 -4 4 M4 4 C5 1.800 7.800 1.800 8.800 4", O, 2) + `<ellipse cx="-10.500" cy="7.500" rx="2.600" ry="1.700" fill="#F07A5F" opacity=".4"/><ellipse cx="10.500" cy="7.500" rx="2.600" ry="1.700" fill="#F07A5F" opacity=".4"/>` + L("M-2.800 6 C-2.200 8.400 -.3 8.400 0 6.200 C.3 8.400 2.200 8.400 2.800 6", O, 1.700) + "</g>";
+      const arm = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">` + P("M-4.300 -1.500 C-4.800 7.500 4.800 7.500 4.300 -1.500", w, 2.2) + "</g>";
+      G = arm(22, 99.500, -26) + arm(37, 93, -12);
+    }
     let S = ""; if (shop) S = `<rect width="120" height="120" fill="#F3D9B1"/><rect y="84" width="120" height="36" fill="#D9A877"/><g stroke="${O}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"><path d="M0 84 H120" fill="none"/><rect x="-4" y="22" width="30" height="40" rx="3" fill="#BFE3F2"/><path d="M11 22 V62 M-4 42 H26" fill="none"/><path d="M92 32 H124 M92 58 H124" stroke-width="3.200" fill="none"/><path d="M97 21 H106 V26 C106 30 97 30 97 26Z" fill="#F07A5F"/><path d="M110 21 H119 V26 C119 30 110 30 110 26Z" fill="#8FD3A8"/><path d="M97 43 H107 V56 H97Z" fill="#8A5A3A"/><path d="M111 43 H120 V56 H111Z" fill="#FFC63D"/><path d="M34 0 V8 M86 0 V8" fill="none"/><path d="M26 17 C26 10 30 8 34 8 C38 8 42 10 42 17Z M78 17 C78 10 82 8 86 8 C90 8 94 10 94 17Z" fill="#0F7F78"/></g><circle cx="34" cy="18.500" r="3" fill="#FFF3C4"/><circle cx="86" cy="18.500" r="3" fill="#FFF3C4"/>`;
-    return `<svg width="${size || 120}" height="${size || 120}" viewBox="0 0 120 120" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} style="display:block;background:${bg}">` + S + B + body + N + D + ears + head + bd + E + M + F + H + X + "</svg>";
+    return `<svg width="${size || 120}" height="${size || 120}" viewBox="0 0 120 120" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} style="display:block;background:${bg}">` + S + B + U + body + N + D + G + ears + head + bd + E + M + F + H + X + "</svg>";
   }
   BC.avatar = function (o, size, label) { return o && o.v === 2 ? maker(o, size, label) : first(o, size, label); };
 })(window.BC);
