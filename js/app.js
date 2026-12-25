@@ -627,7 +627,7 @@
   function isApp(k, v) { return BC.APPSET.some(function (x) { return x[0] === k && x[1] === v; }); }
   function appTag(k, v) { return isApp(k, v) && !appKit() ? '<em class="apptg">App</em>' : ""; }
   var KITN = { barista: "Barista apron", siopao: "Siopao beanie", buddy: "Siopao buddy", cafe: "Coffee shop" };
-  function kitPic(x, z) { var o = JSON.parse(JSON.stringify(BC.avatar2(W ? W.av : DB.me && DB.me.av || BC.CHARACTERS[0][1]))); o.ex = o.ex.filter(function (y) { return y !== "cup" && y !== "phones" && y !== "buddy"; }); if (x[0] === "ex") o.ex.push(x[1]); else o[x[0]] = x[1]; return BC.avatar(o, z || 100); }
+  function kitPic(x, z) { var o = JSON.parse(JSON.stringify(BC.avatar2(W ? W.av : DB.me && DB.me.av || BC.CHARACTERS[0][1]))); o.ex = o.ex.filter(function (y) { return y !== "cup" && y !== "phones" && y !== "buddy"; }); o.nm = ((W ? W.name : DB.me && DB.me.name) || "").trim(); if (x[0] === "ex") o.ex.push(x[1]); else o[x[0]] = x[1]; return BC.avatar(o, z || 100); }
   function kitTile(x) { var on = x[0] === "ex" ? W.av.ex.indexOf(x[1]) >= 0 : W.av[x[0]] === x[1]; return '<button type="button" class="mkc" data-act="' + (x[0] === "ex" ? "av-ex" : "av") + '"' + (x[0] === "ex" ? "" : ' data-k="' + x[0] + '"') + ' data-v="' + x[1] + '" aria-pressed="' + on + '"><i>' + kitPic(x) + "</i><span>" + KITN[x[1]] + "</span>" + appTag(x[0], x[1]) + "</button>"; }
   function listOf(L) { return L.length < 2 ? L.join("") : L.length === 2 ? L.join(" and ") : L.slice(0, -1).join(", ") + ", and " + L[L.length - 1]; }
   function kitSheet() {
