@@ -211,19 +211,27 @@
     return { t: t, done: week.filter(function (e) { return tryDone(t, e, before); })[0] || null };
   }
   /* ---------- want to try: starred in the lessons, shown here; a tap opens the recipe ---------- */
-  var WKEY = "brewschool:drink-want", WALL = false;
-  function wants() { var w = []; try { w = JSON.parse(localStorage.getItem(WKEY) || "[]"); } catch (e) {} return (Array.isArray(w) ? w : []).map(function (id) { return BC.GUIDE.filter(function (g) { return g[0] === id; })[0]; }).filter(Boolean).reverse(); }
+  var WKEY = "brewschool:drink-want", WALL = false, WADD = false;
+  /* something the person typed themselves is kept in the same list as "own:Maple latte" */
+  function ownWant(id) { var n = String(id).slice(4), k = BC.DRINK_ICON(n), d = k === "latte" && /tea|chai|matcha|hojicha/i.test(n) ? "cup" : k; return [id, "own", n, "", '<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#FFF8EC"/><path transform="translate(51 31) scale(1.45)" d="' + BC.ICONS[d] + '" fill="none" stroke="#2A1E1A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>']; }
+  function wants() { var w = []; try { w = JSON.parse(localStorage.getItem(WKEY) || "[]"); } catch (e) {} return (Array.isArray(w) ? w : []).map(function (id) { return typeof id === "string" && /^own:./.test(id) ? ownWant(id) : BC.GUIDE.filter(function (g) { return g[0] === id; })[0]; }).filter(Boolean).reverse(); }
+  function addWant(t) {
+    t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 60); if (!t) return ""; var L = wants(), g = BC.GUIDE.filter(function (x) { return plain(x[2]) === plain(t); })[0];
+    if (L.some(function (x) { return plain(x[2]) === plain(t); })) return "That one’s already on your list";
+    setWants(L.map(function (x) { return x[0]; }).reverse().concat(g ? g[0] : "own:" + t)); return g ? "Added, and there’s a recipe for it" : "Added to your list";
+  }
   function setWants(ids) { try { localStorage.setItem(WKEY, JSON.stringify(ids)); } catch (e) {} }
   function unwant(id) { setWants(wants().map(function (g) { return g[0]; }).reverse().filter(function (x) { return x !== id; })); }
   /* the lesson drawing, moved in close so it reads at this size */
-  function wantPic(g) { return g[4].replace('viewBox="0 0 160 120"', 'viewBox="' + (g[0].charAt(0) === "d" ? "26 14 106 106" : g[0].charAt(0) === "w" ? "31 25 97 97" : "24 8 112 112") + '"'); }
+  function wantPic(g) { return g[4].replace('viewBox="0 0 160 120"', 'viewBox="' + (g[1] === "own" ? "44 24 72 72" : g[0].charAt(0) === "d" ? "26 14 106 106" : g[0].charAt(0) === "w" ? "31 25 97 97" : "24 8 112 112") + '"'); }
   function wantCard() {
-    var L = wants(); if (!L.length) return ""; var few = L.length > 3 && !WALL ? L.slice(0, 3) : L;
+    var L = wants(); if (!L.length && !DB.entries.length) return ""; var few = L.length > 3 && !WALL ? L.slice(0, 3) : L;
     return '<section class="sec card wantc" id="t-want"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + BC.GUIDE_DEFS + '</defs></svg><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">Want to try</h2><button class="link" data-act="go" data-to="#learn/drinks">Find more</button></div>' + few.map(function (g) {
-      return '<div class="wrow"><button type="button" class="wgo" data-act="go" data-to="#learn/' + g[1] + "/" + g[0] + '/recipe"><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b><small>" + (g[1] === "tea-brewing" ? "See how to make it" : "See the recipe") + ' ›</small></span></button><button type="button" class="wx" data-act="unwant" data-v="' + g[0] + '" aria-label="Remove ' + esc(g[2]) + '">✕</button></div>'; }).join("") + (L.length > 3 ? '<button type="button" class="link" data-act="want-all" style="align-self:flex-start;min-height:44px">' + (WALL ? "Show fewer" : "Show all " + L.length) + "</button>" : "") + "</section>";
+      var own = g[1] === "own"; return '<div class="wrow"><button type="button" class="wgo" ' + (own ? 'data-act="want-log" data-v="' + esc(g[0]) + '"' : 'data-act="go" data-to="#learn/' + g[1] + "/" + g[0] + '/recipe"') + '><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b><small>" + (own ? "Log it when you try it" : g[1] === "tea-brewing" ? "See how to make it" : "See the recipe") + ' ›</small></span></button><button type="button" class="wx" data-act="unwant" data-v="' + esc(g[0]) + '" aria-label="Remove ' + esc(g[2]) + '">✕</button></div>'; }).join("") + (L.length > 3 ? '<button type="button" class="link" data-act="want-all" style="align-self:flex-start;min-height:44px">' + (WALL ? "Show fewer" : "Show all " + L.length) + "</button>" : "") +
+      (WADD ? '<div class="wadd"><label class="sr" for="w-add">What do you want to try?</label><input class="in" id="w-add" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="e.g. Maple latte"><button type="button" class="btn c" data-act="want-save">Add</button></div>' : '<button type="button" class="waddb" data-act="want-add"><b aria-hidden="true">+</b>Add your own</button>') + "</section>";
   }
   /* a drink that gets logged leaves the list */
-  function wantDone(e) { var g = wants().filter(function (x) { return plain(x[2]) === plain(e.drink); })[0]; if (!g) return ""; unwant(g[0]); return g[2]; }
+  function wantDone(e, id) { var g = wants().filter(function (x) { return x[0] === id || plain(x[2]) === plain(e.drink); })[0]; if (!g) return ""; unwant(g[0]); return g[2]; }
 
   function tryCard() {
     var x = weekTry(), t = x.t, ok = !!x.done;
@@ -1038,6 +1046,9 @@
     else if (a === "pl-no") { notCafe(F.place.name); save(); var ph = $("#plhelp"); if (ph) ph.innerHTML = placeHelp(F); }
     else if (a === "maps") keepDraft();
     else if (a === "unwant") { unwant(b.dataset.v); again(); toast("Removed. You can add it again in Learn"); }
+    else if (a === "want-add") { WADD = true; again(); var wi = $("#w-add"); if (wi) wi.focus({ preventScroll: true }); }
+    else if (a === "want-save") { var wt = addWant(($("#w-add") || {}).value); WADD = !wt; again(); if (wt) toast(wt); else { var w2 = $("#w-add"); if (w2) w2.focus({ preventScroll: true }); } }
+    else if (a === "want-log") { var wn = b.dataset.v; logWith(function (f) { f.drink = wn.slice(4); f.wantid = wn; }); }
     else if (a === "want-all") { WALL = !WALL; again(); }
     else if (a === "mg-tog") { if (MG.on[b.dataset.k]) delete MG.on[b.dataset.k]; else MG.on[b.dataset.k] = 1; again(); }
     else if (a === "mg-keep") { MG.keep = b.dataset.k; again(); }
@@ -1115,7 +1126,7 @@
       F.coffee.name = (F.coffee.name || "").trim(); F.coffee.roaster = (F.coffee.roaster || "").trim();
       if (atHome(F)) { var bn = bagNow(F); if (bn > 1) F.bag = bn; else delete F.bag; if (F.cf) DB.finished[bagKey(F)] = today(); } else delete F.bag; delete F.bagk; delete F.cn; delete F.cd; delete F.cf;
       var before = stampsOf(DB.entries), isNew = !F.id;
-      var wd = isNew ? wantDone(F) : ""; if (isNew) { F.id = uid(); F.created = Date.now(); DB.entries.push(F); } else DB.entries = DB.entries.map(function (x) { return x.id === F.id ? F : x; });
+      var wid = F.wantid; delete F.wantid; var wd = isNew ? wantDone(F, wid) : ""; if (isNew) { F.id = uid(); F.created = Date.now(); DB.entries.push(F); } else DB.entries = DB.entries.map(function (x) { return x.id === F.id ? F : x; });
       if (!save()) return;
       if (F.photos.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       var after = stampsOf(DB.entries), fresh = [];
@@ -1146,6 +1157,7 @@
     else if (a === "cel-pass" || a === "cel-done") { var c = $("#cel"); if (c) c.remove(); if (a === "cel-pass") go("#passport"); else unmark(); }
   });
   document.addEventListener("keydown", function (e) { var w = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".fw-w"); if (w) { e.preventDefault(); BC.taste.tap("fw", w.dataset.v); } });
+  document.addEventListener("keydown", function (e) { if (e.target.id !== "w-add") return; if (e.key === "Enter") { e.preventDefault(); $("[data-act=want-save]").click(); } else if (e.key === "Escape") { WADD = false; again(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var bp = $(".bigph"); if (bp) { bp.remove(); return; } if (overlay()) { var c = $("#cel"); if (c) c.remove(); closeSheet(); unmark(); } } });
   window.addEventListener("message", function (e) { if (e.origin !== location.origin) return; var d = e.data || {}; if (d.bcApp === "log") { var nm = d.prefill && d.prefill.name; logWith(function (f) { if (nm) f.drink = nm; }); } if (d.bcApp === "taste") go("#tasting"); if ("bcPop" in d) document.body.classList.toggle("framepop", !!d.bcPop); });
   /* a card is open in Learn, Find coffee or News: a tap on the dimmed menu only closes the card */
