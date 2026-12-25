@@ -23,7 +23,7 @@ var SAY = {
   find: ["I’m looking for a bean like you.", "This one? No. That one!", "Follow the smell."],
   log: ["Tell me everything.", "Can I have a sip?"], meet: ["Hi hi!", "That tickles."],
   /* said on an opened log, by feeling. Keep them short: they sit beside the stars */
-  "f-love": ["Love at first sip.", "Brewed for each other.", "My heart skipped a bean.", "Head over beans.", "Be my blend forever.", "You’re my cup of tea."],
+  "f-love": ["Love at first sip.", "Brewed for each other.", "My heart bean-ts!", "Head over beans.", "Be my blend forever.", "You’re my cup of tea."],
   "f-happy": ["Pure hap-bean-ness!", "Joy to the mug!", "All smiles and steam.", "So bubbly inside!", "Happy to the last drop."],
   "f-excited": ["Un-bean-lievable!", "Holy mocha!", "Pour-fection!", "That’s tea-rrific!", "Best. Brew. Ever!"],
   "f-yum": ["Sip, sip, hooray!", "Dough-licious!", "Yum’s the word.", "That hit the spout.", "Brew-licious!"],
