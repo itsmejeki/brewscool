@@ -28,7 +28,7 @@
   BC.card = async function (d, o) {
     await fonts();
     const p = BC.pal(), c = document.createElement("canvas"), g = c.getContext("2d"), P = pen(g, p); c.width = W; c.height = H;
-    const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => svg(BC.avatar(Object.assign({}, d.me.av || BC.CHARACTERS[7][1], x), s), s);
+    const who = o.name ? (d.me.name || "").trim() : "", face = o.av !== false, lv = o.badge !== false && d.level || "", bd = z => svg(BC.badge(lv, z), z), logo = await svg(d.logo, 108), av = (x, s) => { const A = d.me.av || BC.CHARACTERS[7][1], y = Object.assign({}, x); if (A.v === 2) { delete y.eyes; delete y.mouth; } const Z = Object.assign({}, A, y); /* one Siopao on a picture is enough */ if (d.kind === "drink" && o.feel !== false && d.feel && Array.isArray(Z.ex)) Z.ex = Z.ex.filter(k => k !== "buddy"); return svg(BC.avatar(Z, s), s); };
     if (d.kind === "drink") {
       P.grid(); const notes = o.notes && d.notes, ph = notes ? 400 : 520, photo = o.photo && d.photo ? await img(d.photo).catch(() => null) : null, two = photo && d.photo2 ? await img(d.photo2).catch(() => null) : null, big = photo ? null : await svg(d.icon, 330);
       if (two) {

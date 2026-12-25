@@ -68,16 +68,20 @@
   BC.BGS = [["#FFE08A", "Yellow"], ["#F9B6A4", "Peach"], ["#F7C6DA", "Pink"], ["#CDB8F0", "Purple"], ["#A9DBF2", "Blue"], ["#B9E3D8", "Mint"], ["#8FD3A8", "Green"], ["#FFFBF4", "Cream"]];
   BC.PARTS = {
     hair: [["bald", "Bald"], ["buzz", "Buzz cut"], ["short", "Short"], ["side", "Side part"], ["quiff", "Swept up"], ["spiky", "Spiky"], ["coils", "Short coils"], ["afro", "Afro"], ["curly", "Curly"], ["bob", "Bob"], ["bangs", "Bangs"], ["long", "Long"], ["wavy", "Wavy"], ["pony", "Ponytail"], ["bun", "Bun"], ["braids", "Braids"], ["locs", "Locs"]],
-    hat: [["none", "No hat"], ["cap", "Cap"], ["beanie", "Beanie"], ["bucket", "Bucket hat"], ["beret", "Beret"], ["wrap", "Head wrap"], ["hijab", "Hijab"]],
+    hat: [["none", "No hat"], ["cap", "Cap"], ["beanie", "Beanie"], ["bucket", "Bucket hat"], ["beret", "Beret"], ["wrap", "Head wrap"], ["hijab", "Hijab"], ["siopao", "Siopao beanie"]],
     eyes: [["open", "Open"], ["closed", "Happy"], ["wink", "Wink"], ["sleepy", "Sleepy"], ["lash", "Lashes"]],
     brow: [["soft", "Soft"], ["bold", "Bold"], ["up", "Raised"], ["flat", "Straight"]],
     mouth: [["smile", "Smile"], ["grin", "Big grin"], ["side", "Smirk"], ["calm", "Calm"], ["wow", "Wow"]],
     fac: [["none", "None"], ["stubble", "Stubble"], ["mustache", "Mustache"], ["goatee", "Goatee"], ["full", "Full beard"]],
-    cl: [["hoodie", "Hoodie"], ["tee", "T-shirt"], ["stripe", "Striped tee"], ["collar", "Collared shirt"], ["turtle", "Turtleneck"], ["apron", "Apron"]],
+    cl: [["hoodie", "Hoodie"], ["tee", "T-shirt"], ["stripe", "Striped tee"], ["collar", "Collared shirt"], ["turtle", "Turtleneck"], ["apron", "Apron"], ["barista", "Barista apron"]],
     gl: [["none", "None"], ["round", "Round"], ["square", "Square"], ["sun", "Sunglasses"]],
     ear: [["none", "None"], ["studs", "Studs"], ["hoops", "Hoops"]]
   };
   BC.EXTRAS2 = [["phones", "Headphones"], ["cup", "Coffee cup"], ["freckles", "Freckles"]];
+  /* comes with the installed app; anyone can try these on */
+  BC.APPSET = [["cl", "barista"], ["hat", "siopao"], ["ex", "buddy"], ["bg", "cafe"]];
+  BC.appOnly = o => o && o.v === 2 ? BC.APPSET.filter(x => x[0] === "ex" ? (o.ex || []).includes(x[1]) : o[x[0]] === x[1]) : [];
+  BC.appStrip = function (o, was) { was = was && BC.appStrip(was) || {}; o = JSON.parse(JSON.stringify(o)); for (const x of BC.appOnly(o)) { if (x[0] === "ex") o.ex = o.ex.filter(k => k !== x[1]); else o[x[0]] = was[x[0]] || { cl: "apron", hat: "none", bg: "#FFE08A" }[x[0]]; } return o; };
   const pick = (k, v) => BC.PARTS[k].some(x => x[0] === v) ? v : BC.PARTS[k][0][0];
   /* an older character, with its parts pulled apart so each one can be changed */
   BC.avatar2 = function (o) {
@@ -86,13 +90,13 @@
     return { v: 2, skin: o.skin, hair: hat === "none" ? o.hair : "buzz", hc: hat === "none" ? o.hc : "#2B1B17", hat, hatc: hat === "none" ? "#3A3D4D" : o.hc, eyes: o.eyes, brow: "soft", mouth: o.mouth, fac: ex.includes("beard") ? "full" : "none", cl: ex.includes("apron") ? "apron" : ex.includes("collar") ? "collar" : "hoodie", top: o.top, gl: ex.includes("glasses") ? "round" : "none", ear: ex.includes("earrings") ? "studs" : "none", ex: ex.filter(x => /^(phones|cup)$/.test(x)), bg: o.bg };
   };
   BC.avatarRandom = function () {
-    const r = L => L[Math.floor(Math.random() * L.length)][0], q = n => Math.random() < n, P = BC.PARTS, o = { v: 2, skin: r(BC.SKINS2), hair: r(P.hair), hc: r(q(.75) ? BC.HAIR_COLORS2.slice(0, 7) : BC.HAIR_COLORS2), hat: q(.35) ? r(P.hat.slice(1)) : "none", hatc: r(BC.HAT_COLORS), eyes: r(P.eyes), brow: r(P.brow), mouth: r(P.mouth), fac: q(.25) ? r(P.fac.slice(1)) : "none", cl: r(P.cl), top: r(BC.TOP_COLORS2), gl: q(.35) ? r(P.gl.slice(1)) : "none", ear: q(.35) ? r(P.ear.slice(1)) : "none", ex: BC.EXTRAS2.map(x => x[0]).filter(() => q(.22)), bg: r(BC.BGS) };
+    const free = (k, L) => L.filter(x => !BC.APPSET.some(y => y[0] === k && y[1] === x[0])), r = L => L[Math.floor(Math.random() * L.length)][0], q = n => Math.random() < n, P = BC.PARTS, o = { v: 2, skin: r(BC.SKINS2), hair: r(P.hair), hc: r(q(.75) ? BC.HAIR_COLORS2.slice(0, 7) : BC.HAIR_COLORS2), hat: q(.35) ? r(free("hat", P.hat).slice(1)) : "none", hatc: r(BC.HAT_COLORS), eyes: r(P.eyes), brow: r(P.brow), mouth: r(P.mouth), fac: q(.25) ? r(P.fac.slice(1)) : "none", cl: r(free("cl", P.cl)), top: r(BC.TOP_COLORS2), gl: q(.35) ? r(P.gl.slice(1)) : "none", ear: q(.35) ? r(P.ear.slice(1)) : "none", ex: BC.EXTRAS2.map(x => x[0]).filter(() => q(.22)), bg: r(BC.BGS) };
     return o;
   };
   const first = BC.avatar;
   function maker(o, size, label) {
     const st = ST, ex = Array.isArray(o.ex) ? o.ex : [], has = k => ex.includes(k), [s, sh] = SK[o.skin] || SK.b, K = /[dei]/.test(o.skin) ? "#1F100B" : O;
-    const hair = pick("hair", o.hair), hat = pick("hat", o.hat), hc = hex(o.hc, "#2B1B17"), hatc = hex(o.hatc, "#3A3D4D"), top = hex(o.top, "#A9DBF2"), bg = o.bg === "transparent" ? "transparent" : hex(o.bg, "#FFE08A"), cl = pick("cl", o.cl), fac = pick("fac", o.fac), gl = pick("gl", o.gl), ear = pick("ear", o.ear), eyes = pick("eyes", o.eyes), mouth = pick("mouth", o.mouth), brow = pick("brow", o.brow);
+    const hair = pick("hair", o.hair), hat = pick("hat", o.hat), hc = hex(o.hc, "#2B1B17"), hatc = hex(o.hatc, "#3A3D4D"), top = hex(o.top, "#A9DBF2"), shop = o.bg === "cafe", bg = o.bg === "transparent" ? "transparent" : shop ? "#F3D9B1" : hex(o.bg, "#FFE08A"), cl = pick("cl", o.cl), fac = pick("fac", o.fac), gl = pick("gl", o.gl), ear = pick("ear", o.ear), eyes = pick("eyes", o.eyes), mouth = pick("mouth", o.mouth), brow = pick("brow", o.brow);
     const P = (d, f, w) => `<path d="${d}" fill="${f}" ${st}${w ? ` style="stroke-width:${w}"` : ""}/>`, L = (d, c, w) => `<path d="${d}" fill="none" stroke="${c || O}" stroke-width="${w || 2.4}" stroke-linecap="round" stroke-linejoin="round"/>`, C = (X, Y, r, f, line) => `<circle cx="${X}" cy="${Y}" r="${r}" fill="${f}" ${line ? st : ""}/>`;
     /* hair: B sits behind the head, F in front */
     let B = "", F = "", H = "";
@@ -122,19 +126,26 @@
       if (hat === "cap") H = P("M33 47 C30 19 49 12 62 12 C79 12 91 23 88 47 C73 39 50 38 33 47Z", hatc) + P("M36 45 C24 42 14 46 14 51 C22 55 36 50 58 41Z", hatc) + C(62, 12.5, 2.4, hatc, 1);
       if (hat === "beanie") H = P("M32 42 C30 13 48 8 60 8 C72 8 90 13 88 42Z", hatc) + P("M30 36 H90 V47 H30Z", hatc) + L("M41 37 V46 M50 37 V46 M60 37 V46 M70 37 V46 M79 37 V46", O, 1.6);
       if (hat === "bucket") H = P("M36 34 C37 17 44 11 60 11 C76 11 83 17 84 34Z", hatc) + P("M36 32 H84 C89 38 96 43 100 49 C78 42 42 42 20 49 C24 43 31 38 36 32Z", hatc) + L("M37 32 H83", O, 1.8);
+      if (hat === "siopao") H = `<g transform="translate(0 4.500) scale(1 .9)">` + P("M60 9 C59 5 60 3 61 1", "none") + `<g ${st} style="stroke-width:1.8"><path d="M61 5 C52 -3 46 1 47 6 C51 10 57 9 61 5Z" fill="#EF4450"/><path d="M61 5 C70 -3 76 1 75 6 C71 10 65 9 61 5Z" fill="#EF4450"/></g>` + P("M31 45 C25 24 44 13 52 10 C55 7 58 11 60 9 C62 11 65 7 68 10 C76 13 95 24 89 45 C74 39 46 39 31 45Z", "#FFFDF9") + L("M52 12 C51 16 49 19 46 21 M60 12 V19 M68 12 C69 16 71 19 74 21", O, 2) + C(49, 30, 2.2, O) + C(71, 30, 2.2, O) + L("M56 32 C57 34.500 59.500 34.500 60 32 C60.500 34.500 63 34.500 64 32", O, 1.9) + "</g>";
       if (hat === "beret") H = P("M34 40 C14 34 22 12 58 11 C92 10 106 26 88 40 C72 35 50 35 34 40Z", hatc) + L("M60 11 C60 8 61 6 63 5", O, 3);
       if (hat === "wrap") H = P("M33 47 C29 18 46 11 60 11 C74 11 91 18 87 47 C80 38 70 34 60 34 C50 34 40 38 33 47Z", hatc) + C(60, 13, 9, hatc, 1) + L("M39 34 C46 26 54 23 60 22 M81 34 C74 26 66 23 60 22 M56 11 C58 14 62 15 65 13", O, 1.8);
     }
     /* clothes */
     const wrap = hat === "hijab"; let N = "", D = "";
     const body = P("M12 124 C12 98 32 92 48 90 H72 C88 92 108 98 108 124Z", cl === "apron" ? top : top);
-    if (!wrap || cl === "apron") N = P("M50 76 V90 C50 103 70 103 70 90 V76Z", s) + `<path d="M51.2 84 C55 88.5 65 88.5 68.8 84 V79 H51.2Z" fill="${sh}"/>`;
+    if (!wrap || cl === "apron" || cl === "barista") N = P("M50 76 V90 C50 103 70 103 70 90 V76Z", s) + `<path d="M51.2 84 C55 88.5 65 88.5 68.8 84 V79 H51.2Z" fill="${sh}"/>`;
     if (cl === "stripe") { D = L("M23 106.500 C44 113 76 113 97 106.500 M18 116.500 C44 122.500 76 122.500 102 116.500", "#FFFBF4", 3.6); }
     if (cl === "tee" || cl === "stripe") D += wrap ? "" : L("M47 90 C46 108 74 108 73 90");
     if (cl === "collar") D = (wrap ? "" : P("M48 88 L60 106 L51 113 L40 93Z M72 88 L60 106 L69 113 L80 93Z", "#FFFBF4")) + L("M60 108 V124", O, 2) + C(63.5, 117, 1.4, O);
     if (cl === "turtle" && !wrap) D = P("M46 84 C52 89 68 89 74 84 C76 90 76 95 74 99 C66 104 54 104 46 99 C44 95 44 90 46 84Z", top) + L("M53 89 V100 M60 90 V101.5 M67 89 V100", O, 1.5);
     if (cl === "hoodie" && !wrap) D = P("M48 86 C46 107 74 107 72 86 C80 89 84 94 82 99 C78 114 42 114 38 99 C36 94 40 89 48 86Z", top) + L("M53 111 V121 M67 111 V121", O, 2);
     if (cl === "apron") D = L("M48 88 C46 107 74 107 72 88") + L("M42 97 L46 112 M78 97 L74 112", O, 7) + L("M42 97 L46 112 M78 97 L74 112", "#0F7F78", 3.4) + P("M41 111 H79 V126 H41Z", "#0F7F78");
+    if (cl === "barista") {
+      const raw = String(o.nm || "").trim().slice(0, 10), nm = raw.replace(/[&<>"]/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[z]), fs = Math.min(7.2, 50 / Math.max(1, raw.length)), cy = nm ? 113 : 104;
+      D = L("M48 88 C46 107 74 107 72 88") + L("M41 92 L43 101 M79 92 L77 101", O, 7.4) + L("M41 92 L43 101 M79 92 L77 101", "#B9713F", 3.8) + P("M36 97.500 H84 L87 126 H33Z", "#4F7196") + `<path d="M39 100.200 H81" stroke="#E9D3A6" stroke-width="1" stroke-dasharray="2.4 1.8"/>` + C(43.5, 100, 1.5, "#FFC63D") + C(76.5, 100, 1.5, "#FFC63D");
+      if (nm) D += `<g transform="translate(0 ${wrap ? 8.5 : 0})"><rect x="41" y="102.500" width="38" height="8.600" rx="2.400" fill="#FFFBF4" stroke="${O}" stroke-width="1.400"/><text x="60" y="109.200" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${O}">${nm}</text></g>`;
+      if (!nm || !wrap) D += `<path transform="translate(0 ${cy - 110 + (wrap ? 8 : 0)})" d="M54 110.500 H65 V113.500 C65 117 62.500 118.500 59.500 118.500 C56.500 118.500 54 117 54 113.500Z M65 111.500 C69 111.200 69 115.700 64.500 115.700" fill="#FFFBF4" stroke="${O}" stroke-width="1.500" stroke-linejoin="round"/>`;
+    }
     /* face */
     const ears = wrap || hair === "long" || hair === "wavy" || hair === "bob" || hair === "bangs" ? "" : [34, 86].map(X => C(X, 58, 7, s, 1)).join(""), head = P("M35 48 C35 26 85 26 85 48 V58 C85 77 72 86 60 86 C48 86 35 77 35 58Z", s);
     const bc = hc === "#F3EEE6" ? "#DAD2C7" : hc; let X = "", bd = "";
@@ -155,13 +166,16 @@
     if (gl === "sun") X += `<g fill="#2B2A33" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"><path d="M38 50 H57 C57.500 60 54 65 47.500 65 C41 65 38 60 38 50Z"/><path d="M82 50 H63 C62.500 60 66 65 72.500 65 C79 65 82 60 82 50Z"/><path d="M57 51.500 H63" fill="none"/></g><path d="M42 53.500 L46 61 M67 53.500 L71 61" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`;
     if (!wrap && ear === "studs") X += C(34, 70, 3.6, "#FFC63D", 1) + C(86, 70, 3.6, "#FFC63D", 1);
     if (!wrap && ear === "hoops") for (const q of [34, 86]) X += `<circle cx="${q}" cy="73" r="5.4" fill="none" stroke="${O}" stroke-width="4.6"/><circle cx="${q}" cy="73" r="5.4" fill="none" stroke="#FFC63D" stroke-width="2.200"/>`;
-    if (has("phones")) { const t = ({ cap: 9, beanie: 5, bucket: 8, beret: 8, wrap: 4, hijab: 18 }[hat] || { bun: 12, curly: 2, afro: -4, quiff: 4, spiky: 6, coils: 9, locs: 10 }[hair] || 14) - 6, band = `M31 54 C27 ${t} 93 ${t} 89 54`; X += `<path d="${band}" fill="none" stroke="${O}" stroke-width="8.500" stroke-linecap="round"/><path d="${band}" fill="none" stroke="#4E6864" stroke-width="4" stroke-linecap="round"/><rect x="23" y="45" width="15" height="25" rx="7.500" fill="#4E6864" ${st}/><rect x="82" y="45" width="15" height="25" rx="7.500" fill="#4E6864" ${st}/><path d="M28 51 V63 M92 51 V63" stroke="#8FB0AA" stroke-width="2.400" stroke-linecap="round"/>`;  }
+    if (has("phones")) { const t = ({ cap: 9, siopao: 4, beanie: 5, bucket: 8, beret: 8, wrap: 4, hijab: 18 }[hat] || { bun: 12, curly: 2, afro: -4, quiff: 4, spiky: 6, coils: 9, locs: 10 }[hair] || 14) - 6, band = `M31 54 C27 ${t} 93 ${t} 89 54`; X += `<path d="${band}" fill="none" stroke="${O}" stroke-width="8.500" stroke-linecap="round"/><path d="${band}" fill="none" stroke="#4E6864" stroke-width="4" stroke-linecap="round"/><rect x="23" y="45" width="15" height="25" rx="7.500" fill="#4E6864" ${st}/><rect x="82" y="45" width="15" height="25" rx="7.500" fill="#4E6864" ${st}/><path d="M28 51 V63 M92 51 V63" stroke="#8FB0AA" stroke-width="2.400" stroke-linecap="round"/>`;  }
     if (has("cup")) {
       X += `<path d="M22 126 C22 115 30 107 39 104 L46 116 C42 119 40 122 40 126Z M98 126 C98 115 90 107 81 104 L74 116 C78 119 80 122 80 126Z" fill="${top}" ${st}/>`;
       X += `<path d="M47 95 H73 L70.500 124 H49.500Z" fill="#FFFBF4" ${st}/><path d="M48 102 H72 L70.900 115 H49.100Z" fill="#C98A4B" ${st} stroke-width="1.800"/><path d="M45.500 90 H74.500 V95.500 H45.500Z" fill="#FFFBF4" ${st}/>`;
       for (const a of [1, -1]) { const t = v => a === 1 ? v : 120 - v; X += `<path d="M${t(39)} 104 C${t(41)} 100 ${t(46)} 99 ${t(50)} 101 C${t(55)} 102 ${t(57)} 104 ${t(55)} 106.500 C${t(58)} 107.500 ${t(58)} 111 ${t(55)} 112 C${t(57)} 114 ${t(55)} 117 ${t(52)} 117 C${t(49)} 118.500 ${t(46)} 118 ${t(44)} 115Z" fill="${s}" ${st}/><path d="M${t(50)} 106.500 H${t(55)} M${t(50)} 112 H${t(55)}" fill="none" stroke="${O}" stroke-width="1.800" stroke-linecap="round"/>`; }
     }
-    return `<svg width="${size || 120}" height="${size || 120}" viewBox="0 0 120 120" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} style="display:block;background:${bg}">` + B + body + N + D + ears + head + bd + E + M + F + H + X + "</svg>";
+    /* his buddy sits on the shoulder; left out of very small pictures, where another Siopao is often on the page */
+    if (has("buddy") && BC.sio && (size || 120) >= 70) X += BC.sio.art("happy").replace('class="sio" ', 'x="11" y="64" width="32" height="29.2" overflow="visible" ');
+    let S = ""; if (shop) S = `<rect width="120" height="120" fill="#F3D9B1"/><rect y="84" width="120" height="36" fill="#D9A877"/><g stroke="${O}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"><path d="M0 84 H120" fill="none"/><rect x="-4" y="22" width="30" height="40" rx="3" fill="#BFE3F2"/><path d="M11 22 V62 M-4 42 H26" fill="none"/><path d="M92 32 H124 M92 58 H124" stroke-width="3.200" fill="none"/><path d="M97 21 H106 V26 C106 30 97 30 97 26Z" fill="#F07A5F"/><path d="M110 21 H119 V26 C119 30 110 30 110 26Z" fill="#8FD3A8"/><path d="M97 43 H107 V56 H97Z" fill="#8A5A3A"/><path d="M111 43 H120 V56 H111Z" fill="#FFC63D"/><path d="M34 0 V8 M86 0 V8" fill="none"/><path d="M26 17 C26 10 30 8 34 8 C38 8 42 10 42 17Z M78 17 C78 10 82 8 86 8 C90 8 94 10 94 17Z" fill="#0F7F78"/></g><circle cx="34" cy="18.500" r="3" fill="#FFF3C4"/><circle cx="86" cy="18.500" r="3" fill="#FFF3C4"/>`;
+    return `<svg width="${size || 120}" height="${size || 120}" viewBox="0 0 120 120" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} style="display:block;background:${bg}">` + S + B + body + N + D + ears + head + bd + E + M + F + H + X + "</svg>";
   }
   BC.avatar = function (o, size, label) { return o && o.v === 2 ? maker(o, size, label) : first(o, size, label); };
 })(window.BC);
