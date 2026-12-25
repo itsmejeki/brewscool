@@ -406,7 +406,7 @@
     var m = BC.METHODS, got = m.filter(function (x) { return S.methods[x[0]]; }), next = m.filter(function (x) { return !S.methods[x[0]]; })[0];
     var preview = got.concat(m.filter(function (x) { return !S.methods[x[0]]; })).slice(0, 10);
     var favs = list.filter(function (e) { return e.fav; }).slice(0, 3);
-    var h = '<header class="top">' + LOGO() .replace('<svg class=""', '<svg width="48" height="48"') + '<div class="ttl"><b>Brew’s Cool</b><small>Taste it. Log it. Collect it.</small></div><a class="rbtn sbtn" href="#search" aria-label="Search everything">' + BC.find.ic + '</a>' + meBtn() + '</header>';
+    var h = '<header class="top hometop">' + LOGO() .replace('<svg class=""', '<svg width="48" height="48"') + '<div class="ttl"><b>Brew’s Cool</b><small>Taste it. Log it. Collect it.</small></div><a class="rbtn sbtn" href="#search" aria-label="Search everything">' + BC.find.ic + '</a>' + meBtn() + '</header>';
     h += '<section class="sec"><div class="sechead small"><b>This week</b><span class="muted">' + wk + " drink" + (wk === 1 ? "" : "s") + " logged" + (st > 1 ? " · " + st + "-week streak" : "") + '</span><button class="link" data-act="month">Month</button></div><div class="week">' + days + "</div></section>";
     var newer = list.length - (DB.backedN || 0);
     var remind = newer >= 10 && list.length - (DB.remindN || 0) >= 10;
