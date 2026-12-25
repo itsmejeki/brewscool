@@ -377,3 +377,7 @@ html[data-text="3"] .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* the menu goes dim while a card is open in Learn, Find coffee or News */
 .framepop .nav{filter:brightness(.64)}.framepop .nav button{cursor:default}
+
+/* search */
+.sbtn{color:var(--ink);display:grid;place-items:center;flex:none}.lbar{margin:4px 0 14px}.fhead .fbar{flex:1;min-width:0}.fcount{text-align:center;margin:0 0 10px}html[data-text="3"] .fhead{flex-wrap:nowrap}
+.sugs{display:flex;flex-direction:column;margin-top:8px;border:1.5px solid var(--edge);border-radius:14px;background:var(--card);overflow:hidden}.sugs button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}.sugs button+button{border-top:1.5px solid var(--edge)}.sugs small{font-size:calc(13.5px*var(--fs))}.sugs button:active{background:var(--lighty)}

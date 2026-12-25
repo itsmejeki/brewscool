@@ -234,9 +234,9 @@
   function vPlaces() {
     var all = sorted(), f = LF.places, cur = f === "month" ? inMonth(LM) : all, g = groupBy(cur, placeKey), at = groupBy(all, placeKey);
     var oth = groupBy(cur, function (e) { return e.setting === "other" ? (e.place.name || "").trim().toLowerCase() : ""; });
-    return back("Places") + (f === "month" ? monthBar(plural(g.length, "café") + " · " + at.length + " all time") : '<p class="small muted" style="text-align:center;margin:0 0 10px">' + plural(at.length, "café") + " so far</p>") + filters("places", [["month", "By month"], ["all", "All time"]]) +
+    return back("Places") + lbar("places") + '<div id="lbody">' + (f === "month" ? monthBar(plural(g.length, "café") + " · " + at.length + " all time") : '<p class="small muted" style="text-align:center;margin:0 0 10px">' + plural(at.length, "café") + " so far</p>") + filters("places", [["month", "By month"], ["all", "All time"]]) +
       '<section class="sec">' + (g.map(placeItem).join("") || '<div class="empty">No cafés ' + (f === "month" ? "this month" : "yet") + ". Choose “At a café” when you log a drink.</div>") + "</section>" +
-      (oth.length ? '<section class="sec"><h2>Somewhere else</h2>' + oth.map(function (o) { return '<article class="item"><div class="rowx"><div class="mid"><b class="big">' + esc(o[0].place.name) + '</b><span class="muted small">' + esc((o.filter(function (x) { return x.place.location; })[0] || o[0]).place.location || "") + '</span></div><span class="badge" style="background:var(--skyl)">' + plural(o.length, "drink") + "</span></div>" + o.slice(0, 3).map(row).join("") + "</article>"; }).join("") + "</section>" : "");
+      (oth.length ? '<section class="sec"><h2>Somewhere else</h2>' + oth.map(function (o) { return '<article class="item"><div class="rowx"><div class="mid"><b class="big">' + esc(o[0].place.name) + '</b><span class="muted small">' + esc((o.filter(function (x) { return x.place.location; })[0] || o[0]).place.location || "") + '</span></div><span class="badge" style="background:var(--skyl)">' + plural(o.length, "drink") + "</span></div>" + o.slice(0, 3).map(row).join("") + "</article>"; }).join("") + "</section>" : "") + "</div>";
   }
   function vBags() {
     var f = LF.bags, all = sorted().filter(function (e) { return e.coffee.name; }), G = groupBy(all, bagKey), S = stampsOf(DB.entries);
@@ -250,9 +250,9 @@
   function vDrinks() {
     var list = inMonth(LM), f = LF.drinks, n = { home: 0, cafe: 0, other: 0 }; list.forEach(function (e) { n[e.setting] = (n[e.setting] || 0) + 1; });
     var show = f === "all" ? list : list.filter(function (e) { return e.setting === f; });
-    return back("Drinks") + monthBar(plural(list.length, "drink")) + filters("drinks", [["all", "All " + list.length], ["home", "Home " + n.home], ["cafe", "Café " + n.cafe], ["other", "Elsewhere " + n.other]]) + '<section class="sec">' + (show.map(function (e) {
+    return back("Drinks") + lbar("drinks") + '<div id="lbody">' + monthBar(plural(list.length, "drink")) + filters("drinks", [["all", "All " + list.length], ["home", "Home " + n.home], ["cafe", "Café " + n.cafe], ["other", "Elsewhere " + n.other]]) + '<section class="sec">' + (show.map(function (e) {
       var d = parse(e.date), w = WH[e.setting] || WH.other;
-      return '<button type="button" class="row" data-act="open" data-id="' + e.id + '"><span class="dt" style="background:' + w[1] + '">' + d.getDate() + "<small>" + MON[d.getMonth()] + '</small></span><span class="mid"><b>' + esc(title(e)) + (e.fav ? ' <span class="heart">♥</span>' : "") + "</b><span>" + esc(sub(e)) + "</span></span>" + (e.rating ? stars(e.rating) : '<span class="small" style="color:var(--rust);font-weight:700">Not rated</span>') + "</button>"; }).join("") || '<div class="empty">No drinks here for this month.</div>') + "</section>";
+      return '<button type="button" class="row" data-act="open" data-id="' + e.id + '"><span class="dt" style="background:' + w[1] + '">' + d.getDate() + "<small>" + MON[d.getMonth()] + '</small></span><span class="mid"><b>' + esc(title(e)) + (e.fav ? ' <span class="heart">♥</span>' : "") + "</b><span>" + esc(sub(e)) + "</span></span>" + (e.rating ? stars(e.rating) : '<span class="small" style="color:var(--rust);font-weight:700">Not rated</span>') + "</button>"; }).join("") || '<div class="empty">No drinks here for this month.</div>') + "</section></div>";
   }
 
   /* ---------- syrups ---------- */
@@ -288,7 +288,7 @@
     var m = BC.METHODS, got = m.filter(function (x) { return S.methods[x[0]]; }), next = m.filter(function (x) { return !S.methods[x[0]]; })[0];
     var preview = got.concat(m.filter(function (x) { return !S.methods[x[0]]; })).slice(0, 10);
     var favs = list.filter(function (e) { return e.fav; }).slice(0, 3);
-    var h = '<header class="top">' + LOGO() .replace('<svg class=""', '<svg width="48" height="48"') + '<div class="ttl"><b>Brew’s Cool</b><small>Taste it. Log it. Collect it.</small></div>' + meBtn() + '</header>';
+    var h = '<header class="top">' + LOGO() .replace('<svg class=""', '<svg width="48" height="48"') + '<div class="ttl"><b>Brew’s Cool</b><small>Taste it. Log it. Collect it.</small></div><a class="rbtn sbtn" href="#search" aria-label="Search everything">' + BC.find.ic + '</a>' + meBtn() + '</header>';
     h += '<section class="sec"><div class="sechead small"><b>This week</b><span class="muted">' + wk + " drink" + (wk === 1 ? "" : "s") + " logged" + (st > 1 ? " · " + st + "-week streak" : "") + '</span><button class="link" data-act="month">Month</button></div><div class="week">' + days + "</div></section>";
     var newer = list.length - (DB.backedN || 0);
     var remind = newer >= 10 && list.length - (DB.remindN || 0) >= 10;
@@ -308,8 +308,52 @@
   function vAll() {
     var list = sorted(), out = "", cur = "";
     list.forEach(function (e) { var mk = e.date.slice(0, 7); if (mk !== cur) { cur = mk; var d = parse(e.date); out += '<h2 style="font-size:calc(18px*var(--fs));margin-top:10px">' + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</h2>"; } out += row(e); });
-    return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>All tastings</b><small>' + list.length + " logged</small></div></header><section class=\"sec\">" + (out || '<div class="empty">Nothing logged yet.</div>') + "</section>";
+    return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>All tastings</b><small>' + list.length + " logged</small></div></header>" + lbar("all") + '<div id="lbody"><section class="sec">' + (out || '<div class="empty">Nothing logged yet.</div>') + "</section></div>";
   }
+
+  /* ---------- search ---------- */
+  var FQ = "", FALLOF = {}, LQ = { all: "", places: "", drinks: "" }, LPH = { all: "Search your tastings", places: "Search your places", drinks: "Search your drinks" };
+  function lbar(k) { return '<div class="lbar">' + BC.find.bar("lq-" + k, LPH[k], LQ[k]) + "</div>"; }
+  function findDrinks(q) { return sorted().map(function (e) { return { e: e, s: BC.find.score(q, title(e), [e.coffee.name, e.coffee.roaster, e.coffee.origin, e.coffee.process, e.place.name, e.place.location, e.setting === "home" ? "home" : "", e.method, e.serve, e.recipe.syrup, e.flavors.join(" "), e.notes, BC.FEELS[e.feel] || "", nice(e.date), MONTHS[parse(e.date).getMonth()]].join(" ")) }; }).filter(function (x) { return x.s; }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.e; }); }
+  function spotsOf() { return groupBy(sorted(), function (e) { return e.setting === "home" ? "" : e.setting + "|" + (e.place.name || "").trim().toLowerCase().replace(/^$/, ""); }).filter(function (g) { return (g[0].place.name || "").trim(); }); }
+  function locOf(g) { return (g.filter(function (x) { return x.place.location; })[0] || g[0]).place.location || ""; }
+  function findPlaces(q, deep) { return spotsOf().map(function (g) { return { g: g, s: BC.find.score(q, g[0].place.name, locOf(g) + (deep ? " " + g.map(title).join(" ") : "")) }; }).filter(function (x) { return x.s; }).sort(function (a, b) { return b.s - a.s || b.g.length - a.g.length; }).map(function (x) { return x.g; }); }
+  function listFind(k) {
+    var q = LQ[k], L = k === "places" ? findPlaces(q, true) : findDrinks(q);
+    if (!L.length) return BC.find.none(q);
+    return '<p class="small muted fcount" role="status">' + plural(L.length, k === "places" ? "place" : "drink") + (k === "all" ? "" : " from all months") + "</p><section class=\"sec\">" + L.map(k === "places" ? placeItem : row).join("") + "</section>";
+  }
+  function listNow(k) { var b = $("#lbody"); if (b && BC.find.has(LQ[k])) { b.innerHTML = listFind(k); BC.photos.fill(b); } }
+  function frameReady() { if (!frame) { frame = document.createElement("iframe"); frame.title = "Learn"; frame.src = "learn/index.html?app=1#home"; $("#learnwrap").appendChild(frame); } try { return frame.contentWindow.bcFind; } catch (e) { return null; } }
+  function vSearch() { return '<header class="top fhead"><a class="rbtn" href="#journal" aria-label="Back">←</a>' + BC.find.bar("fq", "Search everything", FQ) + '</header><div id="fres">' + searchHTML() + "</div>"; }
+  var FWAIT = 0;
+  function searchHTML() {
+    if (!BC.find.has(FQ)) {
+      var c = {}, t = []; DB.entries.forEach(function (e) { c[title(e)] = (c[title(e)] || 0) + 1; }); Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 2).forEach(function (x) { t.push(x); }); var s = spotsOf()[0]; if (s) t.push(s[0].place.name); t = t.concat(["V60", "Matcha", "Milk steaming"]);
+      return '<section class="sec fgrp"><h2>Try one of these</h2><div class="chips">' + t.map(function (x) { return '<button type="button" class="chip" data-act="find-try" data-v="' + esc(x) + '">' + esc(x) + "</button>"; }).join("") + '</div><p class="muted" style="margin:12px 0 0">Finds your drinks, places, notes and syrups, plus every lesson and news story.</p></section>';
+    }
+    var D = findDrinks(FQ), P = findPlaces(FQ), Y = DB.syrups.filter(function (s) { return BC.find.score(FQ, s.name, [s.desc, s.notes, (s.ingredients || []).map(ingLine).join(" ")].join(" ")); }), f = frameReady(), R = f ? f(FQ) : [];
+    if (!f) { clearTimeout(FWAIT); FWAIT = setTimeout(function () { if ($("#fres")) paintFind(); }, 250); }
+    var ls = R.filter(function (x) { return !x.news && !(x.go === "journal" && !x.jv); }), nw = R.filter(function (x) { return x.news; });
+    var to = function (x) { return x.news ? "#news/" + x.news : x.jv ? "#tasting" : x.go === "match" ? "#find" : "#learn/" + x.go + (x.item ? "/" + x.item : ""); };
+    var ln = function (x) { return BC.find.line(x.label, x.sub, 'data-act="go" data-to="' + esc(to(x)) + '"'); };
+    var grp = function (k, name, L, f1) { if (!L.length) return ""; var n = FALLOF[k] ? 60 : 4; return '<section class="fgrp"><h2>' + name + "<span>" + L.length + '</span></h2><div class="flist">' + L.slice(0, n).map(f1).join("") + "</div>" + (L.length > n ? '<button type="button" class="fmore" data-act="find-all" data-v="' + k + '">Show all ' + Math.min(60, L.length) + "</button>" : "") + "</section>"; };
+    var h = grp("d", "Your drinks", D, row) + grp("p", "Places", P, function (g) { return BC.find.line(g[0].place.name, [locOf(g), plural(g.length, g[0].setting === "cafe" ? "visit" : "drink")].filter(Boolean).join(" · "), 'data-act="find-place" data-v="' + esc(g[0].place.name) + '"'); }) + grp("y", "Your syrups", Y, function (s) { return BC.find.line(s.name, s.desc || "Your recipe", 'data-act="syr-open" data-id="' + esc(s.id) + '"'); }) + grp("l", "Lessons", ls, ln) + grp("n", "News", nw, ln);
+    return h || (f ? BC.find.none(FQ) : '<p class="muted" role="status" style="text-align:center;margin:30px 0">Looking…</p>');
+  }
+  function paintFind() { $("#fres").innerHTML = searchHTML(); BC.photos.fill($("#fres")); }
+  document.addEventListener("input", function (e) { var id = e.target.id || ""; if (id === "fq") { FQ = e.target.value; FALLOF = {}; paintFind(); } else if (id.slice(0, 3) === "lq-") { var k = id.slice(3), y = scrollY; LQ[k] = e.target.value; if (BC.find.has(LQ[k])) listNow(k); else { var d = document.createElement("div"); d.innerHTML = k === "all" ? vAll() : k === "places" ? vPlaces() : vDrinks(); $("#lbody").innerHTML = d.querySelector("#lbody").innerHTML; BC.photos.fill($("#lbody")); } scrollTo(0, Math.min(y, 0)); } });
+
+  /* logging: matches show up under the box while you type */
+  function sugs(id, q) {
+    if (id === "f-pn") { var cafe = F.setting === "cafe"; return spotsOf().filter(function (g) { return (g[0].setting === "cafe") === cafe; }).map(function (g) { return { v: g[0].place.name, l: locOf(g), n: [locOf(g), plural(g.length, cafe ? "visit" : "drink")].filter(Boolean).join(" · "), s: q ? BC.find.score(q, g[0].place.name, "") : 1, c: g.length }; }).filter(function (x) { return x.s && x.v !== F.place.name; }).sort(function (a, b) { return b.s - a.s || b.c - a.c; }).slice(0, 3); }
+    if (!q) return []; var c = {}, nm = {}; DB.entries.forEach(function (e) { if (e.drink) { var k = e.drink.toLowerCase(); c[k] = (c[k] || 0) + 1; nm[k] = nm[k] || e.drink; } }); BC.DRINKS.concat(BC.QUICK_DRINKS).forEach(function (d) { nm[d.toLowerCase()] = nm[d.toLowerCase()] || d; });
+    return Object.keys(nm).map(function (k) { return { v: nm[k], n: c[k] ? "You’ve had " + (c[k] === 1 ? "one" : c[k]) : "", s: BC.find.score(q, nm[k], ""), c: c[k] || 0 }; }).filter(function (x) { return x.s && x.v !== F.drink; }).sort(function (a, b) { return (b.c > 0) - (a.c > 0) || b.s - a.s || b.c - a.c; }).slice(0, 4);
+  }
+  function sugShow(i) { sugHide(); if (!F) return; var L = sugs(i.id, i.value.trim()); if (!L.length) return; var d = document.createElement("div"); d.className = "sugs"; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Suggestions"); d.innerHTML = L.map(function (x) { return '<button type="button" data-act="sug" data-for="' + i.id + '" data-v="' + esc(x.v) + '" data-l="' + esc(x.l || "") + '"><b>' + esc(x.v) + "</b>" + (x.n ? "<small>" + esc(x.n) + "</small>" : "") + "</button>"; }).join(""); i.parentNode.appendChild(d); }
+  function sugHide() { document.querySelectorAll(".sugs").forEach(function (x) { x.remove(); }); }
+  ["input", "focusin"].forEach(function (t) { document.addEventListener(t, function (e) { if (e.target.id === "f-pn" || e.target.id === "f-dr") sugShow(e.target); else if (t === "focusin" && !(e.target.closest && e.target.closest(".sugs"))) sugHide(); }); });
+  document.addEventListener("pointerdown", function (e) { if (e.target.closest && !e.target.closest(".sugs,#f-pn,#f-dr")) setTimeout(function () { if (!/^f-(pn|dr)$/.test((document.activeElement || {}).id || "")) sugHide(); }, 250); });
 
   /* log form state */
   var F = null, QUICK = true;
@@ -344,8 +388,8 @@
     var h = '<header class="top"><a class="rbtn" href="#journal" aria-label="Cancel">←</a><div class="ttl"><b>' + (e.id ? "Edit tasting" : "Log a drink") + '</b></div></header>';
     h += '<div class="seg two2" role="group" aria-label="How much detail">' + [["1", "Quick", "The basics"], ["0", "Detailed", "Beans, recipe, score"]].map(function (x) { return '<button type="button" data-act="mode" data-v="' + x[0] + '" aria-pressed="' + ((x[0] === "1") === QUICK) + '">' + x[1] + "<small>" + x[2] + "</small></button>"; }).join("") + "</div>";
     h += '<section class="sec"><span class="flabel">Where?</span><div class="seg">' + [["home","At home"],["cafe","At a café"],["other","Somewhere else"]].map(function (x) { return '<button type="button" data-act="set" data-k="setting" data-v="' + x[0] + '" aria-pressed="' + (e.setting === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></section>";
-    if (e.setting !== "home") { var cf = e.setting === "cafe"; h += '<section class="sec"><div class="field"><label for="f-pn">' + (cf ? "Café name" : "Name of the place") + '</label><input class="in" id="f-pn" data-f="place.name" value="' + esc(e.place.name) + '" autocomplete="off" list="' + (cf ? "dl-cafes" : "dl-others") + '" placeholder="' + (cf ? "" : "e.g. Work, a friend’s house, the park") + '"></div><div class="field"><label for="f-pl">' + (cf ? "Town or address (optional)" : "Location (optional)") + '</label><input class="in" id="f-pl" data-f="place.location" value="' + esc(e.place.location) + '" placeholder="Town or address"></div></section>'; }
-    h += '<section class="sec"><span class="flabel">What did you have?</span><div class="chips">' + BC.QUICK_DRINKS.map(function (d) { return '<button type="button" class="chip" data-act="set" data-k="drink" data-v="' + esc(d) + '" aria-pressed="' + (e.drink === d) + '">' + esc(d) + "</button>"; }).join("") + '</div><div class="field"><label for="f-dr">Or type it</label><input class="in" id="f-dr" data-f="drink" value="' + (isQ ? "" : esc(e.drink)) + '" list="dl-drinks" placeholder="e.g. Flat White, Cafecito"></div><div class="seg two2">' + ["Hot", "Iced"].map(function (x) { return '<button type="button" data-act="serve" data-v="' + x + '" aria-pressed="' + (e.serve === x) + '">' + x + "</button>"; }).join("") + "</div></section>";
+    if (e.setting !== "home") { var cf = e.setting === "cafe"; h += '<section class="sec"><div class="field"><label for="f-pn">' + (cf ? "Café name" : "Name of the place") + '</label><input class="in" id="f-pn" data-f="place.name" value="' + esc(e.place.name) + '" autocomplete="off" placeholder="' + (cf ? "" : "e.g. Work, a friend’s house, the park") + '"></div><div class="field"><label for="f-pl">' + (cf ? "Town or address (optional)" : "Location (optional)") + '</label><input class="in" id="f-pl" data-f="place.location" value="' + esc(e.place.location) + '" placeholder="Town or address"></div></section>'; }
+    h += '<section class="sec"><span class="flabel">What did you have?</span><div class="chips">' + BC.QUICK_DRINKS.map(function (d) { return '<button type="button" class="chip" data-act="set" data-k="drink" data-v="' + esc(d) + '" aria-pressed="' + (e.drink === d) + '">' + esc(d) + "</button>"; }).join("") + '</div><div class="field"><label for="f-dr">Or type it</label><input class="in" id="f-dr" data-f="drink" value="' + (isQ ? "" : esc(e.drink)) + '" autocomplete="off" placeholder="e.g. Flat White, Cafecito"></div><div class="seg two2">' + ["Hot", "Iced"].map(function (x) { return '<button type="button" data-act="serve" data-v="' + x + '" aria-pressed="' + (e.serve === x) + '">' + x + "</button>"; }).join("") + "</div></section>";
     h += '<section class="sec two"><div class="field"><label for="f-me">Brew method</label><select class="in" id="f-me" data-f="method">' + methodOpts(e) + '</select></div><div class="field"><label for="f-dt">Date</label><input class="in" type="date" id="f-dt" data-f="date" value="' + esc(e.date) + '" max="' + today() + '"></div></section>' + (otherM(e) ? '<section class="sec" style="margin-top:-8px"><div class="field"><label for="f-mo">What did you brew it with?</label><input class="in" id="f-mo" data-f="method" value="' + esc(e.method) + '" autocomplete="off" list="dl-methods" placeholder="e.g. Phin filter, Origami, Ibrik"></div></section>' : "");
     var sy = syrList(e.recipe.syrup);
     h += '<section class="sec"><span class="flabel">Add to this log (optional)</span><div class="two"><button type="button" class="addb" data-act="syr-pick">' + BOTTLE + (sy.length ? "Syrup ✓" : "+ Syrup") + '</button><label class="addb" for="f-ph"' + (e.photos.length >= 2 ? ' data-full="1"' : "") + '>' + CAM + (e.photos.length ? "Photos " + e.photos.length + "/2" : "+ Photos") + '</label><input type="file" id="f-ph" accept="image/*" multiple class="sr"' + (e.photos.length >= 2 ? " disabled" : "") + "></div>" +
@@ -620,7 +664,7 @@
     closeSheet();
     if (!DB.me && v !== "character" && v !== "taste" && v !== "backup") { v = "character"; history.replaceState(null, "", "#character"); }
     document.body.classList.toggle("ob", (v === "character" || v === "taste" || v === "backup") && !DB.me);
-    if (FRAME_TABS[v]) { HERE = location.hash; showFrame(v, h[1] ? h[1] + (h[2] ? "/" + h[2] : "") : ""); view.innerHTML = ""; nav(v); return; }
+    if (FRAME_TABS[v]) { HERE = location.hash; showFrame(v, h[1] ? (v === "news" ? "news/" + h[1] : h[1] + (h[2] ? "/" + h[2] : "")) : ""); view.innerHTML = ""; nav(v); return; }
     $("#learnwrap").hidden = true; if (document.body.classList.contains("framepop")) { document.body.classList.remove("framepop"); try { frame.contentWindow.postMessage({ bcClose: 1 }, location.origin); } catch (e) {} }
     if (v === "log") { if (!F || (h[1] || null) !== (F.id || null)) { var ex = h[1] && DB.entries.filter(function (x) { return x.id === h[1]; })[0]; F = ex ? fill(JSON.parse(JSON.stringify(ex))) : blank(); if (ex) QUICK = !(ex.coffee.name || has(ex.recipe) || has(ex.score)); else { QUICK = quickPref(); if (PREFILL) { PREFILL(F); PREFILL = null; } } } view.innerHTML = vLog(); nav("log"); }
     else if (v === "passport") { view.innerHTML = vPassport(); nav("journal"); }
@@ -642,7 +686,9 @@
     else if (v === "startover") { view.innerHTML = vStartOver(); nav("journal"); }
     else if (v === "share" && SH && shareData()) { view.innerHTML = vShare(); nav("journal"); paintShare(); }
     else if (v === "all") { view.innerHTML = vAll(); nav("journal"); }
+    else if (v === "search") { frameReady(); view.innerHTML = vSearch(); nav("journal"); if (!FQ) $("#fq").focus({ preventScroll: true }); }
     else { view.innerHTML = vHome(); nav("journal"); }
+    if (LQ[v] !== undefined) listNow(v);
     BC.photos.fill(view);
     window.scrollTo(0, 0);
     if (location.hash !== HERE || !HERE) arrive(view);
@@ -671,6 +717,8 @@
   function go(to) { if (history.state && history.state.ov) { if (location.hash === to) { history.replaceState(null, ""); route(); } else location.replace(to); return; }
     goTo(to); }
   function goTo(to) { if (location.hash === to) route(); else location.hash = to; }
+  /* starting from Home, searches begin empty again */
+  addEventListener("hashchange", function () { if (!location.hash || location.hash === "#journal") { FQ = ""; FALLOF = {}; LQ = { all: "", places: "", drinks: "" }; } });
   function nav(cur) { document.querySelectorAll(".nav [data-tab]").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.tab === cur)); }); }
 
   /* ---------- sheet, toast, celebration ---------- */
@@ -740,6 +788,10 @@
     if (b.dataset.tab) { e.preventDefault(); var t = b.dataset.tab; if (t === "log") { F = null; go("#log"); } else go("#" + t); return; }
     var a = b.dataset.act;
     if (a === "go") go(b.dataset.to);
+    else if (a === "find-try") { FQ = b.dataset.v; $("#fq").value = FQ; document.querySelector(".fhead .fx").hidden = false; paintFind(); }
+    else if (a === "find-all") { FALLOF[b.dataset.v] = 1; paintFind(); }
+    else if (a === "find-place") { LQ.places = b.dataset.v; go("#places"); }
+    else if (a === "sug") { var pn = b.dataset.for === "f-pn", bi = $("#" + b.dataset.for); bi.value = b.dataset.v; bi.dispatchEvent(new Event("input", { bubbles: true })); if (pn && b.dataset.l) { F.place.location = b.dataset.l; $("#f-pl").value = b.dataset.l; } sugHide(); }
     else if (a === "fw" || a === "fw-n" || a === "fw-c") { BC.taste.tap(a, b.dataset.v); if (a === "fw") { var fg = $(".fw-g"); if (fg) { fg.querySelectorAll("button").forEach(function (x, i) { x.style.setProperty("--i", i); }); fg.classList.add("rvd"); } } }
     else if (a === "fw-log") logWith(function () { QUICK = false; });
     else if (a === "app-hide") { DB.appHide = 1; save(); again(); toast("Okay! It’s always in Meet the maker"); }
