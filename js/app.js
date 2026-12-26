@@ -268,6 +268,14 @@
 
   /* ---------- picked for you ---------- */
   var TAGMAP = [[/choc|cocoa|mocha|brownie/, "cocoa"], [/nut|almond|hazel|pecan|peanut/, "nuts"], [/caramel|toffee|butterscotch/, "caramel"], [/brown sugar|molasses|maple|toast/, "brown sugar"], [/berr|currant|cherry|grape|wine/, "berries"], [/peach|apricot|plum|stone fruit|nectarine/, "stone fruit"], [/citrus|lemon|orange|lime|grapefruit|bright/, "citrus"], [/floral|jasmine|rose|lavender/, "jasmine"], [/honey|sweet|vanilla/, "honey"], [/tea|bergamot/, "black tea"], [/spic|cinnamon|clove|cardamom|earth/, "spice"], [/smok|tobacco/, "smoky"]];
+  var FAIR = "Picks are based on taste, and nobody pays us for them. The maker works at a coffee bar that sells some of these brands.";
+  /* "You liked fruity, washed coffees from Ethiopia, so try this." */
+  var TASTY = { berries: "fruity", "stone fruit": "fruity", citrus: "fruity", cocoa: "chocolaty", nuts: "nutty", caramel: "sweet", "brown sugar": "sweet", honey: "sweet", jasmine: "floral", "black tea": "floral", spice: "spiced", smoky: "smoky" };
+  function pickSay(x, ans) {
+    var a = []; x.hit.forEach(function (t) { var w = TASTY[t]; if (w && a.indexOf(w) < 0 && a.length < 2) a.push(w); });
+    if (x.pr && /^(Washed|Natural|Honey|Wet-hulled)$/.test(x.pr)) a.push(x.pr === "Honey" ? "honey-process" : x.pr.toLowerCase()); else if (x.ro) a.push(x.ro + "-roast");
+    return "You " + (ans ? "like " : "liked ") + (a.length ? a.join(", ") + " " : "") + "coffees" + (x.or ? " from " + x.or : "") + ", so try this.";
+  }
   function picks() {
     var good = DB.entries.filter(function (e) { return e.rating >= 3.5; }), tg = {}, or = {}, pr = {}, rs = 0, rw = 0, milk = 0, sig = 0;
     good.forEach(function (e) {
@@ -291,14 +299,17 @@
     var tried = {}; DB.entries.forEach(function (e) { if (e.coffee.name) tried[e.coffee.name.trim().toLowerCase()] = 1; });
     var L = BC.BEANS.filter(function (b) { return !tried[b[0].toLowerCase()]; }).map(function (b) {
       var hit = b[6].filter(function (t) { return tg[t]; }).sort(function (x, y) { return tg[y] - tg[x]; }), s = hit.reduce(function (a, t) { return a + tg[t]; }, 0) / tot * 50, why = [];
-      if (hit.length) why.push("notes of " + hit.slice(0, 2).join(" and "));
-      if (avg) { var d = Math.abs(b[2] - avg); s += 25 * (1 - Math.min(1, d / 2)); if (d <= .6) why.push("a " + BC.ROASTS[Math.min(5, Math.max(1, Math.round(b[2]))) - 1].toLowerCase() + " roast"); }
-      Object.keys(or).forEach(function (o) { if (b[4].indexOf(o) >= 0) { s += 15 * or[o] / mo; why.push("grown in " + o); } });
-      if (pr[b[3]]) { s += 10 * pr[b[3]] / mp; why.push(b[3].toLowerCase() + " process"); }
+      if (hit.length) why.push("notes of " + hit.slice(0, 2).join(" and ")); var o1 = "", p1 = "", r1 = "";
+      if (avg) { var d = Math.abs(b[2] - avg); s += 25 * (1 - Math.min(1, d / 2)); if (d <= .6) { r1 = BC.ROASTS[Math.min(5, Math.max(1, Math.round(b[2]))) - 1].toLowerCase(); why.push("a " + r1 + " roast"); } }
+      Object.keys(or).forEach(function (o) { if (b[4].indexOf(o) >= 0) { s += 15 * or[o] / mo; why.push("grown in " + o); if (!o1 || or[o] > or[o1]) o1 = o; } });
+      if (pr[b[3]]) { s += 10 * pr[b[3]] / mp; why.push(b[3].toLowerCase() + " process"); p1 = b[3]; }
       if (milk * 2 >= good.length && b[8]) s += 6;
-      return { b: b, s: s, why: why };
+      return { b: b, s: s, why: why, hit: hit, or: o1, pr: p1, ro: r1 };
     }).filter(function (x) { return x.why.length; }).sort(function (a, b) { return b.s - a.s; });
-    var seen = {}, out = []; out.answers = ans; L.forEach(function (x) { if (out.length < 6 && !seen[x.b[1]]) { seen[x.b[1]] = 1; out.push(x); } });
+    /* one coffee per roaster, and up to half from each half of the list when the taste match is nearly as good; no roaster gets a boost */
+    var seen = {}, out = [], best = L.length ? L[0].s : 0, n = [0, 0]; out.answers = ans;
+    var take = function (x) { if (out.length < 6 && !seen[x.b[1]]) { seen[x.b[1]] = 1; n[x.b[11] ? 1 : 0]++; out.push(x); } };
+    L.forEach(function (x) { if (n[x.b[11] ? 1 : 0] < 3 && x.s >= best * .7) take(x); }); L.forEach(take); out.sort(function (a, b) { return b.s - a.s; });
     return out;
   }
   function roastName(b) { return BC.ROASTS[Math.min(5, Math.max(1, Math.round(b[2]))) - 1] + (b[10] ? " (est.)" : ""); }
@@ -306,14 +317,14 @@
   function pickCard() {
     var P = picks();
     if (!P || !P.length) return '<section class="sec pick"><div class="mid"><span class="tag">Picked for you</span><b>Tell us what you like</b><span>Answer 5 quick questions, or rate 2 drinks, and a coffee to try will show up here.</span><button class="btn" data-act="go" data-to="#taste" style="align-self:flex-start;color:var(--ink);margin-top:6px">Answer the questions</button></div></section>';
-    var x = P[Math.round(+weekStart(new Date()) / 6048e5) % Math.min(3, P.length)], b = x.b;
+    var x = P[Math.round(+weekStart(new Date()) / 6048e5) % P.length], b = x.b;
     return '<button type="button" class="sec pick" data-act="go" data-to="#picks">' + bagSVG("#F2C75F", 58) + '<span class="mid"><span class="tag">' + (P.answers ? "Picked from your answers" : "Picked for you") + '</span><b>' + esc(b[0]) + "</b><span>" + esc(b[1] + " · " + pickMeta(b)) + "</span><span>Matches what you like: " + esc(x.why.slice(0, 2).join(", ")) + '</span><span class="more">' + (P.length > 1 ? "See all " + P.length + " picks" : "See this pick") + "</span></span></button>";
   }
   function vPicks() {
     var P = picks() || [];
     return back("Picked for you", P.answers ? "Based on your answers, until you rate 2 drinks" : "Based on the drinks you rated highest") + '<section class="sec">' + (P.map(function (x, i) { var b = x.b;
-      return '<article class="item"><div class="rowx">' + bagSVG(BAGC[i % 5]) + '<div class="mid"><b class="big">' + esc(b[0]) + '</b><span class="muted small">' + esc(b[1] + " · " + pickMeta(b)) + "</span><span>" + esc(b[5]) + '</span></div></div><div class="hint" style="border-color:var(--teal)">Matches what you like: ' + esc(x.why.join(", ")) + '</div><div class="btnrow"><a class="btn y" href="' + esc(b[9]) + '" target="_blank" rel="noopener">See it at the roaster</a><button class="btn" data-act="pick-log" data-i="' + i + '">I tried it</button></div></article>'; }).join("") || '<div class="empty">Answer a few questions in your profile, or rate 2 drinks. Your picks will show up here.</div>') +
-      '</section><p class="small muted" style="text-align:center">Coffees come and go, so a roaster may be sold out. Want to choose by hand? Use the Find coffee tab.</p>';
+      return '<article class="item"><div class="rowx">' + bagSVG(BAGC[i % 5]) + '<div class="mid"><b class="big">' + esc(b[0]) + '</b><span class="muted small">' + esc(b[1] + " · " + pickMeta(b)) + "</span><span>" + esc(b[5]) + '</span></div></div><div class="hint" style="border-color:var(--teal)">' + esc(pickSay(x, P.answers)) + '</div><div class="btnrow"><a class="btn y" href="' + esc(b[9]) + '" target="_blank" rel="noopener">See it at the roaster</a><button class="btn" data-act="pick-log" data-i="' + i + '">I tried it</button></div></article>'; }).join("") || '<div class="empty">Answer a few questions in your profile, or rate 2 drinks. Your picks will show up here.</div>') +
+      '</section><p class="small muted" style="text-align:center">Coffees come and go, so a roaster may be sold out. Want to choose by hand? Use the Find coffee tab.</p><p class="small fair">' + FAIR + "</p>";
   }
 
   /* ---------- month view and lists ---------- */
@@ -431,7 +442,7 @@
   /* Siopao peeks from behind the first yellow card */
   /* this week's try and the picked coffee, side by side. Only the short version here; the rest is one tap away */
   function pairCards() {
-    var x = weekTry(), t = x.t, ok = !!x.done, nm = t[0].replace(/^(an?|naming) /, function (m) { return m === "naming " ? "Name " : ""; }), P = picks(), one = P && P.length ? P[Math.round(+weekStart(new Date()) / 6048e5) % Math.min(3, P.length)] : null, why = one && one.why[0] || ""; one = one && one.b;
+    var x = weekTry(), t = x.t, ok = !!x.done, nm = t[0].replace(/^(an?|naming) /, function (m) { return m === "naming " ? "Name " : ""; }), P = picks(), one = P && P.length ? P[Math.round(+weekStart(new Date()) / 6048e5) % P.length] : null, why = one && one.why[0] || ""; one = one && one.b;
     nm = nm.charAt(0).toUpperCase() + nm.slice(1);
     var a = '<section class="card duo taped" style="background:' + (ok ? "var(--green)" : "var(--crema)") + '"><span class="tag">' + (ok ? "You tried it!" : "This week’s try") + "</span><h2>" + esc(nm) + "</h2><p>" + (ok ? "A new one comes on Monday." : esc(t[4]) + ".") + '</p><div class="hbot">' + (ok ? '<button class="btn" data-act="open" data-id="' + x.done.id + '">See it</button>' : '<button class="btn c" data-act="try-log">Log it</button><div class="hlinks">' + (t[3] ? '<button class="link" data-act="go" data-to="#learn/' + t[3] + '">Learn how</button>' : "") + '<button class="link" data-act="try-next">Swap</button></div>') + "</div></section>";
     var b = one ? '<button type="button" class="pick duo taped" data-act="go" data-to="#picks"><span class="tag">' + (P.answers ? "From your answers" : "Picked for you") + '</span><span class="hbag">' + bagSVG("#F2C75F", 44) + "</span><b>" + esc(one[0]) + "</b><span>" + esc(one[1]) + "</span>" + (why ? '<span class="hwhy">' + esc(why.charAt(0).toUpperCase() + why.slice(1)) + "</span>" : "") + '<span class="more">' + (P.length > 1 ? "See all " + P.length + " picks" : "See this pick") + "</span></button>"
@@ -644,7 +655,8 @@
       '<p style="margin:0">Brew’s Cool is a tasting journal for anyone who loves coffee. Log what you drink in seconds, collect a stamp for every new brew method, drink, origin and process, and learn as you go with guides and 3D how-tos.</p>' +
       '<p style="margin:0">I made it because I kept forgetting the cups I loved: where I had them, what was in them, and what to try next.</p></section>' + (INAPP ? "" : testCard(true)) +
       '<section class="sec card"><h2 style="font-size:calc(22px*var(--fh))">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.20 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p><p class="small muted" style="text-align:center;margin-top:10px">© 2026 The Jeki Studio. All rights reserved.<br>Brew’s Cool, its drawings, characters (yes, Siopao too) and writing may not be copied or reused without permission.</p>';
+      '<section class="sec card" style="background:var(--mint)"><h2 style="font-size:calc(22px*var(--fh))">How we pick coffees</h2><p style="margin:0">' + FAIR + "</p></section>" +
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.21 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p><p class="small muted" style="text-align:center;margin-top:10px">© 2026 The Jeki Studio. All rights reserved.<br>Brew’s Cool, its drawings, characters (yes, Siopao too) and writing may not be copied or reused without permission.</p>';
   }
   function vBackup() {
     return back(DB.me ? "Back up my journal" : "Bring back my journal", DB.me ? plural(DB.entries.length, "tasting") + " on this phone" : "", DB.me ? "#me" : "#character") + (!DB.me ? "" : '<section class="sec card" style="background:var(--lighty)"><h2 style="font-size:calc(20px*var(--fs))">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section>') + '<section class="sec card"><h2 style="font-size:calc(20px*var(--fs))">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
@@ -705,7 +717,7 @@
       '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
       '<section class="sec card" style="background:var(--mint)"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips">' + tags.map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
       favCard() +
-      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.20 · <a href="privacy.html">Privacy</a><br>© 2026 The Jeki Studio. All rights reserved.</p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.21 · <a href="privacy.html">Privacy</a><br>© 2026 The Jeki Studio. All rights reserved.</p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
   }
   /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
   var W = null;
