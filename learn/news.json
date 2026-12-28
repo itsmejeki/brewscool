@@ -1,6 +1,76 @@
 {
- "updated": "December 21, 2026",
+ "updated": "December 28, 2026",
  "items": [
+  {
+   "id": "nespressopods",
+   "cat": "Industry",
+   "art": "deal",
+   "date": "Dec 18, 2026",
+   "title": "Nespresso fans say some Vertuo pods now hold less coffee",
+   "src": "Fortune",
+   "url": "https://fortune.com/2026/12/18/nespresso-coffee-pods-shrinkflation-nestle/",
+   "also": [
+    [
+     "Daily Coffee News weekly roundup",
+     "https://dailycoffeenews.com/2026/12/24/weekly-coffee-news-coffee-reforestation-in-brazil-nespresso-capsule-weight-backlash/"
+    ]
+   ],
+   "body": "<p>Many Nespresso customers have complained online that their <b>Vertuo</b> coffee tastes weaker. Nespresso confirmed it changed the recipes of some capsules, saying it now uses a <b>new two-step roasting method</b>. It also admitted that some customers prefer the old recipes.</p><p>Daily Coffee News, citing Business Insider, reports that a 10-capsule sleeve of <b>Melozio</b> went from about <b>125 g to 108 g</b> of coffee, nearly 14% less, while the price stayed the same.</p><p>Fortune notes this comes as green coffee prices have dropped about 40% from their record high in early 2025. Vertuo machines only take Nespresso pods, so owners cannot easily switch brands.</p>",
+   "why": "Less coffee per pod can mean a weaker cup for the same money. Checking the net weight on the box is the easiest way to compare."
+  },
+  {
+   "id": "tencharecord",
+   "cat": "Tea",
+   "art": "ren",
+   "date": "Dec 18, 2026",
+   "title": "Matcha leaf prices in Uji hit a 30-year high",
+   "src": "EFE via Emol",
+   "url": "https://www.emol.com/noticias/Economia/2026/12/18/1220333/fiebre-te-matcha.html",
+   "also": [
+    [
+     "Revista E&N (EFE)",
+     "https://www.revistaeyn.com/ocio/la-escasez-mundial-de-te-matcha-dispara-los-precios-PP32970069"
+    ]
+   ],
+   "body": "<p><b>Tencha</b> is the shaded tea leaf that is stone-ground into matcha. In Uji, Kyoto, the average price of machine-picked tencha from the first 2026 harvest rose <b>21.9%</b> to <b>17,250 yen per kilo</b>, the highest since records began in 1996.</p><p>Global demand is the reason. Japan's green tea exports, including matcha, jumped 43% in 2025 to about 12,600 tons, and their value nearly doubled. Meiji even pulled a matcha ice cream it had sold for 24 years to protect its supply.</p><p>Farmers are now turning more of their harvest into matcha, and China has become a large matcha producer too.</p>",
+   "why": "Expect matcha drinks to stay pricey. Good ceremonial matcha is limited because it comes mostly from one spring harvest."
+  },
+  {
+   "id": "dechaffer",
+   "cat": "Gear",
+   "art": "grinder",
+   "date": "Dec 17, 2026",
+   "title": "CremaLoop's new Dechaffer blows the chaff out of your coffee grounds",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/17/cremaloop-separates-chaff-from-grounds-with-new-dechaffer/",
+   "also": [],
+   "body": "<p>Swiss start-up <b>CremaLoop</b> has made the <b>Dechaffer</b>, a small device that removes chaff (papery bean skin) and loose fines from ground coffee before you brew filter coffee.</p><p>A clear glass jar slowly tumbles the grounds while a fan blows the light chaff into a smaller cup. It takes about <b>10 to 30 seconds</b> for up to 25 g of coffee, has manual and automatic modes, and charges by USB-C.</p><p>It costs <b>$179</b> (preorders were $135). The first two production runs sold out in a week; a third run ships in April and May 2027.</p>",
+   "why": "Chaff and fines can add bitterness and slow down a pour-over. Removing them can give a cleaner, clearer cup."
+  },
+  {
+   "id": "usdarecord",
+   "cat": "Harvest",
+   "art": "atlas",
+   "date": "Dec 17, 2026",
+   "title": "USDA expects a record world coffee crop in 2026/27",
+   "src": "Daily Coffee News",
+   "url": "https://dailycoffeenews.com/2026/12/17/global-coffee-market-outlook-record-production-persistent-risks/",
+   "also": [],
+   "body": "<p>The U.S. Department of Agriculture now forecasts world coffee production will rise <b>6.1%</b> to a record <b>191.6 million bags</b> in 2026/27. Arabica is up 12.5%, mostly thanks to Brazil, while robusta dips 1.2%. Vietnam is still expected to grow a record crop.</p><p>Drinking is rising too: world use is forecast at a record 179.3 million bags, and U.S. use is up about 11%. Stocks are growing but are still only about seven weeks of world use.</p><p>The USDA warns about risks ahead: Brazil's lower-yield \"off year,\" the weather, and a strong El Niño.</p>",
+   "why": "A bigger crop has helped bean prices fall since summer, but supply is still tight, so café prices may not drop quickly."
+  },
+  {
+   "id": "jurae10cold",
+   "cat": "Machines",
+   "art": "lefty",
+   "date": "Dec 16, 2026",
+   "title": "JURA's E10 automatic coffee machine now makes cold brew",
+   "src": "Comunicaffè",
+   "url": "https://www.comunicaffe.com/jura-e10-now-with-cold-brew-new-finishes/",
+   "also": [],
+   "body": "<p>Swiss maker <b>JURA</b> has updated its <b>E10</b> fully automatic coffee machine so it can make <b>cold brew</b>. It pulses cold water slowly through freshly ground coffee under high pressure, so you do not wait hours like normal cold brew.</p><p>The E10 now offers up to <b>36 drinks</b> in four groups: Classic Hot Brew, Light Brew, Cold Brew and Sweet Foam. It has a 3.5-inch color screen and cleaning reminders. A Wi-Fi add-on, sold separately, lets you schedule drinks from the J.O.E. app.</p><p>New colors are Ice Blue, Onyx Grey and Cosmic Black, plus Piano White.</p>",
+   "why": "Cold coffee is a big trend. Machines like this make iced and cold drinks at the touch of a button, no overnight steeping needed."
+  },
   {
    "id": "arabica1mo",
    "cat": "Harvest",
@@ -180,77 +250,6 @@
    ],
    "body": "<p>After more than a week of farmer protests and calls for a boycott, <b>Nestlé</b> agreed to pay coffee farmers in <b>Chiapas, Mexico</b> 53 pesos per kilogram of dried robusta cherries for the 2026-27 harvest, including a certification premium.</p><p>That is <b>23% more</b> than Nestlé's first offer of 43 pesos, according to Mexico's agriculture ministry. Perfect Daily Grind reports that growers had asked for 60 pesos and that about 163,000 farmers are affected.</p>",
    "why": "It is a reminder that the people who grow coffee often get a small share of its price, and that big buyers can be pushed to pay more."
-  },
-  {
-   "id": "aeropress26",
-   "cat": "Competition",
-   "art": "award",
-   "date": "Dec 6, 2026",
-   "title": "Colombia's Derlin Roa wins the World AeroPress Championship",
-   "src": "Perfect Daily Grind",
-   "url": "https://perfectdailygrind.com/2026/12/coffee-news-recap-11-december-2026/",
-   "also": [
-    [
-     "Telemedellín (Spanish)",
-     "https://telemedellin.tv/derlin-roa-campeona-mundial-de-aeropress-2026/"
-    ],
-    [
-     "Agronegocios (Spanish)",
-     "https://www.agronegocios.co/agricultura/derlin-roa-caficultora-huilense-es-la-nueva-campeona-mundial-de-aeropress-2026-4542593"
-    ]
-   ],
-   "body": "<p><b>Derlin Roa</b>, a barista from a coffee-farming family in Huila, Colombia, won the <b>2026 World AeroPress Championship</b> in Mexico City on December 6. It was the first time the world final was held in a coffee-growing country.</p><p>She beat about 60 national champions. Akira Kato of the US came second and Douglas Carranza Hernández of El Salvador third. Her husband, Diego Campos, was the 2021 World Barista Champion.</p>",
-   "why": "The AeroPress is cheap, simple and great at home. Champion recipes are a fun way to try new ideas with the one on your own shelf."
-  },
-  {
-   "id": "neo",
-   "cat": "Machines",
-   "art": "neo",
-   "date": "Nov 23, 2026",
-   "title": "Breville's new Barista Express Neo can fix your grind for you",
-   "src": "Tom's Guide",
-   "url": "https://www.tomsguide.com/home/coffee-makers/breville-just-gave-the-iconic-barista-express-its-biggest-update-in-17-years-heres-what-the-neo-brings-to-the-espresso-machine-party",
-   "also": [
-    [
-     "Tom's Guide first look",
-     "https://www.tomsguide.com/home/coffee-makers/i-got-an-exclusive-first-look-at-brevilles-sage-new-all-in-one-espresso-machine-and-its-unprecedented-patented-feature-is-what-the-coffee-world-was-waiting-for"
-    ]
-   ],
-   "body": "<p>Breville (sold as <b>Sage</b> in the UK) launched the <b>Barista Express Neo</b>, the biggest update to its popular Barista Express since the original came out in 2009.</p><p>Its new feature, <b>SmoothSip</b>, is a patented pressure controller. If the grind is too fine, it raises the pressure; if it's too coarse, it lowers it. After each shot, the machine suggests which grind setting to use next. It also has a built-in Baratza grinder, PID temperature control and adjustable pre-infusion.</p><p>It costs <b>£779</b> and is <b>UK-only for now</b>. Breville hasn't announced a US date.</p>",
-   "why": "It's built to fix the most common home espresso problem: a shot that runs too fast or too slow. Compare it with the dial-in table on the Espresso card."
-  },
-  {
-   "id": "elnino2",
-   "cat": "Harvest",
-   "art": "elnino",
-   "date": "Dec 2, 2026",
-   "title": "A historic El Niño arrives, and many small farmers lack support",
-   "src": "Daily Coffee News",
-   "url": "https://dailycoffeenews.com/2026/12/02/millions-of-smallholders-lack-support-as-historic-el-nino-arrives/",
-   "body": "<p>This year's El Niño is forecast to <b>peak in December</b>, with effects lasting into 2027. The UN estimates it could push 49 million more people into acute hunger, with southern Africa and Central America likely hit hardest.</p><p>In <b>Colombia</b>, coffee yields fell up to 60% in the 1997–1998 El Niño. Surveys by the group Solidaridad suggest losses of about 20–30% so far this year. El Salvador, Honduras, Panama, Bolivia and Peru have declared El Niño emergencies.</p>",
-   "why": "Weather at origin shapes which coffees roasters can buy next year and what they cost."
-  },
-  {
-   "id": "india",
-   "cat": "Origins",
-   "art": "india",
-   "date": "Nov 30, 2026",
-   "title": "India's coffee harvest drops nearly 7%",
-   "src": "Daily Coffee News (USDA report)",
-   "url": "https://dailycoffeenews.com/2026/11/30/coffee-production-in-india-down-nearly-7-as-arabica-declines/",
-   "body": "<p>A USDA report forecasts India's 2026/27 coffee crop at <b>6.17 million bags</b>, down 6.8%. Arabica took the biggest hit after a June–July rain shortfall, which the authors expect to mean smaller beans and more defects.</p><p>Europe also rejected about 75 shipments of Indian coffee over the past year because of pesticide residues above the EU limit.</p>",
-   "why": "India is where South Indian filter coffee comes from. See it in Drinks → Coffee Around the World."
-  },
-  {
-   "id": "aroma",
-   "cat": "Science",
-   "art": "aroma",
-   "date": "Dec 1, 2026",
-   "title": "Small study: five minutes of coffee aroma may lift your mood",
-   "src": "Daily Coffee News",
-   "url": "https://dailycoffeenews.com/2026/12/01/small-study-finds-mood-improves-after-five-minutes-of-coffee-aroma/",
-   "body": "<p>Researchers at Showa Pharmaceutical University in Tokyo had <b>20 young adults</b> breathe near freshly brewed coffee for five minutes. Afterward, they reported less tension, anxiety and fatigue. Brain scans showed a small change linked to relaxation.</p><p>It's a small study with <b>no comparison group</b>, so it can't prove the aroma itself caused the change. It was published in the journal <i>Nutrients</i>.</p>",
-   "why": "A fun fact to share, but don't present it as a health claim. The study is too small to prove much."
   }
  ]
 }
