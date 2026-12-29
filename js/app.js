@@ -450,6 +450,21 @@
     return '<div class="sec sohide">' + (BC.sio.on() ? BC.sio.talk("home", 116, 86, { look: "0,7" }) : "") + '<div class="pair">' + a + b + "</div></div>";
   }
   function peeker(h) { var a = h.indexOf('<section class="sec card taped"'), z = h.indexOf("</section>", a) + 10; if (a < 0 || !BC.sio.on()) return h; return h.slice(0, a) + '<div class="sec sohide">' + BC.sio.talk("home", 116, 86, { look: "0,7" }) + h.slice(a, z).replace("sec card", "card") + "</div>" + h.slice(z); }
+  /* journal folders: the page stays on one screen, each folder pops up a list to scroll */
+  var FOLD = {
+    want: ["Want to try", "crema", '<path d="M6 3h12v18l-6-4-6 4z"/>'], recent: ["Recent", "mint", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>'], favs: ["Favorites", "pink", '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/>'],
+    pass: ["Passport", "sky", '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3.500"/><path d="M9 17h6"/>'], month: ["This month", "peach", '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'], places: ["Places", "violet", '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/>'] };
+  function foldGrid() {
+    var mk = today().slice(0, 7), n = { want: plural(wants().length, "drink"), recent: plural(DB.entries.length, "log"), favs: plural(loved().length, "drink"), pass: count(stampsOf(DB.entries)) + " of 72", month: plural(DB.entries.filter(function (e) { return e.date.slice(0, 7) === mk; }).length, "drink"), places: "See all" };
+    return '<section class="sec folds" aria-label="My journal folders">' + Object.keys(FOLD).map(function (k) { var f = FOLD[k]; return '<button type="button" class="fold" style="--f:var(--' + f[1] + ')" ' + (k === "places" ? 'data-act="go" data-to="#places"' : 'data-act="fold" data-v="' + k + '"') + '><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + f[2] + "</svg><b>" + f[0] + "</b><small>" + n[k] + "</small></button>"; }).join("") + "</section>";
+  }
+  function openFold(k) {
+    var S = stampsOf(DB.entries), L = k === "favs" ? loved() : sorted().slice(0, 40), h = k === "want" ? wantCard() :
+      k === "month" ? monthTiles(today().slice(0, 7), true) : k === "pass" ? '<div class="stamps">' + BC.METHODS.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><button class="btn c" data-act="go" data-to="#passport">Open my passport</button>' :
+      L.map(row).join("") || '<div class="empty">Tap ♥ on a drink you love, and it shows up here.</div>';
+    if (k === "recent" && DB.entries.length > 40) h += '<button class="link" data-act="go" data-to="#all">See all ' + DB.entries.length + "</button>";
+    openSheet('<div class="ehead"><h2 style="margin:0;font-size:calc(24px*var(--fh))">' + FOLD[k][0] + '</h2><button type="button" class="wx" data-act="close" aria-label="Close">✕</button></div><div class="foldin">' + h + "</div>"); $("#sheet").classList.add("foldsh");
+  }
   function vHome() {
     var list = sorted(), S = stampsOf(DB.entries), now = new Date(), ws = weekStart(now), logged = {};
     DB.entries.forEach(function (e) { logged[e.date] = 1; });
@@ -469,7 +484,7 @@
     if (!list.length) {
       h += '<section class="sec card taped" style="background:var(--crema)"><h2 style="font-size:calc(22px*var(--fh))">Log your first drink</h2><p style="margin:0">Every drink you log earns stamps for your passport: the brew method, the drink, the origin and the process.</p><button class="btn c" data-act="go" data-to="#log" style="align-self:flex-start">+ Log a drink</button><button class="link" data-act="go" data-to="#backup" style="align-self:flex-start">Have a backup file? Import it</button></section>' + wantCard() + (taste() ? pickCard() : "");
     }
-    else h += pairCards() + wantCard();
+    else return peeker(h + pairCards() + foldGrid());
     h += '<section class="sec card" id="t-pass"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">My coffee passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + "</button></div><div class=\"stamps\">" +
       preview.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="small">' + got.length + " of " + m.length + " brew methods" + (next ? " · next: " + esc(next[0]) : " · all collected!") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section>';
     h += '<section class="sec"><h2>' + MONTHS[now.getMonth()] + ' so far</h2>' + monthTiles(mk, true) + '</section>';
@@ -1120,6 +1135,7 @@
     else if (a === "pl-no") { notCafe(F.place.name); save(); var ph = $("#plhelp"); if (ph) ph.innerHTML = placeHelp(F); }
     else if (a === "maps") keepDraft();
     else if (a === "unwant") { unwant(b.dataset.v); again(); toast("Removed. You can add it again in Learn"); }
+    else if (a === "fold") openFold(b.dataset.v);
     else if (a === "want-add") wantSheet("");
     else if (a === "want-own") wantOwn($("#w-q").value.replace(/\s+/g, " ").trim());
     else if (a === "want-back") wantSheet($("#w-dr").value.trim());
