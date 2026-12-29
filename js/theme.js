@@ -1,4 +1,4 @@
-/* Brew's Cool colors: Honey, Pastel, Cinnamon, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
+/* Brew's Cool colors: Honey, Pastel, Cinnamon, Cotton candy, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
 window.BC = window.BC || {};
 (function (BC) {
   "use strict";
@@ -7,9 +7,10 @@ window.BC = window.BC || {};
     honey: "#2A1E1A,#2A1E1A,#2A1E1A,#2A1E1A,#FFFBF4,#F8F3E9,#E8DFD0,#EDE3D6,#F2C75F,#F8E3AC,#FBF0D2,#E88A70,#F0C0B0,#C5DFD6,#BFD9E6,#D6E6EF,#EFCFDA,#EDB9CC,#A3D2B4,#D3C4EC,#24766F,#5C4B42,#B3A397,#6F5F55,#8E7D72,#A9502B,#D8CBBE,#B5412A,#83391F,#FADFD7,rgba(42,30,26,.5)",
     pastel: "#2F2740,#2F2740,#2F2740,#2F2740,#FFFFFF,#F7F4FA,#E7E1EF,#E7E1EF,#D5C8F0,#E9E1F8,#F1ECFB,#F3AFC2,#FAD6CA,#CFEADD,#CFE3F6,#DEEBF8,#F8D5E3,#F5C3D7,#BFE3CC,#DCD0F5,#5A4D92,#5D5470,#B0A6C2,#6B627D,#85799B,#93467E,#D5CCE2,#B23A5E,#7A3B70,#FBDDE4,rgba(47,39,64,.5)",
     cinnamon: "#33201A,#33201A,#33201A,#33201A,#FFF9EF,#F4EADC,#E2D3BE,#E9DAC5,#DDA377,#F0D5B5,#F6E5CD,#D67A58,#EBC3AB,#D5D2AE,#E5D6BA,#EDE2CB,#E6C0B4,#E3B29F,#C3C99A,#D9C3C0,#6A3F2C,#62493B,#B59F8B,#75604F,#8F7863,#9C4522,#DCC9B3,#A83A22,#7E3719,#F5D9CC,rgba(51,32,26,.5)",
+    cotton: "#3A2633,#3A2633,#3A2633,#3A2633,#FFFBFB,#F8F1F2,#EBDDE1,#EFE1E5,#E9BFCC,#F4DDE4,#FAECF0,#DB91A9,#F2D6D0,#CBE0DF,#BCDAE5,#DBEAF0,#F1D1DB,#E6B5C5,#B8D5CC,#D5CBE3,#3E6B80,#604A5A,#BBA3AE,#76606C,#927A87,#98405F,#DECBD2,#B03A5C,#823452,#F7DBDF,rgba(58,38,51,.5)",
     midnight: "#F2E7D9,#A08C7C,#1C1613,#5B4A41,#3A312D,#2C2522,#382F2B,#574A43,#875F30,#655036,#4D4131,#AE5640,#74493D,#375E58,#3A5A6D,#38515F,#6B4557,#704759,#3F6650,#5B4F78,#2A6862,#D3C3B4,#7D6B5F,#C0AF9F,#9A8778,#F0A97C,#66564C,#F2917A,#F0B08C,#74392F,rgba(16,12,10,.62)"
   };
-  var N = BC.THEMES = { honey: ["Honey", "Soft yellow, easy on the eyes"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], midnight: ["Midnight", "Dark, for night time"] };
+  var N = BC.THEMES = { honey: ["Honey", "Soft yellow, easy on the eyes"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], cotton: ["Cotton candy", "Dusty pink and quiet sky blue"], midnight: ["Midnight", "Dark, for night time"] };
   var css = "";
   Object.keys(P).forEach(function (t) { var o = {}; P[t].split(/,(?![^(]*\))/).forEach(function (v, i) { o[K[i]] = v; }); P[t] = o; css += (t === "honey" ? ":root," : "") + 'html[data-theme="' + t + '"]{' + K.map(function (k) { return "--" + k + ":" + o[k]; }).join(";") + ";color-scheme:" + (t === "midnight" ? "dark" : "light") + "}\n"; });
   BC.PAL = P;
