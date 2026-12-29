@@ -941,7 +941,8 @@ html.inapp .inapp-learn{display:grid!important;grid-template-columns:repeat(2,mi
 html[data-text="3"].inapp .boxes{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-text="3"].inapp .inapp-learn>.lstart{grid-column:1/-1}html[data-text="3"].inapp .fduo{grid-template-columns:minmax(0,1fr)}
 .lbox .locbox{text-align:left;display:flex;flex-direction:column;gap:10px;background:var(--paper)!important;min-height:52vh}.lbh{display:flex;align-items:center;gap:12px}.lbh svg{width:44px;height:44px;display:block}.lbh h3{flex:1;margin:0;font-size:calc(24px*var(--fh))}.lbh button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer}.lbi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:60px;padding:12px 16px;border:1.5px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.lbi b{font-size:calc(16.5px*var(--fs))}.lbi small{font-size:calc(13.5px*var(--fs))}.lbi i{font-style:normal;font-weight:700;font-size:20px}
 html.inapp .bm[data-fm="home"] :is(.bm-layout,.bm-cat,.bm-foot,.bm-heroact,.bm-float){display:none!important}html.inapp .bm[data-fm="home"] .fhome{display:block}html.inapp .bm[data-fm="match"] .bm-cat,html.inapp .bm[data-fm="browse"] :is(.bm-layout,.bm-hero,.bm-float){display:none!important}html.inapp .bm:not([data-fm="home"]) .fmback{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;margin:0 0 14px;border:1.5px solid var(--edge);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}html.inapp .bm:not([data-fm="home"]){display:flex;flex-direction:column;align-items:stretch}html.inapp .bm:not([data-fm="home"]) .fmback{order:-1;align-self:flex-start}
-html.inapp .bm[data-fm] .bm-hero p{display:none}.fduo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fbig{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:124px;padding:14px;border:1.5px solid var(--edge);border-radius:20px;background:var(--crema);box-shadow:3px 4px 0 var(--sh);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.fbig.dk{background:var(--teal);color:#fff}.fbig b{font-size:calc(20px*var(--fs));line-height:1.15}.fbig span{font-size:calc(14.5px*var(--fs));line-height:1.35}.fbig i{margin-top:auto;font-style:normal;font-weight:700;font-size:calc(15px*var(--fs));text-decoration:underline;text-underline-offset:3px}html.inapp #app:has(.inapp-learn),html.inapp #app:has(.bm[data-fm="home"]){padding-bottom:20px!important}html.inapp .bm[data-fm="home"] .bm-hero{display:flow-root;padding-bottom:10px!important}html.inapp .bm[data-fm="home"] .boxb{min-height:98px}html.inapp .bm[data-fm="home"] .boxb svg{width:44px;height:44px}.fhome h3{margin:16px 0 10px;font-size:calc(19px*var(--fs))}</style>
+html.inapp .bm[data-fm] .bm-hero p{display:none}.fmbox{height:auto;max-height:90vh;min-height:0!important;box-sizing:border-box}html.inapp .fmbox .fmin.bm{display:block;overflow:auto;max-width:none;min-height:0;flex:1 1 auto;margin:0 -4px!important;padding:2px 6px 6px 4px!important}.fmn{font-size:calc(14.5px*var(--fs));color:var(--muted);font-weight:600}.fmft{display:flex;justify-content:space-between;gap:12px;flex:none}.fmft .btn{min-height:48px}
+.fmbox .bm-layout{display:block!important}.fmbox :is(.bm-q,.bm-side,.bm-tune){opacity:1!important;transform:none!important;margin:0!important}.fmbox .bm-jump2{display:none!important}.fmbox[data-step] .bm-q,.fmbox[data-step]:not([data-step="res"]) :is(.bm-side,.bm-tune){display:none!important}.fmbox[data-step="drink"] #bmq-drink,.fmbox[data-step="use"] #bmq-use,.fmbox[data-step="fam"] #bmq-fam,.fmbox[data-step="decaf"] #bmq-decaf{display:block!important}.fmbox[data-step="res"] .bm-layout{display:flex!important;flex-direction:column-reverse;gap:14px}.fmbox[data-step="res"] .bm-side>h3{display:none}.fmbox .bm-cat{margin:0!important}.fduo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fbig{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:124px;padding:14px;border:1.5px solid var(--edge);border-radius:20px;background:var(--crema);box-shadow:3px 4px 0 var(--sh);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.fbig.dk{background:var(--teal);color:#fff}.fbig b{font-size:calc(20px*var(--fs));line-height:1.15}.fbig span{font-size:calc(14.5px*var(--fs));line-height:1.35}.fbig i{margin-top:auto;font-style:normal;font-weight:700;font-size:calc(15px*var(--fs));text-decoration:underline;text-underline-offset:3px}html.inapp #app:has(.inapp-learn),html.inapp #app:has(.bm[data-fm="home"]){padding-bottom:20px!important}html.inapp .bm[data-fm="home"] .bm-hero{display:flow-root;padding-bottom:10px!important}html.inapp .bm[data-fm="home"] .boxb{min-height:98px}html.inapp .bm[data-fm="home"] .boxb svg{width:44px;height:44px}.fhome h3{margin:16px 0 10px;font-size:calc(19px*var(--fs))}</style>
 </head>
 <body>
 <header>
@@ -6871,11 +6872,10 @@ function catalogHTML(){
 }
 
 function renderMatch(){
-  app.innerHTML = `<div class="bm" data-fm="${window.__fm||'home'}">
+  app.innerHTML = `<div class="bm" data-fm="home">
     <section class="bm-hero"><div><div class="eyebrow">Find your coffee</div><h2>Which beans should you buy?</h2>
       <p>Answer four quick questions and get your top 3 coffees from ${new Set(BEANS.map(b=>b.roaster)).size} specialty roasters, with a link to buy each one. Fine-tune if you know what you like.</p>
       <div class="bm-heroact"><button class="btn ghostbtn" data-bmreset>Start over</button><button class="btn accent bm-jump" data-bmjump>See my matches ↓</button></div></div></section>
-    <button type="button" class="fmback" data-fm="home"><span aria-hidden="true">←</span> Find coffee</button>
     <div class="fhome"><div class="fduo"><button type="button" class="fbig" data-fm="match"><b>Match me</b><span>4 quick questions, then your top 3.</span><i>Start</i></button><button type="button" class="fbig dk" data-fm="browse"><b>Browse all</b><span>${BEANS.length} coffees from ${new Set(BEANS.map(b=>b.roaster)).size} roasters.</span><i>Look around</i></button></div>
     <h3>What do you feel like?</h3><div class="boxes">${[['chocolate','Chocolaty'],['fruity','Fruity'],['floral','Floral'],['sweet','Sweet'],['earthy','Earthy'],['unsure','Surprise me']].map(x=>`<button type="button" class="boxb" data-ffam="${x[0]}"><span aria-hidden="true">${boxSvg(x[0])}</span><b>${x[1]}</b></button>`).join('')}</div></div>
     <div class="bm-layout">
@@ -6889,6 +6889,34 @@ function renderMatch(){
   </div>`;
   floatSetup();
 }
+/* in the app, Match me and Browse all pop up; the real questions and list move into the pop-up and go back when it closes */
+let FMS = [], FMI = 0;
+function fmOpen(kind, skipFam){
+  const part = document.querySelector('.bm ' + (kind === 'match' ? '.bm-layout' : '.bm-cat')); if (!part || document.getElementById('fmpop')) return;
+  const m = document.createElement('div'); m.className = 'locask lbox'; m.id = 'fmpop';
+  m.innerHTML = `<div class="locbox fmbox" role="dialog" aria-modal="true" aria-label="${kind === 'match' ? 'Match me' : 'Browse all'}"><div class="lbh"><h3>${kind === 'match' ? 'Match me' : 'Browse all'}</h3><span class="fmn" role="status"></span><button type="button" data-fmx aria-label="Close">✕</button></div><div class="fmin bm"></div>${kind === 'match' ? '<div class="fmft"><button type="button" class="btn ghostbtn" data-fmb></button><button type="button" class="btn accent" data-fmf></button></div>' : ''}</div>`;
+  m.querySelector('.fmin').appendChild(part); document.body.appendChild(m);
+  if (kind === 'match'){ FMS = ['drink', 'use'].concat(skipFam ? [] : ['fam'], ['decaf', 'res']); FMI = 0; fmStep(); }
+  m.querySelector('[data-fmx]').focus({preventScroll:true});
+}
+function fmStep(){
+  const m = document.getElementById('fmpop'); if (!m || !m.querySelector('.fmft')) return;
+  const k = FMS[FMI], n = FMS.length - 1; m.querySelector('.fmbox').dataset.step = k;
+  m.querySelector('.fmn').textContent = k === 'res' ? '' : (FMI + 1) + ' of ' + n; m.querySelector('.lbh h3').textContent = k === 'res' ? 'Your matches' : 'Match me';
+  const b = m.querySelector('[data-fmb]'), f = m.querySelector('[data-fmf]');
+  b.textContent = k === 'res' ? 'Start over' : '← Back'; b.style.visibility = FMI ? '' : 'hidden'; f.textContent = k === 'res' ? 'Done' : FMI === n - 1 ? 'See my matches' : hasAns(k) ? 'Next' : 'Skip';
+  m.querySelector('.fmin').scrollTop = 0;
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest('#fmpop'); if (!m) return;
+  if (e.target === m || e.target.closest('[data-fmx]')){ m.remove(); return; }
+  if (e.target.closest('[data-fmf]')){ if (FMS[FMI] === 'res') m.remove(); else { FMI++; fmStep(); } return; }
+  if (e.target.closest('[data-fmb]')){ if (FMS[FMI] === 'res'){ const r = document.querySelector('.bm [data-bmreset]'); FMS = ['drink', 'use', 'fam', 'decaf', 'res']; FMI = 0; if (r) r.click(); } else FMI--; fmStep(); return; }
+  const q = e.target.closest('[data-bmq]'), at = FMI;
+  if (q){ setTimeout(fmStep0, 0); if (['drink', 'use', 'decaf'].includes(q.dataset.bmq) && FMS[FMI] === q.dataset.bmq && q.getAttribute('aria-pressed') !== 'true') setTimeout(() => { if (FMI === at && document.getElementById('fmpop')){ FMI++; fmStep(); } }, 380); }
+});
+function fmStep0(){ const m = document.getElementById('fmpop'), f = m && m.querySelector('[data-fmf]'); if (f && FMS[FMI] !== 'res' && FMI < FMS.length - 2) f.textContent = hasAns(FMS[FMI]) ? 'Next' : 'Skip'; }
+new MutationObserver(ms => ms.forEach(x => x.removedNodes.forEach(n => { if (n.id !== 'fmpop') return; const k = n.querySelector('.bm-layout,.bm-cat'), h = document.querySelector('.bm .fhome'); if (k && h && !document.querySelector('.bm ' + (k.classList.contains('bm-cat') ? '.bm-cat' : '.bm-layout'))) h.after(k); }))).observe(document.body, {childList:true});
 function floatSetup(){ const f = document.querySelector('.bm-float'), r = document.getElementById('bmRes'); if (!f || !r || !('IntersectionObserver' in window)) return;
   let vis = false; const upd = () => { f.hidden = vis || !Q.some(q => hasAns(q.id)) || innerWidth > 900 || scrollY < 500 || state.view !== 'match'; };
   addEventListener('scroll', () => { if (window.__bmFloat === upd) upd(); }, {passive:true});
@@ -6904,7 +6932,7 @@ function refresh(keepQs){
 document.addEventListener('click', e => {
   if (state.view !== 'match') return;
   const fm = e.target.closest('button[data-fm]'), ff = e.target.closest('[data-ffam]');
-  if (fm || ff){ window.__fm = fm ? fm.dataset.fm : 'match'; if (ff){ A.fam = [ff.dataset.ffam]; refresh(); } document.querySelector('.bm').dataset.fm = window.__fm; scrollTo(0, 0); return; }
+  if (fm || ff){ if (ff){ A.fam = [ff.dataset.ffam]; refresh(); } fmOpen(fm ? fm.dataset.fm : 'match', !!ff); return; }
   const ob = e.target.closest('[data-bmother]');
   if (ob){ const id = ob.dataset.bmother;
     if (OPEN.has(id) || (OTHER[id]||'').trim()){ OPEN.delete(id); delete OTHER[id]; refresh(); }
