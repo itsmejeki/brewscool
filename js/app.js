@@ -762,6 +762,15 @@
     return G.filter(function (x) { return x.h || x.r || k === "cafe"; }).sort(function (a, b) { return b.h - a.h || (k === "cafe" ? b.d - a.d : 0) || b.r - a.r || (a.l < b.l ? 1 : a.l > b.l ? -1 : 0); });
   }
   function favWhy(k, x) { return k === "cafe" && !x.h ? plural(x.d, "visit") : x.h ? "♥ " + (x.h === 1 ? "once" : x.h + " times") + (k === "cafe" ? " · " + plural(x.d, "visit") : "") : "Your top rated"; }
+  var SHOP = '<svg viewBox="0 0 64 64" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M11 28V55H53V28" fill="var(--card)"/><path d="M8 27 13 11H51L56 27Z" fill="var(--card)"/><path d="M8 27 13 11H22.500L20 27ZM32 11H41.500L44 27H32Z" fill="var(--coral)"/><path d="M8 27a6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0Z" fill="var(--card)"/><rect x="17" y="38" width="13" height="17" fill="var(--sky)"/><rect x="36" y="38" width="11" height="9" fill="var(--lighty)"/></svg>';
+  /* three ways to show the favorites: a board, an order ticket, or three in a row */
+  function favLook(look, n) {
+    gdefs(); var lab = { drink: "Drink", coffee: "Coffee", cafe: "Café" }, say = { drink: "One", coffee: "made with", cafe: "from" };
+    return '<section class="sec card likes fav3 fv-' + look + '"><div class="sechead"><h2>' + (look === "ticket" ? "My usual order" : "My favorites") + '</h2><button class="link" data-act="go" data-to="#favorites">Edit</button></div><div class="fvg">' + ["drink", "coffee", "cafe"].map(function (k) {
+      var f = favOf(k), pic = k === "drink" ? (f.v ? drinkPic({ drink: f.v, coffee: {} }) : drinkPic({ drink: "latte macchiato x", coffee: {} })) : k === "coffee" ? bagSVG("#F2C75F", 46) : SHOP;
+      return '<button type="button" class="fv ' + k + (f.v ? "" : " none") + '" data-act="go" data-to="' + (f.x ? "#loved/" + k : "#favorites") + '"><i class="fvp" aria-hidden="true">' + pic + '</i><span class="fvt"><em>' + (look === "ticket" ? say[k] : lab[k]) + "</em><b>" + esc(f.v || (look === "ticket" ? "your favorite " + lab[k].toLowerCase() : "Tap to pick")) + "</b>" + (f.v && f.why ? "<small>" + esc(f.why.replace(/^Your pick · /, "")).replace(/♥ /g, "♥\u00a0").replace(/(\d+) visit/, "$1\u00a0visit") + "</small>" : "") + "</span></button>"; }).join("") + "</div>" +
+      (n ? '<button class="link" data-act="go" data-to="#loved" style="align-self:center;min-height:44px">' + (n === 1 ? "See my ♥ drink" : "See all " + n + " ♥ drinks") + "</button>" : "") + "</section>";
+  }
   function favOf(k) {
     var mine = ((DB.me || {}).fav || {})[k] || "", L = favRank(k), hit = mine ? L.filter(function (x) { return plain(x.v) === plain(mine) || (k === "coffee" && plain(x.g[0].coffee.name) === plain(mine)); })[0] : L[0];
     return { mine: !!mine, v: mine || (hit ? hit.v : ""), x: hit, why: mine ? "Your pick" + (hit && hit.h ? " · " + favWhy(k, hit) : "") : hit ? favWhy(k, hit) : "", L: L };
@@ -769,6 +778,7 @@
   function loved() { return sorted().filter(function (e) { return e.fav; }); }
   function favCard() {
     var n = loved().length;
+    var look = BC.lay && BC.lay.favs ? BC.lay.favs() : "now"; if (look !== "now") return favLook(look, n);
     return '<section class="sec card likes" style="background:var(--pink)"><div class="sechead"><h2>My favorites</h2><button class="link" data-act="go" data-to="#favorites">Edit</button></div><div class="favs">' + Object.keys(FKIND).map(function (k) {
       var f = favOf(k); return '<button type="button" class="favr" data-act="go" data-to="' + (f.x ? "#loved/" + k : "#favorites") + '"><b>' + FKIND[k] + "</b><span>" + (f.v ? "<strong>" + esc(f.v) + "</strong><small>" + esc(f.why) + "</small>" : '<small>' + (k === "cafe" ? "Nothing yet. Log a drink from a café." : "Nothing yet. Tap ♥ on a drink you love.") + '</small>') + '</span><i aria-hidden="true">›</i></button>'; }).join("") + "</div>" + (n ? '<button class="link" data-act="go" data-to="#loved" style="align-self:flex-start;min-height:44px">' + (n === 1 ? "See my ♥ drink" : "See all " + n + " ♥ drinks") + "</button>" : "") + "</section>";
   }

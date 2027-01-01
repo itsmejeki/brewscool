@@ -3,15 +3,15 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "wall", drinks: o.drinks || "strips" }; }
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "wall", drinks: o.drinks || "strips", favs: o.favs || "board" }; }
   /* the day, drink and want-to-try looks are sticky notes, so they only apply to the Notebook style */
   function shown() { var o = read(); if (BC.theme && BC.theme.read().style === "classic") { o.days = "box"; if (o.want !== "now") o.want = "wall"; if (o.drinks !== "now") o.drinks = "strips"; } return o; }
-  BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; }, want: function () { return shown().want; }, drinks: function () { return shown().drinks; } };
+  BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; }, want: function () { return shown().want; }, drinks: function () { return shown().drinks; }, favs: function () { return read().favs; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
   var PAGES = {
     journal: [["Today", "Drinks", "To try", "Passport"], function (e) { return e.dataset.p ? +e.dataset.p : e.querySelector(".week") ? 0 : -1; }],
-    me: [["Me", "My coffee", "Settings", "Backup"], function (e) { return has(/^Back up/)(e) ? 3 : has(/^(How I like|My fav)/)(e) ? 1 : e.querySelector(".hero") || has(/^Gold/)(e) ? 0 : 2; }],
+    me: [["Me", "My coffee", "Settings", "Backup"], function (e) { return has(/^Back up/)(e) ? 3 : has(/^(How I like|My fav|My usual)/)(e) ? 1 : e.querySelector(".hero") || has(/^Gold/)(e) ? 0 : 2; }],
     log: [["Drink", "Coffee", "Recipe", "Taste", "Score"], function (e) { return e.matches(".seg,.lmode,.kask,.hint,.savebar,datalist") ? -1 : e.matches(".rcp") ? 2 : has(/^(Where|What did)/)(e) ? 0 : has(/^(How was it\?|Flavors)/)(e) ? 3 : has(/^Tasting score/)(e) ? 4 : 1; }],
     passport: [["Stamps", "Goals"], function (e) { return e.matches(".chips,.chips~*") ? 0 : 1; }],
     tasting: [["Steps", "Notice", "Flavor wheel"], function (e) { return has(/^5 easy/)(e) ? 0 : has(/^7 things/)(e) ? 1 : 2; }],
