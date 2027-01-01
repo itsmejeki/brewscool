@@ -3,7 +3,7 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch" }; }
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list" }; }
   BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
@@ -19,7 +19,7 @@ window.BC = window.BC || {};
   function page() { return learn ? (root.querySelector("#npile,.newsgrid") ? "news" : "") : (location.hash || "#journal").slice(1).split("/")[0] || "journal"; }
   function kids() { return [].filter.call(root.children, function (e) { return !e.matches(".tbs,header.top,script,style"); }); }
   function put() {
-    var o = read(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
+    var o = read(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
     var k = page(), P = PAGES[k], bar = root.querySelector(":scope>.tbs");
     if (last !== k) { if (k === "log") AT.log = 0; last = k; }
     if (o.mode !== "tabs" || !P || (k === "log" && root.querySelector("#kask")) || document.body.classList.contains("ob") || (k === "journal" && !root.querySelector(".tbp"))) { if (bar) bar.remove(); kids().forEach(function (e) { e.classList.remove("tb-off"); }); return; }
@@ -31,6 +31,34 @@ window.BC = window.BC || {};
     if (bar.dataset.h !== want) { bar.dataset.h = want; bar.innerHTML = want; }
     L.forEach(function (e, i) { e.classList.toggle("tb-off", G[i] >= 0 && G[i] !== a); });
     if (k === "log") { var s = root.querySelector(".savebar"), nx = -1; for (var i = a + 1; i < on.length && nx < 0; i++) if (on[i]) nx = i; if (s) { var b = s.querySelector(".tbn"); if (nx < 0) { if (b) b.remove(); } else { if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn tbn"; s.prepend(b); } if (b.textContent !== "Next: " + nm(nx, P[0][nx])) { b.dataset.tb = nx; b.textContent = "Next: " + nm(nx, P[0][nx]); } } } }
+  }
+  /* the list of lessons in a subject. list: slim lines, pics: small drawings, first: the lesson first and the list in a pop-up, now: buttons above the card */
+  var H = document.documentElement, CHEV = '<svg class="lsv" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+  function T() { return topic(state.view); }
+  function lessons(ls) {
+    var g = root.querySelector(":scope>.groups"), t = g && T(), old = root.querySelector(":scope>.lsback"); H.classList.toggle("ls-on", !!t); if (!t) return;
+    if (ls === "now") { if (old) old.remove(); return; }
+    if (ls === "pics" && !g.dataset.pics) { g.dataset.pics = 1; g.querySelectorAll("[data-item]").forEach(function (b) { var it = t.items.filter(function (x) { return x.id === b.dataset.item; })[0], s = document.createElement("i"); s.className = "lspic"; s.setAttribute("aria-hidden", "true"); s.innerHTML = art(it.art, t.id, it.id); s.querySelectorAll(".rv").forEach(function (x) { x.classList.remove("rv"); }); b.prepend(s); }); }
+    var i = t.items.findIndex(function (x) { return x.id === state.sel[t.id]; }); if (i < 0) i = 0;
+    var h = ls === "first" ? "<span><b>" + t.items[i].name + "</b><small>Lesson " + (i + 1) + " of " + t.items.length + "</small></span><em>All lessons " + CHEV + "</em>" : "← All lessons";
+    if (!old) { old = document.createElement("button"); old.type = "button"; old.className = "lsback"; var a = root.querySelector(":scope>.pinfo") || g.nextElementSibling; a.before(old); }
+    if (old.dataset.h !== h) { old.dataset.h = h; old.innerHTML = h; }
+  }
+  if (learn) {
+    var card = function (on) { H.classList.toggle("ls-card", on); }, lsn = function () { return read().ls; }, top0 = function () { scrollTo({ top: 0, behavior: "instant" }); [30, 90, 180].forEach(function (m) { setTimeout(function () { if (lsn() !== "now" && H.classList.contains("ls-on")) scrollTo({ top: 0, behavior: "instant" }); }, m); }); };
+    var _stc = window.scrollToCard; window.scrollToCard = function () { if (lsn() === "now") return _stc.apply(this, arguments); card(true); top0(); };
+    window.addEventListener("click", function (e) {
+      var q = function (s) { return e.target.closest && e.target.closest(s); }, ls = lsn(), b; if (ls === "now") return;
+      if ((b = q("#lslist [data-item]"))) { e.stopPropagation(); var s = Object.assign({}, history.state); delete s.pop; history.replaceState(s, ""); document.getElementById("lslist").remove(); document.body.style.overflow = ""; state.sel[state.view] = b.dataset.item; render(); card(true); top0(); return; }
+      if (q("#lslist") && (q("[data-lsx]") || e.target.id === "lslist")) { e.stopPropagation(); document.getElementById("lslist").remove(); return; }
+      if (q(".lsback")) { e.stopPropagation();
+        if (ls === "first") { var m = document.createElement("div"); m.className = "locask lbox"; m.id = "lslist"; m.innerHTML = '<div class="locbox" role="dialog" aria-modal="true" aria-label="All lessons"><div class="lbh"><h3>' + T().title + '</h3><button type="button" data-lsx aria-label="Close">✕</button></div><div class="groups">' + root.querySelector(".groups").innerHTML + "</div></div>"; document.body.appendChild(m); m.querySelector("[data-lsx]").focus({ preventScroll: true }); }
+        else if (history.state && history.state.lsc) history.back(); else { card(false); top0(); } return; }
+      if ((b = q(".groups [data-item]"))) { history.replaceState(Object.assign({}, history.state, { lsl: 1 }), ""); var h0 = location.hash; setTimeout(function () { if (location.hash === h0) history.pushState({ bc: 1, v: state.view, lsc: 1 }, ""); else history.replaceState(Object.assign({}, history.state, { lsc: 1 }), ""); card(true); top0(); }, 0); return; }
+      if ((b = q("[data-fgo],[data-go]"))) card(!!(b.dataset.fitem || b.dataset.item || b.dataset.dtgo)); else if (q("[data-item],[data-dtgo],[data-path]")) card(true);
+    }, true);
+    window.addEventListener("popstate", function (e) { if (e.state && e.state.lsl) { card(false); top0(); } });
+    window.addEventListener("message", function (e) { var d = e.data || {}; if (e.origin === location.origin && d.bcCard) { card(d.bcCard.split("/").length > 1); } else if (d.bcTab) card(false); });
   }
   function show(i) { var k = page(); AT[k] = i; put(); scrollTo(0, 0); root.classList.remove("tb-in"); void root.offsetWidth; root.classList.add("tb-in"); dispatchEvent(new Event("scroll")); }
   document.addEventListener("click", function (e) {

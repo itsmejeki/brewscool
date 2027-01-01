@@ -21,7 +21,7 @@ html:not([data-home=big]) #view .tbs~.sec .week .day.future{color:var(--dim)}
 html[data-clean="1"] :is(.card[style*="background"],.card,.stat,.item,.thead,.bm-hero,.boxb,.fold,.lstart,.fduo>*){background:var(--card)!important;color:var(--ink)!important;box-shadow:none!important;border-color:var(--dash)!important;background-image:none!important}
 html[data-clean="1"] :is(.row,.in,.chip,.seg button,.btn:not(.c):not(.d):not(.y),.pick,.msbox,.rbtn,.lit,.subbtn){box-shadow:none!important;border-color:var(--dash)!important}
 html[data-clean="1"] :is(.boxb,.fold){transform:none!important}
-html[data-clean="1"] :is(.taped,.thead,.bm-hero):is(:before,:after){display:none!important}
+html[data-clean="1"][data-theme] :is(.taped,.thead,.bm-hero):before,html[data-clean="1"][data-theme] :is(.taped,.thead,.bm-hero):after{display:none!important}
 html[data-clean="1"] .pick{background:var(--card);color:var(--ink)}html[data-clean="1"] .pick .tag{color:var(--muted)}
 html[data-clean="1"] .lstart *{color:inherit!important}
 html[data-clean="1"] .tbs button:not([aria-selected=true]){background:none!important;border-color:transparent!important;color:var(--muted);box-shadow:none}
@@ -67,3 +67,33 @@ html.inapp[data-card=compact] #pile .navrow .btn>*{white-space:nowrap;overflow:h
 .lmode{display:flex;justify-content:center;gap:4px;margin:6px 0 0}.lmode button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--muted);font:600 calc(14px*var(--fs)) var(--body);cursor:pointer}.lmode button[aria-pressed=true]{color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:6px;text-decoration-color:var(--coral)}
 .kask{margin-top:24px;gap:16px!important}.kask h2{font-size:calc(25px*var(--fh));text-align:center}.kbig{display:flex;flex-direction:column;align-items:center;gap:5px;padding:26px 10px 20px;border:1.5px solid var(--edge);border-radius:12px;background:var(--card);color:inherit;font:inherit;text-align:center;cursor:pointer}.kbig svg{width:58px;height:58px}.kbig b{font:700 calc(21px*var(--fs)) var(--disp)}.kbig small{color:var(--muted);font-size:calc(13px*var(--fs));line-height:1.3}
 .tleaf{display:inline-block;vertical-align:-3px;margin-right:5px}.tleaf svg{width:17px;height:17px;display:block}
+/* lists of lessons */
+html[data-ls=first].ls-on #app>.groups,html:is([data-ls=list],[data-ls=pics]).ls-on.ls-card #app>.groups,html[data-ls=first].ls-on #app>.thead,html:is([data-ls=list],[data-ls=pics]).ls-on.ls-card #app>:is(.thead,.subnav){display:none!important}
+html:is([data-ls=list],[data-ls=pics]).ls-on:not(.ls-card) #app>:is(.pinfo,#pile,.detail,.lsback,.groups~.pstep){display:none!important}
+html:not([data-ls=now]).ls-on #app>.thead{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px!important;margin:4px 0 10px!important;display:block}
+html:not([data-ls=now]).ls-on #app>.thead:before,html:not([data-ls=now]).ls-on #app>.thead:after{display:none!important}html:not([data-ls=now]).ls-on #app>.thead :is(h2,.eyebrow){display:none}
+html:not([data-ls=now]).ls-on #app>.thead p{color:var(--muted);max-width:none}
+html:not([data-ls=now]).ls-on #app>.thead>.btn{width:auto!important;min-height:44px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--coral);text-decoration-thickness:2px;margin:0!important}
+html.ls-on .lsback{min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink);font:700 calc(15px*var(--fs)) var(--body);cursor:pointer}
+html[data-ls=first].ls-on .lsback{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 14px;border:1.5px solid var(--dash);border-radius:9px;background:var(--card);text-align:left}
+.lsback span{min-width:0}.lsback b{display:block;font:700 calc(18px*var(--fs))/1.2 var(--disp)}.lsback small{color:var(--muted);font-size:calc(13px*var(--fs))}.lsback em{font-style:normal;flex:none;font-size:calc(14px*var(--fs));display:flex;align-items:center;gap:5px}
+html:not([data-ls=now]).ls-on .pinfo{margin-top:14px!important;margin-bottom:44px!important}
+/* A (also used in the pop-up): one white card per group, one slim line per lesson */
+:is(html[data-ls=list] #app>.groups,#lslist .groups){display:flex;flex-direction:column;gap:18px}
+:is(html[data-ls=list].inapp #app>.groups,html.inapp #lslist .groups) .glabel{font-size:calc(14px*var(--fs))!important;color:var(--muted)!important;margin:0 2px 6px!important}
+:is(html[data-ls=list].inapp #app>.groups,html.inapp #lslist .groups) .chips{display:block!important;background:var(--card);border:1.5px solid var(--dash);border-radius:9px;padding:0 14px!important}
+:is(html[data-ls=list].inapp #app>.groups,html.inapp #lslist .groups) .chips>.chip{display:flex!important;align-items:center;gap:8px;width:100%;min-height:48px!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-align:left;font-size:calc(16px*var(--fs))!important}
+:is(html[data-ls=list].inapp #app>.groups,html.inapp #lslist .groups) .chips>.chip+.chip{border-top:1.5px solid var(--line)!important}
+:is(html[data-ls=list].inapp #app>.groups,html.inapp #lslist .groups) .chips>.chip:after{content:"›";margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+html.inapp #lslist .chips>.chip[aria-pressed=true]{font-weight:800}html.inapp #lslist .chips>.chip[aria-pressed=true]:after{content:"Open now";font-size:calc(13px*var(--fs))}
+#lslist .lspic{display:none}#lslist .locbox{max-height:84vh;overflow:auto}
+html:not([data-ls=pics]) #app .lspic{display:none}
+/* B: small drawings */
+html[data-ls=pics].inapp #app>.groups .glabel{font-size:calc(14px*var(--fs))!important;color:var(--muted)!important;margin:0 2px 8px!important}
+html[data-ls=pics].inapp #app>.groups .chips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 10px!important}
+html[data-text="3"][data-ls=pics].inapp #app>.groups .chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-ls=pics].inapp #app>.groups .chip{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:0!important;min-height:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;font-size:calc(14px*var(--fs))!important;line-height:1.2!important;position:relative}
+.lspic{display:block;width:100%}.lspic svg{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;border:1.5px solid var(--dash)}
+html[data-ls=pics] #app .chip .dtck{position:absolute;right:6px;top:5px}
+@media(min-width:700px){html[data-ls=pics].inapp #app>.groups .chips{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.lsback small{display:none!important}
