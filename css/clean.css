@@ -319,3 +319,8 @@ html[data-theme][data-want=list] #view .wantc .wgo :is(em,small){display:block;m
 html[data-theme][data-want=list] #view .wantc .wx{flex:none;width:36px;height:44px;margin-right:-8px}html[data-theme][data-want=list] #view .wantc .waddb{min-height:48px;padding:0;gap:0}html[data-theme][data-want=list] #view .wantc .waddb b{width:36px;margin-left:-4px;margin-right:4px}
 html[data-sty=classic][data-theme][data-want=list] #view .wantc{border:var(--bx)!important;border-radius:16px!important;box-shadow:var(--bs)!important}html[data-sty=classic][data-theme][data-want=list] #view .wantc:before{content:none}html[data-sty=classic][data-theme][data-want=list] #view .wantc .wgo b{font:600 calc(17px*var(--fs))/1.1 var(--disp)}html[data-sty=classic][data-theme][data-want=list] #view .wantc .waddb{font:700 calc(16px*var(--fs)) var(--body)}
 html[data-theme][data-want=list] #view .wantc .wrow .wx{position:static;align-self:stretch;height:100%;display:grid;place-items:center;line-height:1;padding:0;font-size:15px}
+/* Journal: the title row and the tabs never move while you scroll */
+@media(min-height:501px){html[data-lay=tabs] #view>.hometop:has(+.tbs){position:sticky;top:0;z-index:13}html[data-lay=tabs] #view>.hometop+.tbs{top:var(--hh,74px);margin-top:0}}
+html[data-lay=tabs] #view>.hometop:has(+.tbs),html[data-lay=tabs] #view>.hometop+.tbs{background:var(--paper)}
+@media(min-height:501px){html[data-lay=tabs] #view>.hometop:has(+.tbs){box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax -4px)}html[data-lay=tabs] #view>.hometop+.tbs{box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax 0)}}
+#view.enter>.tbs{animation:none!important}

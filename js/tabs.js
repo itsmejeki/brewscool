@@ -22,6 +22,7 @@ window.BC = window.BC || {};
   function kids() { return [].filter.call(root.children, function (e) { return !e.matches(".tbs,header.top,script,style"); }); }
   function put() {
     var o = shown(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); document.documentElement.setAttribute("data-days", o.days); document.documentElement.setAttribute("data-want", o.want); document.documentElement.setAttribute("data-drinks", o.drinks); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
+    pin();
     var k = page(), P = PAGES[k], bar = root.querySelector(":scope>.tbs");
     if (last !== k) { if (k === "log") AT.log = 0; last = k; }
     if (o.mode !== "tabs" || !P || (k === "log" && root.querySelector("#kask")) || document.body.classList.contains("ob") || (k === "journal" && !root.querySelector(".tbp"))) { if (bar) bar.remove(); kids().forEach(function (e) { e.classList.remove("tb-off"); }); return; }
@@ -85,6 +86,9 @@ window.BC = window.BC || {};
     if (!earlier.on) { earlier.on = true; document.addEventListener("input", function (e) { if (e.target.id === "fq-news") document.querySelectorAll("#fout .ncard").forEach(slim); }); }
     if (L.length > 6 && !NALL) { if (!m) { m = document.createElement("button"); m.type = "button"; m.className = "nmore"; m.textContent = "Show " + (L.length - 6) + " more"; m.addEventListener("click", function () { NALL = true; earlier(); }); g.appendChild(m); } } else if (m) m.remove();
   }
+  /* the journal's title row and tabs stay put; the tabs need to know how tall the row above them is */
+  var HR = window.ResizeObserver ? new ResizeObserver(function (E) { var h = E[E.length - 1].target.offsetHeight; if (h) H.style.setProperty("--hh", h + "px"); }) : null, HE = null;
+  function pin() { var h = !learn && root.querySelector(":scope>.hometop"); if (h && h !== HE) { HE = h; if (HR) { HR.disconnect(); HR.observe(h); } H.style.setProperty("--hh", h.offsetHeight + "px"); } }
   function show(i) { var k = page(); AT[k] = i; put(); scrollTo(0, 0); root.classList.remove("tb-in"); void root.offsetWidth; root.classList.add("tb-in"); dispatchEvent(new Event("scroll")); }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-tb]"); if (b) { show(+b.dataset.tb); return; }
