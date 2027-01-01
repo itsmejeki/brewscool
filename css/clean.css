@@ -259,3 +259,15 @@ html[data-text="3"] .dlist .dk{flex-wrap:wrap}html[data-text="3"]:is([data-drink
 @media(min-width:700px){:is(html[data-drinks=wall],html[data-drinks=photos]):not([data-text="3"]) .dlist{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px}}
 /* sticky notes use the same soft colors as the tabs */
 html[data-theme]{--n1:var(--lighty);--n2:color-mix(in srgb,var(--mint) 60%,var(--card));--n3:color-mix(in srgb,var(--pink) 72%,var(--card));--n4:var(--skyl);--n5:color-mix(in srgb,var(--violet) 72%,var(--card))}
+/* Learn page fills the screen: two big start cards, then roomier subjects, with the quiz near the thumb */
+@media(min-height:521px){
+html.inapp:not([data-text="3"]) #app:has(>.inapp-learn>#fout[hidden]){padding-bottom:0!important}
+html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]){min-height:min(calc(100vh - 38px),960px);min-height:min(calc(100dvh - 38px),960px);grid-template-rows:auto auto minmax(138px,1fr) minmax(178px,1.35fr) auto;align-content:start}
+html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;gap:8px!important;height:100%;padding:10px!important;background:var(--n1)!important}
+html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart.ltaste{background:var(--n2)!important}
+html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart>:is(.lsi,svg){width:58px!important;height:58px!important;font-size:30px}
+html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart b{font-size:calc(18px*var(--fs))}html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart small{display:block;margin-top:3px;font-size:calc(13px*var(--fs));line-height:1.3}
+html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]) .boxes{height:100%;grid-auto-rows:1fr}html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]) .boxb{height:100%;justify-content:center}html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]) .boxb svg{width:44px;height:44px;margin-bottom:4px}
+}
+@media(min-height:521px) and (max-height:620px){html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart small{display:none}html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]){grid-template-rows:auto auto minmax(110px,1fr) minmax(178px,1.4fr) auto}html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart>:is(.lsi,svg){width:46px!important;height:46px!important}html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]) .boxb svg{width:36px;height:36px;margin-bottom:2px}}
+@media(min-height:960px){html.inapp:not([data-text="3"]) #app .inapp-learn:has(>#fout[hidden])>.lstart>:is(.lsi,svg){width:84px!important;height:84px!important;font-size:44px}html.inapp:not([data-text="3"]) .inapp-learn:has(>#fout[hidden]) .boxb svg{width:64px;height:64px}}
