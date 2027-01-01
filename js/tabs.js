@@ -3,7 +3,7 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list" }; }
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes" }; }
   BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
@@ -19,7 +19,7 @@ window.BC = window.BC || {};
   function page() { return learn ? (root.querySelector("#npile,.newsgrid") ? "news" : "") : (location.hash || "#journal").slice(1).split("/")[0] || "journal"; }
   function kids() { return [].filter.call(root.children, function (e) { return !e.matches(".tbs,header.top,script,style"); }); }
   function put() {
-    var o = read(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
+    var o = read(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); document.documentElement.setAttribute("data-days", o.days); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
     var k = page(), P = PAGES[k], bar = root.querySelector(":scope>.tbs");
     if (last !== k) { if (k === "log") AT.log = 0; last = k; }
     if (o.mode !== "tabs" || !P || (k === "log" && root.querySelector("#kask")) || document.body.classList.contains("ob") || (k === "journal" && !root.querySelector(".tbp"))) { if (bar) bar.remove(); kids().forEach(function (e) { e.classList.remove("tb-off"); }); return; }

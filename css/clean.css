@@ -1,12 +1,12 @@
 /* cleaner home pages */
-html:not([data-home=big]) #view .tbs~.sec .week .day{border:0;background:none;box-shadow:none;border-radius:0;gap:3px;padding:2px 0;color:var(--ink)}
-html:not([data-home=big]) #view .tbs~.sec .week .day small{color:var(--muted);font-weight:600}
-html:not([data-home=big]) #view .tbs~.sec .week .day b{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:calc(16px*var(--fs));border:1.5px solid transparent}
-html:not([data-home=big]) #view .tbs~.sec .week .day i{display:none}
-html:not([data-home=big]) #view .tbs~.sec .week .day.log b{background:var(--lighty)}
-html:not([data-home=big]) #view .tbs~.sec .week .day.today b{border-color:var(--ink)}
-html:not([data-home=big]) #view .tbs~.sec .week .day.today:has(i:not(:empty)) b{background:var(--crema)}
-html:not([data-home=big]) #view .tbs~.sec .week .day.future{color:var(--dim)}
+html[data-days=circle] #view .tbs~.sec .week .day{border:0;background:none;box-shadow:none;border-radius:0;gap:3px;padding:2px 0;color:var(--ink)}
+html[data-days=circle] #view .tbs~.sec .week .day small{color:var(--muted);font-weight:600}
+html[data-days=circle] #view .tbs~.sec .week .day b{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:calc(16px*var(--fs));border:1.5px solid transparent}
+html[data-days=circle] #view .tbs~.sec .week .day i{display:none}
+html[data-days=circle] #view .tbs~.sec .week .day.log b{background:var(--lighty)}
+html[data-days=circle] #view .tbs~.sec .week .day.today b{border-color:var(--ink)}
+html[data-days=circle] #view .tbs~.sec .week .day.today:has(i:not(:empty)) b{background:var(--crema)}
+html[data-days=circle] #view .tbs~.sec .week .day.future{color:var(--dim)}
 .card.hls{padding:4px 14px;gap:0!important;display:flex;flex-direction:column}
 .hl{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .hl+.hl{border-top:1.5px solid var(--line)}.hl i{flex:0 0 38px;display:grid;place-items:center}.hl i svg{width:34px;height:36px;display:block}
@@ -100,3 +100,23 @@ html[data-clean="1"][data-tabs=folder] .nav button:not([data-tab=log]):not([aria
 html[data-clean="1"][data-tabs=flags] :is(.tbs button:not([aria-selected=true]),.nav button:not([data-tab=log]):not([aria-current=true])){background:color-mix(in srgb,var(--c) 50%,var(--card))}
 html.inapp .bm .bm-hero p.bm-fair{display:block!important;margin:8px 0 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left!important;max-width:none!important;font-size:calc(13px*var(--fs))!important;line-height:1.4!important;color:var(--ink)!important}
 .fmbox .bm-ask small{display:none!important}
+/* the seven days on the journal: notes, yellow, pages, tape (circle is above; box is the first design) */
+html[data-days=notes] #view .tbs~.sec .week .day{--c:var(--crema)}
+html[data-days=notes] #view .tbs~.sec .week .day:nth-child(1){--c:var(--crema)}html[data-days=notes] #view .tbs~.sec .week .day:nth-child(2){--c:var(--mint)}html[data-days=notes] #view .tbs~.sec .week .day:nth-child(3){--c:var(--rose)}html[data-days=notes] #view .tbs~.sec .week .day:nth-child(4){--c:var(--sky)}html[data-days=notes] #view .tbs~.sec .week .day:nth-child(5){--c:var(--violet)}html[data-days=notes] #view .tbs~.sec .week .day:nth-child(6){--c:var(--peach)}html[data-days=notes] #view .tbs~.sec .week .day:nth-child(7){--c:var(--green)}
+html[data-days=pages] #view .tbs~.sec .week .day:nth-child(1){--c:var(--crema)}html[data-days=pages] #view .tbs~.sec .week .day:nth-child(2){--c:var(--mint)}html[data-days=pages] #view .tbs~.sec .week .day:nth-child(3){--c:var(--rose)}html[data-days=pages] #view .tbs~.sec .week .day:nth-child(4){--c:var(--sky)}html[data-days=pages] #view .tbs~.sec .week .day:nth-child(5){--c:var(--violet)}html[data-days=pages] #view .tbs~.sec .week .day:nth-child(6){--c:var(--peach)}html[data-days=pages] #view .tbs~.sec .week .day:nth-child(7){--c:var(--green)}
+html[data-days=tape] #view .tbs~.sec .week .day:nth-child(1){--c:var(--crema)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(2){--c:var(--mint)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(3){--c:var(--rose)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(4){--c:var(--sky)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(5){--c:var(--violet)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(6){--c:var(--peach)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(7){--c:var(--green)}
+html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week {gap:7px;padding-top:7px}
+html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week .day{position:relative;border:0;border-radius:2px;padding:9px 0 5px;color:var(--ink);background:var(--c) linear-gradient(transparent 76%,rgba(30,34,48,.08));box-shadow:1px 2px 0 rgba(30,34,48,.12),2px 5px 7px rgba(30,34,48,.14);transform:rotate(-2deg)}
+html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week .day:nth-child(even){transform:rotate(1.8deg)}html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week .day:nth-child(3n){transform:rotate(-.6deg) translateY(2px)}
+html[data-days=notes] #view .tbs~.sec .week .day:not(.log):not(.today){background-color:color-mix(in srgb,var(--c) 42%,var(--card))}
+html[data-days=yellow] #view .tbs~.sec .week .day{--c:var(--crema)}html[data-days=yellow] #view .tbs~.sec .week .day:not(.log):not(.today){background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week .day.future{box-shadow:none;color:var(--muted)}
+html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week .day.today{transform:translateY(-3px);box-shadow:0 0 0 2px var(--ink),2px 6px 8px rgba(30,34,48,.2)}
+html:is([data-days=notes],[data-days=yellow]) #view .tbs~.sec .week .day.today:before{content:"";position:absolute;top:-8px;left:50%;width:28px;height:13px;margin-left:-14px;background:var(--coral);opacity:.92;transform:rotate(-4deg);clip-path:polygon(0 0,6% 25%,0 50%,6% 75%,0 100%,100% 100%,94% 75%,100% 50%,94% 25%,100% 0)}
+html[data-days=pages] #view .tbs~.sec .week .day{position:relative;padding:0 0 4px;border-radius:7px;overflow:hidden;color:var(--ink);background:var(--card)}
+html[data-days=pages] #view .tbs~.sec .week .day small{width:100%;text-align:center;padding:4px 0 3px;margin-bottom:3px;background:var(--c);border-bottom:1.5px solid var(--edge)}
+html[data-days=pages] #view .tbs~.sec .week .day.today{background:var(--lighty);box-shadow:0 0 0 1.5px var(--edge),2px 3px 0 var(--sh);color:var(--ink)}html[data-days=pages] #view .tbs~.sec .week .day.log i{font-weight:800}
+html[data-days=pages] #view .tbs~.sec .week .day.future{border-style:solid;color:var(--dim);border-color:var(--dash)}html[data-days=pages] #view .tbs~.sec .week .day.future small{background:color-mix(in srgb,var(--c) 40%,var(--card));border-color:var(--dash)}
+html[data-days=tape] #view .tbs~.sec .week {gap:5px}html[data-days=tape] #view .tbs~.sec .week .day{border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);padding:0;gap:4px}
+html[data-days=tape] #view .tbs~.sec .week .day small{color:var(--muted)}html[data-days=tape] #view .tbs~.sec .week .day b{width:100%;padding:9px 0;text-align:center;background:color-mix(in srgb,var(--c) 30%,var(--card));clip-path:polygon(0 0,5% 17%,0 34%,5% 50%,0 67%,5% 84%,0 100%,100% 100%,95% 84%,100% 67%,95% 50%,100% 34%,95% 17%,100% 0);transform:rotate(-2deg)}html[data-days=tape] #view .tbs~.sec .week .day:nth-child(even) b{transform:rotate(2deg)}
+html[data-days=tape] #view .tbs~.sec .week .day:is(.log,.today) b{background:var(--c)}html[data-days=tape] #view .tbs~.sec .week .day.today small{color:var(--ink);font-weight:800;box-shadow:inset 0 -7px 0 var(--crema)}html[data-days=tape] #view .tbs~.sec .week .day.future{color:var(--muted)}
