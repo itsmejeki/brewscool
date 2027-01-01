@@ -167,3 +167,10 @@ html[data-theme] .kasks h2.sobub{position:relative;margin:0;font:600 calc(21px*v
 @media(max-height:500px){html[data-theme] #view .kask{flex-direction:row;align-items:center;justify-content:center;min-height:0}.kasks svg{max-height:130px}.kask .two{flex:1}}
 html[data-theme] .kasks h2.sobub:before{content:none!important}
 html[data-theme] .kasks h2.sobub:after{content:""!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:-9px!important;width:15px!important;height:15px!important;margin:0 0 0 -8px!important;background:var(--card)!important;border:1.5px solid var(--edge)!important;border-width:0 1.5px 1.5px 0!important;border-radius:0!important;clip-path:none!important;transform:rotate(45deg)!important}
+/* he stands on a yellow sticky note */
+html[data-theme] .kasks{position:relative;width:min(290px,100%);margin:0 auto;padding:28px 16px 22px;gap:18px;border-radius:2px;background:var(--crema) linear-gradient(transparent 84%,rgba(30,34,48,.08));box-shadow:1px 2px 0 rgba(30,34,48,.12),3px 8px 14px rgba(30,34,48,.18);transform:rotate(-1.5deg)}
+html[data-theme] .kasks:before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:22px;margin-left:-42px;background:var(--coral);opacity:.88;transform:rotate(-3deg);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+.kasks .so{max-width:170px}html[data-theme] #view .kask{gap:24px!important}
+@media(max-height:700px){.kasks .so{max-width:132px}html[data-theme] .kasks{padding:22px 14px 14px;gap:14px}.kbig{padding:16px 10px 14px}}
+@media(max-height:500px){html[data-theme] .kasks{flex:0 0 270px;margin:0}html[data-theme] .kasks h2.sobub{font-size:calc(18px*var(--fh))}.kasks .so{max-width:110px}}
+@media(max-height:500px){html[data-theme] .kasks{margin-top:10px}html[data-theme] .kasks:before{width:60px;height:16px;top:-7px;margin-left:20px}}
