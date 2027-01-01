@@ -60,3 +60,4 @@ html[data-nw=clip] .npc{--bk:color-mix(in srgb,var(--np) 92%,var(--ink))}html[da
 html[data-tiles][data-tiles][data-tiles][data-tiles][data-tiles][data-tiles] #view :is(.card,.item) .row{background:color-mix(in srgb,var(--card) 62%,transparent)!important;box-shadow:none!important;border:0!important}
 html[data-tiles=tape] #view .item{padding-top:18px}html[data-tiles=tape] #view .fw-p{margin-top:8px}html[data-tiles=tape] #view .item.rowx{padding-top:14px}
 html[data-nw=photo][data-nw][data-lay=tabs].inapp #app .newsgrid>.ncard{grid-column:auto!important}
+html[data-nw].inapp .npnav{margin-top:12px}html[data-nw=clip][data-nw].inapp .ncard.npc>svg.lart{margin-top:20px}html[data-nw=clip].inapp .ncard.npc h3{font-size:calc(22px*var(--fs))!important}html:is([data-nw=clip],[data-nw=photo]).inapp .npstack .nbody{padding-top:9px!important;padding-bottom:9px!important}html[data-nw=photo].inapp .ncard.npc h3{font-size:calc(25px*var(--fs))!important}
