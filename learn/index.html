@@ -6977,7 +6977,7 @@ document.addEventListener('click',e=>{
     if(s.menu||s.itemsOf){ if(isMobile()){state.sheet=s.id;state.menu=null}else{state.menu=state.menu===s.id?null:s.id} renderNav(); return}
     go(s.id); return}
   if(b.dataset.news){openNews(b.dataset.news);return}
-  if(b.dataset.cat){state.newsCat=b.dataset.cat;renderNews();return}
+  if(b.dataset.cat){state.newsCat=b.dataset.cat;render();return}
   if(b.dataset.go){if(b.dataset.item)state.sel[b.dataset.go]=b.dataset.item;go(b.dataset.go,b.dataset.item?{card:true}:{});return}
   if(b.dataset.quiz){startQuiz(b.dataset.quiz);go('quiz',{keep:true});return}
   if(b.dataset.item){state.sel[state.view]=b.dataset.item;render();scrollToCard();return}
@@ -7256,7 +7256,7 @@ helpUI();
     IDX.push({label:'My tasting journal',sub:'Log and rate what you drink',go:'journal',k:'my tasting journal notebook log diary notes rate review',x:'cafe review'});
     IDX.push({label:'How to taste coffee',sub:'5 steps, 7 things to notice, flavor wheel',go:'journal',jv:'guide',k:'how to taste coffee tasting guide flavor wheel',x:'aroma acidity sweetness body aftertaste balance slurp cupping'});
     IDX.push({label:'Quiz yourself',sub:'10 quick questions',go:'quiz',k:'quiz test',x:''});}
-  let NN=0;window.bcFind=q=>{if(NN!==NEWS.length){IDX=null;NN=NEWS.length}return search(q,60)};
+  let NN=0;window.bcFind=q=>{if(NN!==NEWS.length){IDX=null;NN=NEWS.length}return search(q,400)};
   function search(q,max){if(!IDX)build();const w=norm(q).trim().split(/\s+/).filter(Boolean);if(!w.length)return[];
     return IDX.map(e=>{let sc=0;for(const t of w){let m=0;if(e.k.startsWith(t))m=6;else if((' '+e.k).includes(' '+t))m=4;else if(e.k.includes(t))m=3;else if(e.x.includes(t))m=1;if(!m)return null;sc+=m}if(e.item)sc+=.5;if(e.news)sc-=.5;return {e,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,max||8).map(r=>r.e)}
   const box=$('#tsearch'),inp=$('#tsq'),res=$('#tsres'),hdr=document.querySelector('header'),sbtn=$('#srch');
