@@ -362,3 +362,5 @@ html[data-theme] #view .mdy.mdy{background:none!important;border:0!important;box
 .mdy .ldk:nth-of-type(even){background:var(--n4)}.mdy .ldk:nth-of-type(3n+3){background:var(--n3)}
 html[data-clean="0"] #view .stat[style*="--mint"]{background:var(--n2)!important}html[data-clean="0"] #view .stat[style*="--lighty"]{background:var(--n1)!important}html[data-clean="0"] #view .stat[style*="--peach"],html[data-clean="0"] #view .stat[style*="--pink"]{background:var(--n3)!important}
 .th>img~.fbk,.mpc>img~.fbk{display:none}#view .th .fbk,#view .mpc .fbk{width:100%!important;height:100%!important;border:0!important;box-shadow:none!important;transform:none!important}#view .mpc>.fbk{display:block}#view .mpc>img~.fbk{display:none}#view .th>img~.fbk{display:none!important}
+/* Matcha: the + and the main buttons are the deep green from itsmejeki.com */
+html[data-theme=matcha] :is(.btn.c,.nav .plus){background:#34794C;color:#fff}html[data-theme=matcha] .nav .plus svg{stroke:#fff}

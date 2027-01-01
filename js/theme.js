@@ -1,4 +1,4 @@
-/* Brew's Cool colors: Crayon, Pastel, Cinnamon, Romaxy, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
+/* Brew's Cool colors: Crayon, Matcha, Pastel, Cinnamon, Romaxy, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
 window.BC = window.BC || {};
 (function (BC) {
   "use strict";
@@ -9,10 +9,11 @@ window.BC = window.BC || {};
     cinnamon: "#33201A,#33201A,#33201A,#33201A,#FFF9EF,#F4EADC,#E2D3BE,#E9DAC5,#DDA377,#F0D5B5,#F6E5CD,#D67A58,#EBC3AB,#D5D2AE,#E5D6BA,#EDE2CB,#E6C0B4,#E3B29F,#C3C99A,#D9C3C0,#6A3F2C,#62493B,#B59F8B,#75604F,#8F7863,#9C4522,#DCC9B3,#A83A22,#7E3719,#F5D9CC,rgba(51,32,26,.5)",
     cotton: "#3A2633,#3A2633,#3A2633,#3A2633,#FFFBFB,#F8F1F2,#EBDDE1,#EFE1E5,#E9BFCC,#F4DDE4,#FAECF0,#DB91A9,#F2D6D0,#CBE0DF,#BCDAE5,#DBEAF0,#F1D1DB,#E6B5C5,#B8D5CC,#D5CBE3,#3E6B80,#604A5A,#BBA3AE,#76606C,#927A87,#98405F,#DECBD2,#B03A5C,#823452,#F7DBDF,rgba(58,38,51,.5)",
     notebook: "#1E2230,#1E2230,rgba(30;34;48;.16),#1E2230,#FFFFFF,#FAF9F3,#CFDDEE,#D9E0E8,#F9D65E,#FCF0B8,#FDF6D6,#F0837F,#F7CFC9,#A8DCCB,#A9C7EC,#D3E3F6,#F6C4BF,#F2A7A0,#BFE3C4,#CFC6EE,#2B5C9E,#4D5363,#A3ABBA,#616879,#7D8596,#C2691C,#D5D9E0,#D33A40,#A02C31,#FBDEDB,rgba(30;34;48;.5)",
+    matcha: "#22301F,#22301F,rgba(34;48;31;.18),#22301F,#FFFFFF,#EEF4E6,#D5E5C8,#DCE8D2,#A9D18E,#DDEFC9,#EAF4D9,#7DBB87,#F2E3C4,#BFE0A8,#BFDCD6,#DCECE8,#F3DDD3,#E8BFB0,#B5D9B0,#DCDDB2,#34794C,#4C5B47,#A9BB9F,#5F6F59,#7F8F78,#9A5A17,#CFDCC6,#C7463F,#8A3A26,#F7DDD3,rgba(34;48;31;.5)",
     midnight: "#F2E7D9,#A08C7C,#1C1613,#5B4A41,#3A312D,#2C2522,#382F2B,#574A43,#875F30,#655036,#4D4131,#AE5640,#74493D,#375E58,#3A5A6D,#38515F,#6B4557,#704759,#3F6650,#5B4F78,#2A6862,#D3C3B4,#7D6B5F,#C0AF9F,#9A8778,#F0A97C,#66564C,#F2917A,#F0B08C,#74392F,rgba(16,12,10,.62)"
   };
   /* Honey is gone from the list (too close to Crayon); its colors stay only for lessons opened on their own. Anyone who had it gets Crayon */
-  var N = BC.THEMES = { notebook: ["Crayon", "Sunny yellow, red, mint and blue"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], cotton: ["Romaxy", "Dusty pink and quiet sky blue"], midnight: ["Midnight", "Dark, for night time"] };
+  var N = BC.THEMES = { notebook: ["Crayon", "Sunny yellow, red, mint and blue"], matcha: ["Matcha", "Soft greens, calm and fresh"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], cotton: ["Romaxy", "Dusty pink and quiet sky blue"], midnight: ["Midnight", "Dark, for night time"] };
   /* the style is the shape of things; the color is picked on its own, so they mix */
   BC.STYLES = { note: ["Notebook", "Lined paper, tape and sticky notes"], classic: ["Boxy", "The original, with rounded boxes"] };
   var css = "";
