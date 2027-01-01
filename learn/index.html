@@ -6489,13 +6489,11 @@ function renderHome(){
   </section>`;
 }
 function eventsHTML(){return `  <section class="hsec evsec">
-    <div class="hhead"><div><h3>📍 Find coffee events near you</h3><div class="upd">Cuppings, classes, latte art nights and more, wherever you are. Use your location or type a city or ZIP.</div></div></div>
+    <div class="hhead"><div><h3>Coffee events near you</h3></div></div>
     <div class="evfind">
       <button class="btn accent evloc" id="evloc" type="button">📍 Use my location</button>
-      <div class="evor"><span>or search a city or ZIP</span></div>
-      <form class="zipfind" id="zipfind"><label for="zipq" class="sr">City or ZIP</label><div><input id="zipq" type="text" inputmode="text" placeholder="City or ZIP" autocomplete="postal-code" enterkeyhint="search"><button class="btn accent zipgo" id="zipgo" type="submit">🔎 Search</button></div></form>
-      <div class="evrange"><span>Search within</span><div class="chips">${[5,10,25,50].map(r=>`<button class="chip" type="button" data-evr="${r}" aria-pressed="${(store.get('ev-range')||10)===r}">${r} mi</button>`).join('')}</div></div>
-      <small class="evsmall">You’ll pick where to look, and results open in a new tab.</small>
+      <form class="zipfind" id="zipfind"><label for="zipq" class="sr">City or ZIP</label><div><input id="zipq" type="text" inputmode="text" placeholder="Or type a city or ZIP" autocomplete="postal-code" enterkeyhint="search"><button class="btn accent zipgo" id="zipgo" type="submit">Search</button></div></form>
+      <div class="evrange"><span>Within</span><div class="chips">${[5,10,25,50].map(r=>`<button class="chip" type="button" data-evr="${r}" aria-pressed="${(store.get('ev-range')||10)===r}">${r} mi</button>`).join('')}</div></div>
     </div>
     
   </section>`;
@@ -6575,10 +6573,11 @@ const LIVE_NEWS=[
  ['science','Coffee science','coffee study OR caffeine research',['Science','Safety']]
 ];
 function liveNewsURL(q){return 'https://news.google.com/search?q='+encodeURIComponent(q+' when:14d')+'&hl=en-US&gl=US&ceid=US:en'}
+const LIVE_SHORT={machines:'Machines',grinders:'Grinders',accessories:'Tools',brewers:'Brewing',tea:'Tea',harvest:'Prices',industry:'Cafés',science:'Science'};
 function liveNewsHTML(f){
   const hit=LIVE_NEWS.find(x=>x[3].includes(f));
-  return `<div class="livebox"><div class="livehead">${icon('search',18)}<div><b>${hit?`Want the very newest ${hit[1].toLowerCase()} news?`:'Want the very newest?'}</b><span>Our stories are picked and explained every Monday. For anything from the last 2 weeks, search a topic. It opens Google News in a new tab.</span></div></div>
-  <div class="livechips">${(hit?[hit,...LIVE_NEWS.filter(x=>x!==hit)]:LIVE_NEWS).map(([id,l,q])=>`<a class="livechip${hit&&hit[0]===id?' on':''}" href="${liveNewsURL(q)}" target="_blank" rel="noopener">${l}<span aria-hidden="true">↗</span></a>`).join('')}</div></div>`;
+  return `<div class="livebox"><div class="livehead"><div><b>Newest on Google News ↗</b></div></div>
+  <div class="livechips">${LIVE_NEWS.map(([id,l,q])=>`<a class="livechip${hit&&hit[0]===id?' on':''}" href="${liveNewsURL(q)}" target="_blank" rel="noopener" aria-label="${l}, opens Google News">${LIVE_SHORT[id]}</a>`).join('')}</div></div>`;
 }
 function doRefresh(btn){
   btn.classList.add('spin'); btn.disabled=true; btn.querySelector('span').textContent='Checking…';

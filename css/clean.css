@@ -185,3 +185,24 @@ html.inapp .inapp-learn .boxb{min-height:84px;padding:8px 4px 7px;gap:0}html.ina
 html.inapp .inapp-learn>.lquiz{min-height:52px;padding:8px 14px!important;margin:0!important}html.inapp .inapp-learn>.lquiz :is(b,small){display:inline!important;font-size:calc(16px*var(--fs))!important;line-height:1.25}html.inapp .inapp-learn>.lquiz small:before{content:" "}
 @media(max-width:379px){html:not([data-text="2"]):not([data-text="3"]).inapp .inapp-learn>.lquiz :is(b,small){font-size:14.5px!important}html.inapp .inapp-learn>.lquiz{gap:8px;padding:8px 12px!important}}
 html.inapp .inapp-learn>.sotalk{gap:12px}html.inapp .inapp-learn>.sotalk .sobub{padding-left:12px;padding-right:12px}
+/* subject pages: one short line on top, and the groups fold into a single card */
+html:is([data-ls=list],[data-ls=pics]).ls-on:not(.ls-card) #app>.thead{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 8px!important}html:not([data-ls=now]).ls-on #app>.thead>*{flex:0 1 auto}html:not([data-ls=now]).ls-on #app>.thead p{margin:0!important;font-size:calc(15px*var(--fs))!important}html:not([data-ls=now]).ls-on #app>.thead .btn{flex:none;white-space:nowrap}
+html[data-theme].inapp :is(#app,#lslist) .groups.lgs{gap:0!important;background:var(--card);border:1.5px solid var(--dash);border-radius:9px;padding:0 14px;gap:0}
+.lg+.lg{border-top:1.5px solid var(--line)}
+.lgh{display:flex;align-items:center;gap:10px;width:100%;min-height:49px;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.lgh b{flex:1;min-width:0;font:600 calc(17px*var(--fs))/1.2 var(--disp)}.lgh small{color:var(--muted);font-size:calc(13px*var(--fs))}.lgh svg{flex:none;color:var(--muted);transition:transform .18s}.lg.open>.lgh svg{transform:rotate(180deg)}
+:is(#app,#lslist) .lgs .lg.lg.lg:not(.open)>:not(.lgh){display:none!important}
+html[data-theme].inapp .lgs .glabel{margin:0 0 4px!important}
+html[data-theme].inapp :is(#app,#lslist) .lgs .lg.lg .chips{background:none;border:0;border-radius:0;padding:0 0 10px!important}
+html[data-theme]:not([data-ls=pics]).inapp #app .lgs .lg.lg .chips>.chip,html[data-theme].inapp #lslist .lgs .lg.lg .chips>.chip{min-height:44px!important;padding:4px 0 4px 12px!important;border:0!important;border-left:3px solid var(--crema)!important;font-size:calc(15.5px*var(--fs))!important}
+@media(prefers-reduced-motion:reduce){.lgh svg{transition:none}}
+html[data-theme].inapp :is(#app,#lslist) .lgs .lg.lg .chips>.chip:after{font-size:17px}
+html[data-theme]:is([data-ls=list],[data-ls=pics]).ls-on:not(.ls-card) #app>.groups.lgs,html[data-theme].inapp #lslist .groups.lgs{display:block!important}
+/* News, Events tab: events first, then one small grid of news topics */
+html.inapp #app>.evsec{margin:4px 0 0!important}html.inapp .evsec .hhead{margin:0 0 10px!important}html.inapp .evsec h3{margin:0!important;font-size:calc(21px*var(--fh))!important;line-height:1.2!important}
+html.inapp .evsec .evfind{display:flex;flex-direction:column;gap:10px!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}html.inapp .evfind>*{margin:0!important}
+html.inapp .evfind .btn{min-height:48px!important;height:auto;box-shadow:none!important}html.inapp .evfind .zipgo{background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--edge)!important}
+html.inapp .evrange{display:flex!important;align-items:center;gap:10px}html.inapp .evrange>span{flex:none}html.inapp .evrange .chips{flex:1;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}html.inapp .evrange .chip{min-height:44px!important;padding:2px!important;justify-content:center;text-align:center;white-space:nowrap}
+html.inapp #app>.livebox{margin:24px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)}html.inapp .livebox .livehead,html.inapp .livebox .livehead *{color:var(--ink)!important}html.inapp .livebox .livehead{margin:0 0 10px!important}html.inapp .livebox .livehead b{font:600 calc(18px*var(--fs))/1.2 var(--disp)!important}
+html.inapp .livechips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}html.inapp .livechip{display:grid!important;place-items:center;min-height:44px!important;padding:2px!important;border:1.5px solid var(--dash)!important;border-radius:8px!important;background:var(--card)!important;color:var(--ink)!important;font-size:calc(14px*var(--fs))!important;box-shadow:none!important;text-align:center}
+html[data-text="3"].inapp .livechips,html[data-text="3"].inapp .evrange .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.inapp #app>.livebox .livehead,html.inapp #app>.livebox .livehead *{color:var(--ink)!important}
