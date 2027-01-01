@@ -5019,7 +5019,7 @@ function lboxHTML(){return `<div class="boxes">${LEARN.map(g=>{const n=g[2].redu
 function learnHTML(){const cur=state.view;
   return `<button class="lstart" data-go="start"><span class="lsi" aria-hidden="true">🎓</span><span><b>Start here</b><small>New to coffee? Follow the beginner path, one card at a time.</small></span></button>
   ${INBOX()?lboxHTML():`<div class="lgrid">${LEARN.map((g,i)=>`<div class="lgroup" data-lsec="${g[0]}"><div class="lhead"><span class="lnum">${i+1}</span>${icon((SECTIONS.find(x=>x.id===g[0])||{}).icon||'bean',17)}<b>${g[1]}</b></div>${g[2].map(id=>{const t=topic(id);return t?`<button class="lit" data-go="${id}" aria-current="${cur===id}">${t.title}<small>${t.items.length}</small></button>`:''}).join('')}</div>`).join('')}</div>`}
-  <button class="lquiz" data-go="quiz">${icon('check',18)}<span><b>Quiz yourself</b><small>10 quick questions on any topic</small></span></button>`}
+  <button class="lquiz" data-go="quiz">${icon('check',18)}<span><b>Quiz yourself</b><small>with 10 quick questions</small></span></button>`}
 function renderNav(){
   const cur=navOf(state.view);
   $('#topnav').innerHTML=NAV.map(n=>{const isL=n.id==='learn',open=isL&&state.menu==='learn';

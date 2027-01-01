@@ -175,8 +175,13 @@ html[data-theme] .kasks:before{content:"";position:absolute;top:-11px;left:50%;w
 @media(max-height:500px){html[data-theme] .kasks{flex:0 0 270px;margin:0}html[data-theme] .kasks h2.sobub{font-size:calc(18px*var(--fh))}.kasks .so{max-width:110px}}
 @media(max-height:500px){html[data-theme] .kasks{margin-top:10px}html[data-theme] .kasks:before{width:60px;height:16px;top:-7px;margin-left:20px}}
 /* Learn: Siopao peeks out from behind the search bar, and the two cards on top are slim */
-html.inapp .inapp-learn>.sotalk{margin-bottom:-15px!important;padding-right:16px}html.inapp .inapp-learn>.fslot{position:relative;z-index:1}
+html.inapp .inapp-learn>.sotalk{margin-bottom:-15px!important}html.inapp .inapp-learn>.fslot{position:relative;z-index:1}
 html[data-theme=notebook].inapp .inapp-learn .fbar{border-radius:10px}
 html.inapp .inapp-learn>.lstart{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:9px 12px!important;min-height:66px;margin:0!important}
 html.inapp .inapp-learn>.lstart small{display:none}html.inapp .inapp-learn>.lstart b{font-size:calc(16.5px*var(--fs));line-height:1.15}
 html.inapp .inapp-learn>.lstart>:is(.lsi,svg){flex:none;width:40px!important;height:40px!important;margin:0!important}
+html.inapp .inapp-learn .boxes{gap:10px!important}
+html.inapp .inapp-learn .boxb{min-height:84px;padding:8px 4px 7px;gap:0}html.inapp .inapp-learn .boxb svg{width:36px;height:36px;margin-bottom:2px}html.inapp .inapp-learn .boxb small{font-size:calc(12.5px*var(--fs));line-height:1.25}
+html.inapp .inapp-learn>.lquiz{min-height:52px;padding:8px 14px!important;margin:0!important}html.inapp .inapp-learn>.lquiz :is(b,small){display:inline!important;font-size:calc(16px*var(--fs))!important;line-height:1.25}html.inapp .inapp-learn>.lquiz small:before{content:" "}
+@media(max-width:379px){html:not([data-text="2"]):not([data-text="3"]).inapp .inapp-learn>.lquiz :is(b,small){font-size:14.5px!important}html.inapp .inapp-learn>.lquiz{gap:8px;padding:8px 12px!important}}
+html.inapp .inapp-learn>.sotalk{gap:12px}html.inapp .inapp-learn>.sotalk .sobub{padding-left:12px;padding-right:12px}
