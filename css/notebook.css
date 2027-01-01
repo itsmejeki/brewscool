@@ -1,0 +1,43 @@
+/* Notebook theme: lined paper, washi tape and sticky notes, like itsmejeki.com */
+@font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(../fonts/fredoka-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Patrick Hand';font-display:swap;src:url(../fonts/patrick-hand-latin-400-normal.woff2) format('woff2')}
+html[data-theme=notebook] body,html[data-theme=notebook].inapp body,html[data-theme=notebook] #intro{font-weight:600;--mx:max(8px,calc(50% - 274px));background-color:var(--paper)!important;background-image:linear-gradient(90deg,transparent var(--mx),var(--margin) var(--mx) calc(var(--mx) + 1.5px),transparent 0),linear-gradient(transparent 30.5px,var(--rule) 0)!important;background-size:100% 32px!important}
+html[data-theme=notebook] :is(h1,h2,h3,.disp,.ttl b,.big){font-weight:600;letter-spacing:0}
+html[data-theme=notebook] .ttl small{font:400 calc(16px*var(--fs))/1.2 'Patrick Hand',var(--body)}
+/* paper cards: almost square corners and a soft lift */
+html[data-theme=notebook] :is(.card,.item,.pick,.fold,.stat,.row,.polaroid,.msbox,.empty,.boxb,.lstart,.lquiz,.detail,.ncard,.livebox,.bm-hero,.tcard,.lcard,.recipe,.fcard,.say){border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
+html[data-theme=notebook] :is(.card,.item,.pick,.fold,.boxb,.lstart,.detail,.ncard){border-width:1.5px}
+html[data-theme=notebook] .row{border-color:#B9C3D2}
+html[data-theme=notebook] :is(.btn,.in,.day,.mday,.chip,.addb,.seg button,.waddb){border-radius:9px}
+html[data-theme=notebook] :is(.btn.c,.nav .plus){background:#D33A40;color:#fff}
+html[data-theme=notebook] :is(.btn.y,.btn.c,.btn.d,.seg button[aria-pressed=true],.nav .plus){box-shadow:2px 3px 0 var(--sh)}
+/* colored cards are sticky notes: no outline, a little shade at the bottom */
+html[data-theme=notebook] :is(.card[style*="background"],.boxb,.fold){border-color:transparent;background-image:linear-gradient(transparent 82%,rgba(30,34,48,.05))!important;box-shadow:1px 2px 0 rgba(30,34,48,.1),3px 7px 12px rgba(30,34,48,.13)!important}
+html[data-theme=notebook] .fold{background-color:var(--f)}
+html[data-theme=notebook] :is(.fold,.boxb):nth-child(odd){transform:rotate(-.8deg)}html[data-theme=notebook] :is(.fold,.boxb):nth-child(even){transform:rotate(.7deg)}
+/* washi tape on top, in the middle */
+html[data-theme=notebook] .taped:after{content:none}
+html[data-theme=notebook] .taped:before{top:-10px;left:50%;width:74px;height:20px;margin-left:-37px;background:var(--tape,var(--rose));opacity:.9;transform:rotate(-2deg);clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 100%,96% 100%,100% 78%,96% 60%,100% 40%,96% 20%,100% 0)}
+html[data-theme=notebook] .pick.taped{--tape:var(--mint)}
+html[data-theme=notebook] :is(.link,.more){text-decoration-color:var(--heart);text-decoration-thickness:2px}
+/* page titles sit on a strip of tape */
+html[data-theme=notebook] #view>header.top:not(.hometop) .ttl b{display:inline-block;padding:5px 16px 6px;background:var(--mint);transform:rotate(-1.2deg);clip-path:polygon(0 8%,2% 0,98% 3%,100% 22%,99% 45%,100% 70%,98.5% 100%,2% 97%,.5% 78%,1.4% 50%,0 30%)}
+html[data-theme=notebook] #view>header.top:not(.hometop) .ttl small{display:block;margin-top:3px}
+html[data-theme=notebook] .day.today,html[data-theme=notebook] .mday.today{background:#D33A40}
+/* bottom menu: colored folder dividers, like the CluckYeah notebook */
+html[data-theme=notebook] .nav{background:transparent;border:0;pointer-events:none}html[data-theme=notebook] .nav:before{content:"";position:absolute;inset:14px 0 0;background:var(--paper);border-top:1.5px solid var(--ink)}
+html[data-theme=notebook] .nav .in5{position:relative;align-items:end;gap:0;padding:0 6px;pointer-events:auto}
+html[data-theme=notebook] .nav button{--c:var(--lighty);min-height:60px;background:var(--c);border:1.5px solid var(--ink);border-bottom:0;border-radius:13px 13px 0 0;margin-left:-1.5px;position:relative;font-weight:800}
+html[data-theme=notebook] .nav button[data-tab=find]{--c:var(--mint)}html[data-theme=notebook] .nav button[data-tab=learn]{--c:var(--sky)}html[data-theme=notebook] .nav button[data-tab=news]{--c:var(--pink)}
+html[data-theme=notebook] .nav button[data-tab=log]{background:none;border:0;justify-content:end}html[data-theme=notebook] .nav .plus{margin:0 0 8px;width:56px;height:56px;border-radius:50%}
+html[data-theme=notebook] .nav button[aria-current=true]{min-height:69px}html[data-theme=notebook] .nav button[aria-current=true] .pill{background:none}
+html[data-theme=notebook] .nav button[aria-current=true]:before{content:"";position:absolute;top:6px;left:28%;right:28%;height:4px;border-radius:4px;background:var(--ink)}
+html[data-theme=notebook] .sheet .box{border-radius:6px 6px 0 0;background-image:linear-gradient(transparent 30.5px,var(--rule) 0);background-size:100% 32px}
+html[data-theme=notebook].inapp .chips>.chip{border-radius:9px}
+html[data-theme=notebook] .nav button{padding:0;font-size:calc(11.5px*var(--fs));white-space:nowrap}
+html[data-theme=notebook] .nav button[data-tab=log]:before{content:none!important}
+html[data-theme=notebook] :is(.card[style*="--crema"],.card.duo[style*="--crema"],.bm-hero,.thead){background-color:#FCE895!important}
+html[data-theme=notebook] .fduo>*{border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
+html[data-text="3"][data-theme=notebook] .nav button{font-size:calc(9.5px*var(--fs))}html[data-text="2"][data-theme=notebook] .nav button{font-size:calc(10.5px*var(--fs))}
+html[data-theme=notebook] :is(.thead,.bm-hero):before,html[data-theme=notebook] :is(.thead,.bm-hero):after{background:var(--rose)!important;opacity:.9}

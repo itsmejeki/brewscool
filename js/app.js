@@ -469,6 +469,12 @@
     if (k === "recent" && DB.entries.length > 40) h += '<button class="link" data-act="go" data-to="#all">See all ' + DB.entries.length + "</button>";
     openSheet('<div class="ehead"><h2 style="margin:0;font-size:calc(24px*var(--fh))">' + FOLD[k][0] + '</h2><button type="button" class="wx" data-act="close" aria-label="Close">✕</button></div><div class="foldin">' + h + "</div>"); $("#sheet").classList.add("foldsh");
   }
+  /* the journal as notebook tabs: every section says which tab it sits on */
+  function tabHome(list, favs, S, mk) {
+    var P = function (n, x) { return '<div class="tbp" data-p="' + n + '">' + x + "</div>"; }, m = BC.METHODS, got = m.filter(function (x) { return S.methods[x[0]]; }), pv = got.concat(m.filter(function (x) { return !S.methods[x[0]]; })).slice(0, 10);
+    return P(0, pairCards()) + P(1, '<section class="sec"><div class="sechead"><h2>Recent</h2>' + (list.length > 3 ? '<button class="link" data-act="go" data-to="#all">See all ' + list.length + "</button>" : "") + "</div>" + list.slice(0, 3).map(row).join("") + "</section>" + (favs.length ? '<section class="sec"><div class="sechead"><h2><span class="heart">♥</span> Favorites</h2>' + (loved().length > 2 ? '<button class="link" data-act="go" data-to="#loved/all">See all ' + loved().length + "</button>" : "") + "</div>" + favs.slice(0, 2).map(row).join("") + "</section>" : "")) + P(2, wantCard()) +
+      P(3, '<section class="sec card" id="t-pass"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">My passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + '</button></div><div class="stamps">' + pv.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section><section class="sec"><h2>' + MONTHS[new Date().getMonth()] + " so far</h2>" + monthTiles(mk, true) + "</section>");
+  }
   function vHome() {
     var list = sorted(), S = stampsOf(DB.entries), now = new Date(), ws = weekStart(now), logged = {};
     DB.entries.forEach(function (e) { logged[e.date] = 1; });
@@ -488,7 +494,9 @@
     if (!list.length) {
       h += '<section class="sec card taped" style="background:var(--crema)"><h2 style="font-size:calc(22px*var(--fh))">Log your first drink</h2><p style="margin:0">Every drink you log earns stamps for your passport: the brew method, the drink, the origin and the process.</p><button class="btn c" data-act="go" data-to="#log" style="align-self:flex-start">+ Log a drink</button><button class="link" data-act="go" data-to="#backup" style="align-self:flex-start">Have a backup file? Import it</button></section>' + wantCard() + (taste() ? pickCard() : "");
     }
-    else return peeker(h + pairCards() + foldGrid());
+    else if (BC.lay && BC.lay.mode() === "tabs") return peeker(h + tabHome(list, favs, S, mk));
+    else if (!BC.lay || BC.lay.mode() === "boxes") return peeker(h + pairCards() + foldGrid());
+    else h += pairCards() + wantCard();
     h += '<section class="sec card" id="t-pass"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">My coffee passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + "</button></div><div class=\"stamps\">" +
       preview.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="small">' + got.length + " of " + m.length + " brew methods" + (next ? " · next: " + esc(next[0]) : " · all collected!") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section>';
     h += '<section class="sec"><h2>' + MONTHS[now.getMonth()] + ' so far</h2>' + monthTiles(mk, true) + '</section>';
@@ -1025,6 +1033,7 @@
   var PREFILL = null;
   function quickPref() { try { return localStorage.getItem("brewscool:quick") !== "0"; } catch (e) { return true; } }
   function logWith(fn) { F = null; PREFILL = fn; go("#log"); }
+  BC.redraw = function () { if (!overlay() && !/^#log/.test(location.hash)) again(); };
   function again() { var y = scrollY; closeSheet(); route(); scrollTo(0, y); }
   /* pop-ups add a history step, so the phone's Back button closes them instead of leaving the page */
   function overlay() { return $("#sheet") || $("#cel") || $(".bigph") || $(".phed"); }
