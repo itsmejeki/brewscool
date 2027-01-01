@@ -6874,7 +6874,7 @@ function catalogHTML(){
 
 function renderMatch(){
   app.innerHTML = `<div class="bm" data-fm="home">
-    <section class="bm-hero"><div><div class="eyebrow">Find your coffee</div><h2>Which beans should you buy?</h2>
+    <section class="bm-hero"><div><div class="eyebrow">Find your coffee</div><h2>Which beans should you buy?</h2><p class="bm-fair">Picks are based on taste, and nobody pays us for them. The maker works at a coffee bar that sells some of these brands.</p>
       <p>Answer four quick questions and get your top 3 coffees from ${new Set(BEANS.map(b=>b.roaster)).size} specialty roasters, with a link to buy each one. Fine-tune if you know what you like.</p>
       <div class="bm-heroact"><button class="btn ghostbtn" data-bmreset>Start over</button><button class="btn accent bm-jump" data-bmjump>See my matches ↓</button></div></div></section>
     <div class="fhome"><div class="fduo"><button type="button" class="fbig" data-fm="match"><b>Match me</b><span>4 quick questions, then your top 3.</span><i>Start</i></button><button type="button" class="fbig dk" data-fm="browse"><b>Browse all</b><span>${BEANS.length} coffees from ${new Set(BEANS.map(b=>b.roaster)).size} roasters.</span><i>Look around</i></button></div>
@@ -6885,7 +6885,6 @@ function renderMatch(){
     </div>
     <section class="bm-cat" id="bmCat">${catalogHTML()}</section>
     <button class="bm-float" data-bmjump type="button" hidden>See my matches ↓</button>
-    <p class="bm-fair">Picks are based on taste, and nobody pays us for them. The maker works at a coffee bar that sells some of these brands.</p>
     <p class="bm-fine bm-foot">Coffee list checked on each roaster's site in November and December 2026. Coffees marked “Seasonal or limited” rotate, and prices and stock can change, so check the roaster's page. Roasts marked “est.” weren't listed by the roaster. Acidity, body and best-for are estimated from the roast and tasting notes. Matching tool adapted from Bean Match by Jesus Bacsal.</p>
   </div>`;
   floatSetup();
