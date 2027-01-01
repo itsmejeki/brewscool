@@ -357,3 +357,7 @@ html[data-text="3"][data-month] .mday b{font-size:15px}html[data-text="3"][data-
 .mcal~.sec .ldk .lde>.stars~span{display:none}html[data-month=photo] .legend>span:nth-child(2) i{background:var(--card)!important;border:2.5px solid var(--ink)}
 html[data-month=photo] #view .mday.today{background:var(--card)!important;color:var(--ink)}html[data-month=photo] #view .mday.today .mpc{border-radius:7px}html[data-month=photo] .mday i:empty{display:none}
 html[data-sty=note][data-theme=notebook]:not([data-month=photo]) .legend>span:nth-child(2) i{background:#D33A40!important}
+/* the picked day sits right on the page: its drinks are notes already */
+html[data-theme] #view .mdy.mdy{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:14px;gap:10px}
+.mdy .ldk:nth-of-type(even){background:var(--n4)}.mdy .ldk:nth-of-type(3n+3){background:var(--n3)}
+html[data-clean="0"] #view .stat[style*="--mint"]{background:var(--n2)!important}html[data-clean="0"] #view .stat[style*="--lighty"]{background:var(--n1)!important}html[data-clean="0"] #view .stat[style*="--peach"],html[data-clean="0"] #view .stat[style*="--pink"]{background:var(--n3)!important}
