@@ -327,3 +327,10 @@ html[data-lay=tabs] #view>.hometop:has(+.tbs),html[data-lay=tabs] #view>.hometop
 /* nothing to scroll to: no scroller */
 html.fits{overflow-y:hidden!important}
 html.snug #view>.sec,html.snug #view>.tbp>.sec{margin-top:9px}html.snug #view .sec:not(.card){gap:7px}html.snug #view .tbs{margin-bottom:8px}html.snug #view>.hometop+.tbs{margin-bottom:8px}html.snug #view .row,html.snug #view .item{padding-top:7px;padding-bottom:7px}html.snug #view .sec.card{padding-top:12px;padding-bottom:12px}
+/* every button gives a little when pressed. Uses `scale`, so tilted notes keep their tilt */
+@media(prefers-reduced-motion:no-preference){
+:is(#view,#app,#sheet,.nav) :is(.tbs button,.fv,.dk,.wck,.wgo,.wx,.waddb,.hl,.hl2,.kbig,.stb,.swt,.link,.bigav,.mday,.so,.boxb,.lstart,.lquiz,.fbig,.ncard:not(.npc),.pill,.nmore,.livechip,.lgh,.favr,.lmode button,.seg button,.nearly button){transition:scale .14s ease-out}
+:is(#view,#app,#sheet) :is(.tbs button,.fv,.dk,.wgo,.hl,.kbig,.stb,.boxb,.lstart,.lquiz,.fbig,.ncard:not(.npc),.lgh,.favr,.waddb):active{scale:.97}
+:is(#view,#app,#sheet) :is(.link,.pill,.nmore,.livechip,.bigav,.mday:not(:disabled),.so,.swt):active{scale:.94}
+:is(#view,#app,#sheet) :is(.wck,.wx):active{scale:.86}
+html.inapp #app .chip{transition:scale .14s ease-out}html.inapp #app .chip:active{scale:.94}}
