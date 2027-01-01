@@ -640,7 +640,7 @@
   function askTea() { return BC.lay && BC.lay.tea() === "ask"; }
   function vKind(e) {
     var t = e.kind === "tea", two = [["coffee", BEAN, "Coffee"], ["tea", LEAF, "Tea"]];
-    if (askTea()) { if (e.kind || e.id || e.drink || e.coffee.name || e.method) return ""; return '<section class="sec kask" id="kask"><h2>What are you drinking?</h2><div class="two">' + two.map(function (x) { return '<button type="button" class="kbig" data-act="kind" data-v="' + x[0] + '">' + x[1] + "<b>" + x[2] + "</b><small>" + (x[0] === "tea" ? "Green, matcha, milk tea…" : "Espresso, latte, V60…") + "</small></button>"; }).join("") + "</div></section>"; }
+    if (askTea()) { if (e.kind || e.id || e.drink || e.coffee.name || e.method) return ""; return '<section class="sec kask" id="kask"><div class="kasks"><h2 class="sobub">What are you drinking?</h2>' + (BC.sio.on() ? BC.sio.bun("smile", 190, {}, "log") : "") + '</div><div class="two">' + two.map(function (x) { return '<button type="button" class="kbig" data-act="kind" data-v="' + x[0] + '">' + x[1] + "<b>" + x[2] + "</b><small>" + (x[0] === "tea" ? "Green, matcha, milk tea…" : "Espresso, latte, V60…") + "</small></button>"; }).join("") + "</div></section>"; }
     return '<div class="seg two2 kseg" role="group" aria-label="Coffee or tea">' + two.map(function (x) { return '<button type="button" data-act="kind" data-v="' + x[0] + '" aria-pressed="' + ((x[0] === "tea") === t) + '">' + x[1] + x[2] + "</button>"; }).join("") + "</div>";
   }
   function vLog() {

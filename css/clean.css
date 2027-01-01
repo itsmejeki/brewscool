@@ -160,3 +160,10 @@ html[data-theme] .chips.dgrid{display:grid;grid-template-columns:repeat(4,minmax
 html[data-theme] .dgrid .chip{width:100%;min-width:0;min-height:44px;padding:3px 2px;justify-content:center;text-align:center;border-radius:8px;font-size:calc(13.5px*var(--fs));line-height:1.1;letter-spacing:-.01em}
 html[data-text="2"] .chips.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}html[data-text="3"] .chips.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:350px){html[data-theme] .chips.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ask first: Siopao asks, and the two choices sit low, near the thumb */
+html[data-theme] #view .kask{margin:0!important;min-height:calc(100vh - 188px);min-height:calc(100dvh - 188px);display:flex;flex-direction:column;justify-content:flex-end;gap:18px!important;padding-bottom:26px}
+.kasks{display:flex;flex-direction:column;align-items:center;gap:20px}.kasks .so{position:static}
+html[data-theme] .kasks h2.sobub{position:relative;margin:0;font:600 calc(21px*var(--fh))/1.2 var(--disp);text-align:center}
+@media(max-height:500px){html[data-theme] #view .kask{flex-direction:row;align-items:center;justify-content:center;min-height:0}.kasks svg{max-height:130px}.kask .two{flex:1}}
+html[data-theme] .kasks h2.sobub:before{content:none!important}
+html[data-theme] .kasks h2.sobub:after{content:""!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:-9px!important;width:15px!important;height:15px!important;margin:0 0 0 -8px!important;background:var(--card)!important;border:1.5px solid var(--edge)!important;border-width:0 1.5px 1.5px 0!important;border-radius:0!important;clip-path:none!important;transform:rotate(45deg)!important}
