@@ -255,10 +255,26 @@
   /* the lesson drawing, moved in close so it reads at this size */
   function wantPic(g) { return g[4].replace('viewBox="0 0 160 120"', 'viewBox="' + (g[1] === "own" ? "44 24 72 72" : g[0].charAt(0) === "d" ? "26 14 106 106" : g[0].charAt(0) === "w" ? "31 25 97 97" : "24 8 112 112") + '"'); }
   function wantCard() {
-    var L = wants(); if (!L.length && !DB.entries.length) return ""; var cap = BC.lay && /wall|polaroid/.test(BC.lay.want()) ? 4 : 3, few = L.length > cap && !WALL ? L.slice(0, cap) : L;
-    return '<section class="sec card wantc" id="t-want"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + BC.GUIDE_DEFS + '</defs></svg><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">Want to try</h2><button class="link" data-act="go" data-to="#learn/drinks">Find more</button></div>' + few.map(function (g) {
+    gdefs(); var L = wants(); if (!L.length && !DB.entries.length) return ""; var cap = BC.lay && /wall|polaroid/.test(BC.lay.want()) ? 4 : 3, few = L.length > cap && !WALL ? L.slice(0, cap) : L;
+    return '<section class="sec card wantc" id="t-want"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">Want to try</h2><button class="link" data-act="go" data-to="#learn/drinks">Find more</button></div>' + few.map(function (g) {
       var own = g[1] === "own"; return '<div class="wrow"><button type="button" class="wgo" ' + (own ? 'data-act="want-log" data-v="' + esc(g[0]) + '"' : 'data-act="go" data-to="#learn/' + g[1] + "/" + g[0] + '/recipe"') + '><i aria-hidden="true">' + wantPic(g) + "</i><span><b>" + esc(g[2]) + "</b>" + (own && (g[5] || g[6]) ? '<em>' + esc([g[5], g[6]].filter(Boolean).join(" · ")) + "</em>" : "") + "<small>" + (own ? "Log it when you try it" : g[1] === "tea-brewing" ? "See how to make it" : "See the recipe") + ' ›</small></span></button><button type="button" class="wx" data-act="unwant" data-v="' + esc(g[0]) + '" aria-label="Remove ' + esc(g[2]) + '">✕</button></div>'; }).join("") + (L.length > cap ? '<button type="button" class="link wall" data-act="want-all" style="align-self:flex-start;min-height:44px">' + (WALL ? "Show fewer" : "Show all " + L.length) + "</button>" : "") +
       '<button type="button" class="waddb" data-act="want-add"><b aria-hidden="true">+</b>Add a drink</button>' + "</section>";
+  }
+  /* the lesson drawings share one set of colors, kept outside the page so hidden tabs can't switch it off */
+  function gdefs() { if (document.getElementById("gdefs")) return; var d = document.createElement("div"); d.id = "gdefs"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; d.innerHTML = '<svg width="0" height="0"><defs>' + BC.GUIDE_DEFS + "</defs></svg>"; document.body.appendChild(d); }
+  /* no photo? draw the drink, or the way it was brewed */
+  var SAME = { macchiato: "espresso macchiato", "cold brew": "cold brew with cold foam", gibraltar: "cortado", "matcha latte": "matcha", chai: "stovetop masala chai", "iced tea": "iced and cold-brew tea", "pour over": "", "black tea": "black tea" };
+  function drinkPic(e) {
+    var k = function (t) { return plain(t).replace(/^caffe /, ""); }, n = k(e.drink || ""), w = n && SAME[n] ? k(SAME[n]) : n, g = w && BC.GUIDE.filter(function (x) { return k(x[2]) === w; })[0]; if (g) return wantPic(g);
+    var m = plain(e.method || ""), M = BC.METHODS.filter(function (x) { return m && (plain(x[0]) === m || x[2].some(function (y) { return plain(y) === m; })); })[0], ic = BC.isTea(e) ? "tea" : e.drink ? BC.DRINK_ICON(e.drink) : M ? M[1] : "bean";
+    return '<svg class="dline" viewBox="-5 -5 50 50"><path d="' + (BC.ICONS[ic] || BC.ICONS.cup) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function drinkList(L, from) {
+    var k = BC.lay && BC.lay.drinks ? BC.lay.drinks() : "now"; if (k === "now") return L.map(row).join(""); gdefs();
+    return '<div class="dlist">' + L.map(function (e, i) {
+      var pl = sub({ setting: e.setting, place: e.place, coffee: e.coffee, tea: e.tea, drink: e.drink, flavors: [] });
+      return '<button type="button" class="dk k' + (i + from) % 5 + '" data-act="open" data-id="' + e.id + '">' + (e.photos && e.photos.length ? thumb(e) : '<span class="dpic" aria-hidden="true">' + drinkPic(e) + "</span>") +
+        '<span class="dtx"><b><span>' + esc(title(e)) + "</span>" + (e.fav ? ' <span class="heart" aria-label="Favorite">♥</span>' : "") + '</b><span class="dpl">' + esc(pl) + "</span>" + (e.flavors.length ? '<span class="dfl">' + esc(e.flavors.slice(0, 2).join(", ")) + "</span>" : "") + '</span><span class="dend"><span class="ddt">' + esc(nice(e.date)) + "</span>" + stars(e.rating) + "</span></button>"; }).join("") + "</div>";
   }
   /* a drink that gets logged leaves the list */
   function wantDone(e, id) { var g = wants().filter(function (x) { return x[0] === id || (plain(x[2]) === plain(e.drink) && (!x[5] || sameName(x[5], e.place.name))); })[0]; if (!g) return ""; unwant(g[0]); return g[2]; }
@@ -489,7 +505,7 @@
   /* the journal as notebook tabs: every section says which tab it sits on */
   function tabHome(list, favs, S, mk) {
     var P = function (n, x) { return '<div class="tbp" data-p="' + n + '">' + x + "</div>"; }, m = BC.METHODS, got = m.filter(function (x) { return S.methods[x[0]]; }), pv = got.concat(m.filter(function (x) { return !S.methods[x[0]]; })).slice(0, 10);
-    return P(0, homeCards(list)) + P(1, '<section class="sec"><div class="sechead"><h2>Recent</h2>' + (list.length > 3 ? '<button class="link" data-act="go" data-to="#all">See all ' + list.length + "</button>" : "") + "</div>" + list.slice(0, 3).map(row).join("") + "</section>" + (favs.length ? '<section class="sec"><div class="sechead"><h2><span class="heart">♥</span> Favorites</h2>' + (loved().length > 2 ? '<button class="link" data-act="go" data-to="#loved/all">See all ' + loved().length + "</button>" : "") + "</div>" + favs.slice(0, 2).map(row).join("") + "</section>" : "")) + P(2, wantCard()) +
+    return P(0, homeCards(list)) + P(1, '<section class="sec"><div class="sechead"><h2>Recent</h2>' + (list.length > 3 ? '<button class="link" data-act="go" data-to="#all">See all ' + list.length + "</button>" : "") + "</div>" + drinkList(list.slice(0, BC.lay.drinks && /wall|photos/.test(BC.lay.drinks()) ? 4 : 3), 0) + "</section>" + (favs.length ? '<section class="sec"><div class="sechead"><h2><span class="heart">♥</span> Favorites</h2>' + (loved().length > 2 ? '<button class="link" data-act="go" data-to="#loved/all">See all ' + loved().length + "</button>" : "") + "</div>" + drinkList(favs.slice(0, 2), 3) + "</section>" : "")) + P(2, wantCard()) +
       P(3, '<section class="sec card" id="t-pass"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">My passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + '</button></div><div class="stamps">' + pv.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section><section class="sec"><h2>' + MONTHS[new Date().getMonth()] + " so far</h2>" + monthTiles(mk, true) + "</section>");
   }
   function vHome() {
