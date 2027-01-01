@@ -13,7 +13,7 @@ window.BC = window.BC || {};
   };
   var N = BC.THEMES = { honey: ["Honey", "Soft yellow, easy on the eyes"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], cotton: ["Romaxy", "Dusty pink and quiet sky blue"], notebook: ["Crayon", "Sunny yellow, red, mint and blue"], midnight: ["Midnight", "Dark, for night time"] };
   /* the style is the shape of things; the color is picked on its own, so they mix */
-  BC.STYLES = { classic: ["Classic", "Rounded boxes, clear outlines"], note: ["Notebook", "Lined paper, tape and sticky notes"] };
+  BC.STYLES = { note: ["Notebook", "Lined paper, tape and sticky notes"], classic: ["Boxy", "The original, with rounded boxes"] };
   var css = "";
   Object.keys(P).forEach(function (t) { var o = {}; P[t].split(/,(?![^(]*\))/).forEach(function (v, i) { o[K[i]] = v.replace(/;/g, ","); }); P[t] = o; css += (t === "honey" ? ":root," : "") + 'html[data-theme="' + t + '"]{' + K.map(function (k) { return "--" + k + ":" + o[k]; }).join(";") + ";color-scheme:" + (t === "midnight" ? "dark" : "light") + "}\n"; });
   BC.PAL = P;
