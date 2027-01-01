@@ -3,10 +3,10 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "list", drinks: o.drinks || "strips", favs: o.favs || "board" }; }
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "list", drinks: o.drinks || "strips", favs: o.favs || "board", month: o.month || "tape" }; }
   /* the day, drink and want-to-try looks are sticky notes, so they only apply to the Notebook style */
   function shown() { var o = read(); if (BC.theme && BC.theme.read().style === "classic") { o.days = "box"; if (!/^(now|list)$/.test(o.want)) o.want = "wall"; if (o.drinks !== "now") o.drinks = "strips"; } return o; }
-  BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; }, want: function () { return shown().want; }, drinks: function () { return shown().drinks; }, favs: function () { return read().favs; } };
+  BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; }, want: function () { return shown().want; }, drinks: function () { return shown().drinks; }, favs: function () { return read().favs; }, month: function () { return read().month; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
   var PAGES = {
@@ -21,7 +21,7 @@ window.BC = window.BC || {};
   function page() { return learn ? (root.querySelector("#npile,.newsgrid") ? "news" : "") : (location.hash || "#journal").slice(1).split("/")[0] || "journal"; }
   function kids() { return [].filter.call(root.children, function (e) { return !e.matches(".tbs,header.top,script,style"); }); }
   function put() {
-    var o = shown(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); document.documentElement.setAttribute("data-days", o.days); document.documentElement.setAttribute("data-want", o.want); document.documentElement.setAttribute("data-drinks", o.drinks); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
+    var o = shown(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); document.documentElement.setAttribute("data-days", o.days); document.documentElement.setAttribute("data-want", o.want); document.documentElement.setAttribute("data-drinks", o.drinks); document.documentElement.setAttribute("data-month", o.month); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
     pin(); fitSoon();
     var k = page(), P = PAGES[k], bar = root.querySelector(":scope>.tbs");
     if (last !== k) { if (k === "log") AT.log = 0; last = k; }
