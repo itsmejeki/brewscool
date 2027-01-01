@@ -27,7 +27,10 @@ window.BC = window.BC || {};
   var alone = /\/learn\//.test(location.pathname) && !/[?&]app=1/.test(location.search);
   function now() { if (alone) return "honey"; var o = read(); return o.auto && mq.matches ? "midnight" : o.color; }
   function apply() { var t = now(); document.documentElement.setAttribute("data-theme", t); document.documentElement.setAttribute("data-sty", alone ? "classic" : read().style); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "midnight" ? P[t].paper : P[t].crema); }
-  BC.theme = { read: read, now: now, set: function (o) { var c = read(); if (o.color) c.color = o.color; if (o.auto != null) c.auto = !!o.auto; if (o.style) c.style = o.style; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} apply(); }, dark: function () { return mq.matches; }, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} apply(); } };
+  /* new people start in Notebook; anyone with a journal already keeps the boxy look until they switch */
+  function fresh() { try { localStorage.setItem(KEY, JSON.stringify({ color: "notebook", auto: true, style: "note" })); } catch (e) {} }
+  try { if (!/\/learn\//.test(location.pathname) && !localStorage.getItem(KEY) && !localStorage.getItem("brewscool:v1")) fresh(); } catch (e) {}
+  BC.theme = { read: read, now: now, set: function (o) { var c = read(); if (o.color) c.color = o.color; if (o.auto != null) c.auto = !!o.auto; if (o.style) c.style = o.style; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} apply(); }, dark: function () { return mq.matches; }, clear: function () { fresh(); apply(); } };
   /* text size: 1 normal, 2 large, 3 extra large */
   var TK = "brewscool:text";
   function size() { var n; try { n = +localStorage.getItem(TK); } catch (e) {} return n === 2 || n === 3 ? n : 1; }

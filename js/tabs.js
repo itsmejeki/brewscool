@@ -3,9 +3,12 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "list", drinks: o.drinks || "strips", favs: o.favs || "board", month: o.month || "tape" }; }
+  /* lessons opened on their own, outside the app, keep their first design */
+  if (learn && !window.BCPV && !/[?&]app=1/.test(location.search)) return;
+  /* Jeki's picks (Jan 1, 2027). Only the Power Builder preview (window.BCPV) can switch to the other looks */
+  function read() { var o; if (window.BCPV) try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "auto", home: o.home || "list", card: o.card || "compact", clean: o.clean === true, tea: o.tea || "ask", ls: o.ls || "list", days: o.days || "notes", want: o.want || "list", drinks: o.drinks || "strips", favs: o.favs || "board", month: o.month || "tape" }; }
   /* the day, drink and want-to-try looks are sticky notes, so they only apply to the Notebook style */
-  function shown() { var o = read(); if (BC.theme && BC.theme.read().style === "classic") { o.days = "box"; if (!/^(now|list)$/.test(o.want)) o.want = "wall"; if (o.drinks !== "now") o.drinks = "strips"; } return o; }
+  function shown() { var o = read(); if (o.look === "auto") o.look = BC.theme && BC.theme.read().style === "note" ? "flags" : "folder"; if (BC.theme && BC.theme.read().style === "classic") { o.days = "box"; if (!/^(now|list)$/.test(o.want)) o.want = "wall"; if (o.drinks !== "now") o.drinks = "strips"; } return o; }
   BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; }, want: function () { return shown().want; }, drinks: function () { return shown().drinks; }, favs: function () { return read().favs; }, month: function () { return read().month; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
@@ -120,5 +123,5 @@ window.BC = window.BC || {};
   document.addEventListener("keydown", function (e) { var t = e.target.closest && e.target.closest(".tbs"); if (!t || !/^Arrow(Left|Right)$/.test(e.key)) return; var l = [].slice.call(t.children), i = l.indexOf(e.target) + (e.key === "ArrowRight" ? 1 : -1), n = l[(i + l.length) % l.length].dataset.tb; show(+n); var f = root.querySelector('.tbs [data-tb="' + n + '"]'); if (f) f.focus(); });
   if (root) { new MutationObserver(put).observe(root, { childList: true }); put(); }
   addEventListener("storage", function (e) { if (!e.key || e.key === K || e.key === "brewscool:theme") { put(); if (!learn && BC.redraw) BC.redraw(); } });
-  BC.lay.set = function (o) { var c = read(); for (var k in o) c[k] = o[k]; try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) {} put(); };
+  BC.lay.set = function (o) { var c = read(); for (var k in o) c[k] = o[k]; if (window.BCPV) try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) {} put(); };
 })(window.BC);

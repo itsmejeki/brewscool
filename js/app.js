@@ -272,16 +272,18 @@
     return '<svg class="dline" viewBox="-5 -5 50 50"><path d="' + (BC.ICONS[ic] || BC.ICONS.cup) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   /* the newest log on Today: a photo taped to a note, with everything on its own line */
+  /* the photo, with a drawing waiting behind it in case the photo is gone from this phone */
+  function pthumb(e) { return '<span class="th"><img alt="" data-ph="' + esc(e.photos[0]) + '"><span class="dpic fbk" aria-hidden="true">' + drinkPic(e) + "</span></span>"; }
   function lastDrink(e) {
     gdefs(); var pl = sub({ setting: e.setting, place: e.place, coffee: e.coffee, tea: e.tea, drink: e.drink, flavors: [] });
-    return '<button type="button" class="ldk" data-act="open" data-id="' + e.id + '">' + (e.photos && e.photos.length ? thumb(e) : '<span class="dpic" aria-hidden="true">' + drinkPic(e) + "</span>") +
+    return '<button type="button" class="ldk" data-act="open" data-id="' + e.id + '">' + (e.photos && e.photos.length ? pthumb(e) : '<span class="dpic" aria-hidden="true">' + drinkPic(e) + "</span>") +
       '<span class="ldt"><b>' + esc(title(e)) + (e.fav ? ' <span class="heart" aria-label="Favorite">♥</span>' : "") + '</b><span class="ldp">' + esc(pl) + "</span>" + (e.flavors.length ? '<span class="ldf">' + e.flavors.slice(0, 2).map(function (x) { return "<i>" + esc(x) + "</i>"; }).join("") + "</span>" : "") + '<span class="lde">' + stars(e.rating) + "<span>" + esc(nice(e.date)) + "</span></span></span></button>";
   }
   function drinkList(L, from) {
     var k = BC.lay && BC.lay.drinks ? BC.lay.drinks() : "now"; if (k === "now") return L.map(row).join(""); gdefs();
     return '<div class="dlist">' + L.map(function (e, i) {
       var pl = sub({ setting: e.setting, place: e.place, coffee: e.coffee, tea: e.tea, drink: e.drink, flavors: [] });
-      return '<button type="button" class="dk k' + (i + from) % 5 + '" data-act="open" data-id="' + e.id + '">' + (e.photos && e.photos.length ? thumb(e) : '<span class="dpic" aria-hidden="true">' + drinkPic(e) + "</span>") +
+      return '<button type="button" class="dk k' + (i + from) % 5 + '" data-act="open" data-id="' + e.id + '">' + (e.photos && e.photos.length ? pthumb(e) : '<span class="dpic" aria-hidden="true">' + drinkPic(e) + "</span>") +
         '<span class="dtx"><b><span>' + esc(title(e)) + "</span>" + (e.fav ? ' <span class="heart" aria-label="Favorite">♥</span>' : "") + '</b><span class="dpl">' + esc(pl) + "</span>" + (e.flavors.length ? '<span class="dfl">' + esc(e.flavors.slice(0, 2).join(", ")) + "</span>" : "") + '</span><span class="dend"><span class="ddt">' + esc(nice(e.date)) + "</span>" + stars(e.rating) + "</span></button>"; }).join("") + "</div>";
   }
   /* a drink that gets logged leaves the list */
@@ -366,7 +368,7 @@
     var d0 = parse(LM + "-01"), y = d0.getFullYear(), m = d0.getMonth(), n = new Date(y, m + 1, 0).getDate(), lead = (d0.getDay() + 6) % 7, list = inMonth(LM), by = {}, T = today();
     list.forEach(function (e) { (by[e.date] = by[e.date] || []).push(e); });
     /* each logged day wears its photo, or a drawing of the drink */
-    var mv = BC.lay && BC.lay.month ? BC.lay.month() : "now", face = function (L) { var e = L.filter(function (x) { return x.photos && x.photos.length; })[0]; return '<span class="mpc" aria-hidden="true">' + (e ? '<img alt="" data-pt="' + esc(e.photos[0]) + '">' : drinkPic(L[0])) + "</span>"; }; if (mv !== "now") gdefs();
+    var mv = BC.lay && BC.lay.month ? BC.lay.month() : "now", face = function (L) { var e = L.filter(function (x) { return x.photos && x.photos.length; })[0]; return '<span class="mpc" aria-hidden="true">' + (e ? '<img alt="" data-pt="' + esc(e.photos[0]) + '"><span class="fbk">' + drinkPic(e) + "</span>" : drinkPic(L[0])) + "</span>"; }; if (mv !== "now") gdefs();
     var ns = newStamps(function (d) { return d.slice(0, 7) === LM; }), sd = {}; var S = stampsOf(DB.entries); ns.forEach(function (x) { sd[S[x[0]][x[1]]] = 1; });
     if (!LD) LD = LM === T.slice(0, 7) ? (by[T] || !list.length ? T : list[0].date) : list.length ? list[0].date : LM + "-01";
     var cells = ""; for (var i = 0; i < lead; i++) cells += "<span></span>";
@@ -566,7 +568,7 @@
     return '<p class="small muted fcount" role="status">' + plural(L.length, k === "places" ? "place" : "drink") + (k === "all" ? "" : " from all months") + "</p><section class=\"sec\">" + L.map(k === "places" ? placeItem : row).join("") + "</section>";
   }
   function listNow(k) { var b = $("#lbody"); if (b && BC.find.has(LQ[k])) { b.innerHTML = listFind(k); BC.photos.fill(b); } }
-  function frameReady() { if (!frame) { frame = document.createElement("iframe"); frame.title = "Learn"; frame.src = "learn/index.html?app=1#home"; $("#learnwrap").appendChild(frame); } try { return frame.contentWindow.bcFind; } catch (e) { return null; } }
+  function frameReady() { if (!frame) { frame = document.createElement("iframe"); frame.title = "Learn"; frame.src = "learn/index.html?app=1&v=125#home"; $("#learnwrap").appendChild(frame); } try { return frame.contentWindow.bcFind; } catch (e) { return null; } }
   function vSearch() { return '<header class="top fhead"><a class="rbtn" href="#journal" aria-label="Back">←</a>' + BC.find.bar("fq", "Search everything", FQ) + '</header><div id="fres">' + searchHTML() + "</div>"; }
   var FWAIT = 0;
   function searchHTML() {
@@ -742,7 +744,7 @@
       '<section class="sec card"><h2 style="font-size:calc(22px*var(--fh))">Say hi</h2><p class="small muted" style="margin:0">Questions, ideas or a café I should try? I read every message.</p><a class="btn d" href="mailto:hello@brewscool.com">hello@brewscool.com</a></section>' +
       '<section class="sec card" style="background:var(--peach)"><h2 style="font-size:calc(22px*var(--fh))">More from Jeki</h2><p class="small" style="margin:0">My coffee blog, videos, favorite gear and other apps.</p><a class="btn" href="https://www.itsmejeki.com/" target="_blank" rel="noopener" aria-label="Visit itsmejeki.com, opens in a new tab">itsmejeki.com <span aria-hidden="true">↗</span></a></section>' +
       '<section class="sec card" style="background:var(--mint)"><h2 style="font-size:calc(22px*var(--fh))">How we pick coffees</h2><p style="margin:0">' + FAIR + "</p></section>" +
-      '<p class="small muted" style="text-align:center">Brew’s Cool 1.24.2 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p><p class="small muted" style="text-align:center;margin-top:10px">© 2026 The Jeki Studio. All rights reserved.<br>Brew’s Cool, its drawings, characters (yes, Siopao too) and writing may not be copied or reused without permission.</p>';
+      '<p class="small muted" style="text-align:center">Brew’s Cool 1.25 · <a href="privacy.html">Privacy</a><br>Made with coffee in Westmont, IL</p><p class="small muted" style="text-align:center;margin-top:10px">© 2026 The Jeki Studio. All rights reserved.<br>Brew’s Cool, its drawings, characters (yes, Siopao too) and writing may not be copied or reused without permission.</p>';
   }
   function vBackup() {
     return back(DB.me ? "Back up my journal" : "Bring back my journal", DB.me ? plural(DB.entries.length, "tasting") + " on this phone" : "", DB.me ? "#me" : "#character") + (!DB.me ? "" : '<section class="sec card" style="background:var(--lighty)"><h2 style="font-size:calc(20px*var(--fs))">Save a backup</h2><p style="margin:0">Your journal, photos, syrups and profile are saved only on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="btn d" data-act="export">Save a backup file</button></section>') + '<section class="sec card"><h2 style="font-size:calc(20px*var(--fs))">Got a new phone?</h2><p style="margin:0">Import your backup file here. Tastings you already have won’t be doubled.</p><label class="btn" for="f-imp">Import a backup file</label><input type="file" id="f-imp" accept=".json,application/json" class="sr"></section>';
@@ -813,7 +815,7 @@
       '<section class="sec card"><div class="sechead"><h2>Gold seals</h2><button class="link" data-act="go" data-to="#passport">See passport</button></div>' + sealRow(S) + "</section>" +
       '<section class="sec card likes" style="background:var(--mint)"><div class="sechead"><h2>How I like my coffee</h2><button class="link" data-act="go" data-to="#taste">' + (tags.length ? "Edit" : "Answer") + "</button></div>" + (tags.length ? '<div class="chips minit">' + homeTags(tags).map(function (x) { return '<span class="ptag">' + esc(x) + "</span>"; }).join("") + '</div><p class="small" style="margin:0">These help choose your Picked for you.</p>' : '<p style="margin:0">Answer 5 quick questions and we’ll pick coffees for you.</p>') + "</section>" +
       favCard() +
-      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Theme and colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.24.2 · <a href="privacy.html">Privacy</a><br>© 2026 The Jeki Studio. All rights reserved.</p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
+      '<section class="sec">' + linkRow("My syrups", plural(DB.syrups.length, "recipe"), "#syrups") + linkRow("Theme and colors", colorNow(), "#colors") + linkRow("Text size", BC.TEXT[BC.text.now()], "#text") + linkRow("Siopao", BC.sio.on() ? "Tagging along" : "Taking a nap", "#siopao") + '<button type="button" class="row" data-act="tour"><span class="mid"><b>Take the quick tour</b><span>See where everything is</span></span><b aria-hidden="true">›</b></button>' + '<button type="button" class="item rowx" style="background:var(--peach)" data-act="go" data-to="#about"><img src="img/jeki.png" alt="" class="mk"><span class="mid"><b class="big">Meet the maker</b><span>Who made Brew’s Cool, and how to say hi</span></span><b aria-hidden="true">›</b></button></section><p class="small muted" style="text-align:center;margin-bottom:4px">Brew’s Cool 1.25 · <a href="privacy.html">Privacy</a><br>© 2026 The Jeki Studio. All rights reserved.</p><p style="text-align:center;margin:0"><button class="link" data-act="go" data-to="#startover" style="min-height:44px">Start over</button></p>';
   }
   /* making a character and answering the coffee questions; W is the working copy, W.first = first time opening the app */
   var W = null;
@@ -918,7 +920,7 @@
     var on = BC.sio.on(), L = [
       { m: "happy", t: on ? "Hi" + sioName() + "! I’m Siopao." : "Welcome" + sioName() + "!", p: (on ? "I’m a little bun who loves coffee. Want me to show you around? It’s " : "Want a quick look around? It’s ") + "@ short stops. First, pick the text size that’s easiest to read:", x: function () { return textSeg(); }, go: "Show me around" },
       { m: "yum", q: '.nav [data-tab="log"]', t: "Log every cup", p: on ? "Tap the + after you drink something. Give it stars, and I’ll react! You can also pick how it made you feel and add photos." : "Tap the + after you drink something. Give it stars, pick flavors, and add photos if you like." },
-      { m: "excited", q: "#t-pass", t: "Collect stamps", p: "New drinks, brew methods, origins and processes all earn stamps. There are 72 to find, with badges and awards along the way." },
+      { m: "excited", q: '#view>.tbs [data-tb="3"], #t-pass', t: "Collect stamps", p: "New drinks, brew methods, origins and processes all earn stamps. There are 72 to find, with badges and awards along the way." },
       { here: 1, q: ".sotalk", t: "That’s me!", p: "Tap me here for a coffee pun. You’ll find me on other pages too, always up to something." },
       { m: "smile", o: { prop: "lens" }, q: '.nav [data-tab="find"]', t: "Find your next coffee", p: "Answer four quick questions, and see beans that fit your taste." },
       { m: "smile", o: { prop: "glasses", look: "-5,8" }, q: '.nav [data-tab="learn"], .nav [data-tab="news"]', t: "Learn a little", p: "Swipe through short lessons, learn how to taste coffee, and try a quiz. Fresh coffee news comes in every Monday." },
@@ -944,7 +946,7 @@
     var tip = d.querySelector(".tip"), hole = d.querySelector(".hole"), vh = innerHeight, vw = document.documentElement.clientWidth;
     tip.style.cssText = ""; if (!s.q) { d.className = "mid"; hole.style.cssText = ""; return; }
     d.className = "";
-    var els = [].slice.call(document.querySelectorAll(s.q)); if (!els.length) { TS++; tourShow(); return; }
+    var els = [].slice.call(document.querySelectorAll(s.q)).filter(function (x) { return x.offsetHeight; }); if (!els.length) { TS++; tourShow(); return; }
     if (!still && !els[0].closest(".nav")) scrollBy(0, els[0].getBoundingClientRect().top - 90);
     var a = 1e4, b = 1e4, c = 0, e = 0; els.forEach(function (x) { var r = (x.querySelector(".plus") || x).getBoundingClientRect(); a = Math.min(a, r.left); b = Math.min(b, r.top); c = Math.max(c, r.right); e = Math.max(e, r.bottom); });
     var m = 6; e = Math.min(e, b + vh * (vh < 700 ? .24 : .38)); a = Math.max(4, a - m); b = Math.max(4, b - m); c = Math.min(vw - 4, c + m); e = Math.min(vh - 2, e + m);
@@ -1045,7 +1047,7 @@
   function showFrame(tab, card) {
     var goal = card || FRAME_TABS[tab];
     var w = $("#learnwrap");
-    if (!frame) { frame = document.createElement("iframe"); frame.title = "Learn"; frame.src = "learn/index.html?app=1#" + goal; w.appendChild(frame); }
+    if (!frame) { frame = document.createElement("iframe"); frame.title = "Learn"; frame.src = "learn/index.html?app=1&v=125#" + goal; w.appendChild(frame); }
     else { try { frame.contentWindow.postMessage(card ? { bcCard: card } : { bcTab: goal }, location.origin); } catch (e) {} }
     w.hidden = false;
   }
