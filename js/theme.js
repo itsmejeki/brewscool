@@ -1,4 +1,4 @@
-/* Brew's Cool colors: Honey, Pastel, Cinnamon, Romaxy, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
+/* Brew's Cool colors: Crayon, Pastel, Cinnamon, Romaxy, Midnight, and "Match my phone". Loaded first by the app and by the lessons. */
 window.BC = window.BC || {};
 (function (BC) {
   "use strict";
@@ -11,7 +11,8 @@ window.BC = window.BC || {};
     notebook: "#1E2230,#1E2230,rgba(30;34;48;.16),#1E2230,#FFFFFF,#FAF9F3,#CFDDEE,#D9E0E8,#F9D65E,#FCF0B8,#FDF6D6,#F0837F,#F7CFC9,#A8DCCB,#A9C7EC,#D3E3F6,#F6C4BF,#F2A7A0,#BFE3C4,#CFC6EE,#2B5C9E,#4D5363,#A3ABBA,#616879,#7D8596,#C2691C,#D5D9E0,#D33A40,#A02C31,#FBDEDB,rgba(30;34;48;.5)",
     midnight: "#F2E7D9,#A08C7C,#1C1613,#5B4A41,#3A312D,#2C2522,#382F2B,#574A43,#875F30,#655036,#4D4131,#AE5640,#74493D,#375E58,#3A5A6D,#38515F,#6B4557,#704759,#3F6650,#5B4F78,#2A6862,#D3C3B4,#7D6B5F,#C0AF9F,#9A8778,#F0A97C,#66564C,#F2917A,#F0B08C,#74392F,rgba(16,12,10,.62)"
   };
-  var N = BC.THEMES = { honey: ["Honey", "Soft yellow, easy on the eyes"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], cotton: ["Romaxy", "Dusty pink and quiet sky blue"], notebook: ["Crayon", "Sunny yellow, red, mint and blue"], midnight: ["Midnight", "Dark, for night time"] };
+  /* Honey is gone from the list (too close to Crayon); its colors stay only for lessons opened on their own. Anyone who had it gets Crayon */
+  var N = BC.THEMES = { notebook: ["Crayon", "Sunny yellow, red, mint and blue"], pastel: ["Pastel", "Lavender and soft pink"], cinnamon: ["Cinnamon", "Caramel, cream and espresso"], cotton: ["Romaxy", "Dusty pink and quiet sky blue"], midnight: ["Midnight", "Dark, for night time"] };
   /* the style is the shape of things; the color is picked on its own, so they mix */
   BC.STYLES = { note: ["Notebook", "Lined paper, tape and sticky notes"], classic: ["Boxy", "The original, with rounded boxes"] };
   var css = "";
@@ -21,7 +22,7 @@ window.BC = window.BC || {};
   css += ":root{--fs:1;--fh:1}html[data-text=\"2\"]{--fs:1.17;--fh:1.1}html[data-text=\"3\"]{--fs:1.36;--fh:1.2}";
   var s = document.createElement("style"); s.id = "theme-vars"; s.textContent = css; (document.head || document.documentElement).appendChild(s);
   var KEY = "brewscool:theme", mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : { matches: false };
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} o = o || {}; return { color: N[o.color] ? o.color : "honey", auto: o.auto !== false, style: o.style === "note" || o.style === "classic" ? o.style : o.color === "notebook" ? "note" : "classic" }; }
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} o = o || {}; return { color: N[o.color] ? o.color : "notebook", auto: o.auto !== false, style: o.style === "note" || o.style === "classic" ? o.style : o.color === "notebook" ? "note" : "classic" }; }
   /* the lessons opened on their own (not inside the app) keep the original look */
   var alone = /\/learn\//.test(location.pathname) && !/[?&]app=1/.test(location.search);
   function now() { if (alone) return "honey"; var o = read(); return o.auto && mq.matches ? "midnight" : o.color; }
@@ -33,8 +34,8 @@ window.BC = window.BC || {};
   function sizeUp() { document.documentElement.setAttribute("data-text", alone ? 1 : size()); }
   BC.TEXT = ["", "Normal", "Large", "Extra large"];
   BC.text = { now: size, set: function (n) { try { localStorage.setItem(TK, n); } catch (e) {} sizeUp(); } };
-  /* pictures (share cards, certificate) can't read page colors, so they get real ones; Midnight pictures use Honey */
-  BC.pal = function () { var t = now(); return P[t === "midnight" ? "honey" : t]; };
+  /* pictures (share cards, certificate) can't read page colors, so they get real ones; Midnight pictures use Crayon */
+  BC.pal = function () { var t = now(); return P[t === "midnight" ? "notebook" : t]; };
   BC.solid = function (svg) { var p = BC.pal(); return svg.replace(/var\(--([a-z0-9]+)\)/g, function (m, k) { return p[k] || m; }); };
   apply(); sizeUp();
   if (mq.addEventListener) mq.addEventListener("change", apply); else if (mq.addListener) mq.addListener(apply);
