@@ -30,7 +30,7 @@ window.BC = window.BC || {};
     var want = P[0].map(function (n, i) { return on[i] ? '<button type="button" role="tab" data-tb="' + i + '" aria-selected="' + (i === a) + '"><span>' + nm(i, n) + "</span></button>" : ""; }).join("");
     if (bar.dataset.h !== want) { bar.dataset.h = want; bar.innerHTML = want; }
     if (k === "news") earlier();
-    if (k === "news") { var ev = root.querySelector(":scope>.evsec"), lv = root.querySelector(":scope>.livebox"); if (ev && lv && (lv.compareDocumentPosition(ev) & 4)) { lv.before(ev); return; } }
+    if (k === "news") { var ev = root.querySelector(":scope>.evsec"), lv = root.querySelector(":scope>.livebox"); if (ev && lv && (lv.compareDocumentPosition(ev) & 4)) { lv.before(ev); return; } if (ev && BC.sio && BC.sio.on() && !ev.querySelector(".evn")) { var nt = document.createElement("div"); nt.className = "kasks evn"; nt.innerHTML = '<p class="sobub">Looking for events near you?</p>' + BC.sio.bun("smile", 150, { prop: "lens" }, "find"); ev.prepend(nt); } }
     L.forEach(function (e, i) { e.classList.toggle("tb-off", G[i] >= 0 && G[i] !== a); });
     if (k === "log") { var s = root.querySelector(".savebar"), nx = -1; for (var i = a + 1; i < on.length && nx < 0; i++) if (on[i]) nx = i; if (s) { var b = s.querySelector(".tbn"); if (nx < 0) { if (b) b.remove(); } else { if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn tbn"; s.prepend(b); } if (b.textContent !== "Next: " + nm(nx, P[0][nx])) { b.dataset.tb = nx; b.textContent = "Next: " + nm(nx, P[0][nx]); } } } }
   }

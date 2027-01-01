@@ -13,7 +13,7 @@ html[data-theme=notebook] :is(.btn,.in,.day,.mday,.chip,.addb,.seg button,.waddb
 html[data-theme=notebook] :is(.btn.c,.nav .plus){background:#D33A40;color:#fff}
 html[data-theme=notebook] :is(.btn.y,.btn.c,.btn.d,.seg button[aria-pressed=true],.nav .plus){box-shadow:2px 3px 0 var(--sh)}
 /* colored cards are sticky notes: no outline, a little shade at the bottom */
-html[data-theme=notebook] :is(.card[style*="background"],.boxb,.fold){border-color:transparent;background-image:linear-gradient(transparent 82%,rgba(30,34,48,.05))!important;box-shadow:1px 2px 0 rgba(30,34,48,.1),3px 7px 12px rgba(30,34,48,.13)!important}
+html[data-theme=notebook] :is(.card[style*="background"],.boxb,.fold){border-color:transparent;background-image:none!important;box-shadow:2px 3px 0 rgba(30,34,48,.14)!important}
 html[data-theme=notebook] .fold{background-color:var(--f)}
 html[data-theme=notebook] :is(.fold,.boxb):nth-child(odd){transform:rotate(-.8deg)}html[data-theme=notebook] :is(.fold,.boxb):nth-child(even){transform:rotate(.7deg)}
 /* washi tape on top, in the middle */
