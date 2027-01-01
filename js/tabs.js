@@ -3,9 +3,9 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "wall", drinks: o.drinks || "strips", favs: o.favs || "board" }; }
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false, tea: o.tea || "switch", ls: o.ls || "list", days: o.days || "notes", want: o.want || "list", drinks: o.drinks || "strips", favs: o.favs || "board" }; }
   /* the day, drink and want-to-try looks are sticky notes, so they only apply to the Notebook style */
-  function shown() { var o = read(); if (BC.theme && BC.theme.read().style === "classic") { o.days = "box"; if (o.want !== "now") o.want = "wall"; if (o.drinks !== "now") o.drinks = "strips"; } return o; }
+  function shown() { var o = read(); if (BC.theme && BC.theme.read().style === "classic") { o.days = "box"; if (!/^(now|list)$/.test(o.want)) o.want = "wall"; if (o.drinks !== "now") o.drinks = "strips"; } return o; }
   BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; }, tea: function () { return read().tea; }, want: function () { return shown().want; }, drinks: function () { return shown().drinks; }, favs: function () { return read().favs; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
