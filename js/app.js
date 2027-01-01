@@ -441,12 +441,13 @@
   /* ---------- views ---------- */
   /* Siopao peeks from behind the first yellow card */
   /* this week's try and the picked coffee, side by side. Only the short version here; the rest is one tap away */
-  function pairCards() {
+  function pairCards(part) {
     var x = weekTry(), t = x.t, ok = !!x.done, nm = t[0].replace(/^(an?|naming) /, function (m) { return m === "naming " ? "Name " : ""; }), P = picks(), one = P && P.length ? P[Math.round(+weekStart(new Date()) / 6048e5) % P.length] : null, why = one && one.why[0] || ""; one = one && one.b;
     nm = nm.charAt(0).toUpperCase() + nm.slice(1);
     var a = '<section class="card duo taped" style="background:' + (ok ? "var(--green)" : "var(--crema)") + '"><span class="tag">' + (ok ? "You tried it!" : "This week’s try") + "</span><h2>" + esc(nm) + "</h2><p>" + (ok ? "A new one comes on Monday." : esc(t[4]) + ".") + '</p><div class="hbot">' + (ok ? '<button class="btn" data-act="open" data-id="' + x.done.id + '">See it</button>' : '<button class="btn c" data-act="try-log">Log it</button><div class="hlinks">' + (t[3] ? '<button class="link" data-act="go" data-to="#learn/' + t[3] + '">Learn how</button>' : "") + '<button class="link" data-act="try-next">Swap</button></div>') + "</div></section>";
     var b = one ? '<button type="button" class="pick duo taped" data-act="go" data-to="#picks"><span class="tag">' + (P.answers ? "From your answers" : "Picked for you") + '</span><span class="hbag">' + bagSVG("#F2C75F", 44) + "</span><b>" + esc(one[0]) + "</b><span>" + esc(one[1]) + "</span>" + (why ? '<span class="hwhy">' + esc(why.charAt(0).toUpperCase() + why.slice(1)) + "</span>" : "") + '<span class="more">' + (P.length > 1 ? "See all " + P.length + " picks" : "See this pick") + "</span></button>"
       : '<button type="button" class="pick duo taped" data-act="go" data-to="#taste"><span class="tag">Picked for you</span><b>Tell us what you like</b><span>Answer 5 quick questions and we’ll pick a coffee.</span><span class="more">Answer them</span></button>';
+    if (part) return { a: a, b: b, nm: nm, done: ok ? x.done.id : "", sub: ok ? "You tried it!" : t[4], one: one, why: why, learn: t[3] };
     return '<div class="sec sohide">' + (BC.sio.on() ? BC.sio.talk("home", 116, 86, { look: "0,7" }) : "") + '<div class="pair">' + a + b + "</div></div>";
   }
   function peeker(h) { var a = h.indexOf('<section class="sec card taped"'), z = h.indexOf("</section>", a) + 10; if (a < 0 || !BC.sio.on()) return h; return h.slice(0, a) + '<div class="sec sohide">' + BC.sio.talk("home", 116, 86, { look: "0,7" }) + h.slice(a, z).replace("sec card", "card") + "</div>" + h.slice(z); }
@@ -469,10 +470,22 @@
     if (k === "recent" && DB.entries.length > 40) h += '<button class="link" data-act="go" data-to="#all">See all ' + DB.entries.length + "</button>";
     openSheet('<div class="ehead"><h2 style="margin:0;font-size:calc(24px*var(--fh))">' + FOLD[k][0] + '</h2><button type="button" class="wx" data-act="close" aria-label="Close">✕</button></div><div class="foldin">' + h + "</div>"); $("#sheet").classList.add("foldsh");
   }
+  /* cleaner home pages. list: two slim lines, one: one card at a time, calm: Siopao and two small lines */
+  var HT = 0;
+  function homeCards(list) {
+    var k = BC.lay.home(); if (k === "big") return pairCards();
+    var c = pairCards(1), on = BC.sio.on(), pen = '<svg viewBox="0 0 48 48" stroke="#2A1E1A" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + FOLD.want[2] + "</svg>", bag = bagSVG("#F2C75F", 34);
+    var nm = c.one ? c.one[0] : "Tell us what you like", by = c.one ? c.one[1] : "5 quick questions", to = c.one ? "#picks" : "#taste", peek = function (x) { return '<div class="sec sohide">' + (on ? BC.sio.talk("home", 104, 76, { look: "0,7" }) : "") + x + "</div>"; };
+    var ln = function (ic, tag, n, act) { return '<button type="button" class="hl" ' + act + '><i aria-hidden="true">' + ic + "</i><span><small>" + tag + "</small><b>" + esc(n) + '</b></span><em aria-hidden="true">›</em></button>'; };
+    var two = '<div class="card hls">' + ln(pen, c.done ? "You tried it!" : "This week’s try", c.nm, 'data-act="hcard"') + ln(bag, "Picked for you", nm, 'data-act="go" data-to="' + to + '"') + "</div>";
+    if (k === "list") return peek(two) + '<section class="sec hlast"><div class="sechead"><h2>Last drink</h2></div>' + row(list[0]) + "</section>";
+    if (k === "one") return peek('<div class="card hone"><div class="hsw" role="group" aria-label="Show">' + ["Try this", "Picked for you"].map(function (t, i) { return '<button type="button" data-act="ht" data-v="' + i + '" aria-pressed="' + (HT === i) + '">' + t + "</button>"; }).join("") + '</div><div class="hob"><i aria-hidden="true">' + (HT ? bag : pen) + "</i><div><b>" + esc(HT ? nm : c.nm) + "</b><span>" + esc(HT ? by : c.sub) + '</span></div></div><div class="hoa">' + (HT ? '<button class="btn y" data-act="go" data-to="' + to + '">' + (c.one ? "See my picks" : "Answer them") + "</button>" : c.done ? '<button class="btn y" data-act="open" data-id="' + c.done + '">See it</button>' : '<button class="btn y" data-act="try-log">Log it</button><button class="link" data-act="hcard">More</button>') + "</div></div>");
+    return '<section class="sec hcalm">' + (on ? '<p class="sobub">' + BC.sio.line("home") + "</p>" + BC.sio.bun("smile", 168, {}, "home") : "") + "<h2>" + (new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening") + (DB.me && DB.me.name ? ", " + esc(DB.me.name) : "") + "</h2></section>" + two;
+  }
   /* the journal as notebook tabs: every section says which tab it sits on */
   function tabHome(list, favs, S, mk) {
     var P = function (n, x) { return '<div class="tbp" data-p="' + n + '">' + x + "</div>"; }, m = BC.METHODS, got = m.filter(function (x) { return S.methods[x[0]]; }), pv = got.concat(m.filter(function (x) { return !S.methods[x[0]]; })).slice(0, 10);
-    return P(0, pairCards()) + P(1, '<section class="sec"><div class="sechead"><h2>Recent</h2>' + (list.length > 3 ? '<button class="link" data-act="go" data-to="#all">See all ' + list.length + "</button>" : "") + "</div>" + list.slice(0, 3).map(row).join("") + "</section>" + (favs.length ? '<section class="sec"><div class="sechead"><h2><span class="heart">♥</span> Favorites</h2>' + (loved().length > 2 ? '<button class="link" data-act="go" data-to="#loved/all">See all ' + loved().length + "</button>" : "") + "</div>" + favs.slice(0, 2).map(row).join("") + "</section>" : "")) + P(2, wantCard()) +
+    return P(0, homeCards(list)) + P(1, '<section class="sec"><div class="sechead"><h2>Recent</h2>' + (list.length > 3 ? '<button class="link" data-act="go" data-to="#all">See all ' + list.length + "</button>" : "") + "</div>" + list.slice(0, 3).map(row).join("") + "</section>" + (favs.length ? '<section class="sec"><div class="sechead"><h2><span class="heart">♥</span> Favorites</h2>' + (loved().length > 2 ? '<button class="link" data-act="go" data-to="#loved/all">See all ' + loved().length + "</button>" : "") + "</div>" + favs.slice(0, 2).map(row).join("") + "</section>" : "")) + P(2, wantCard()) +
       P(3, '<section class="sec card" id="t-pass"><div class="sechead"><h2 style="font-size:calc(22px*var(--fh))">My passport</h2><button class="link" data-act="go" data-to="#passport">See all ' + plural(count(S), "stamp") + '</button></div><div class="stamps">' + pv.map(function (x, i) { return stampBtn("methods", x[0], x[1], S.methods[x[0]], i); }).join("") + '</div><div class="bar"><i style="width:' + Math.round(got.length / m.length * 100) + '%"></i></div></section><section class="sec"><h2>' + MONTHS[new Date().getMonth()] + " so far</h2>" + monthTiles(mk, true) + "</section>");
   }
   function vHome() {
@@ -1149,6 +1162,8 @@
     else if (a === "maps") keepDraft();
     else if (a === "unwant") { unwant(b.dataset.v); again(); toast("Removed. You can add it again in Learn"); }
     else if (a === "fold") openFold(b.dataset.v);
+    else if (a === "ht") { HT = +b.dataset.v; again(); }
+    else if (a === "hcard") { openSheet('<div class="ehead"><h2 style="margin:0;font-size:calc(24px*var(--fh))">This week’s try</h2><button type="button" class="wx" data-act="close" aria-label="Close">✕</button></div><div class="foldin">' + pairCards(1).a.replace('<span class="tag">This week’s try</span>', "") + "</div>"); $("#sheet").classList.add("foldsh"); }
     else if (a === "want-add") wantSheet("");
     else if (a === "want-own") wantOwn($("#w-q").value.replace(/\s+/g, " ").trim());
     else if (a === "want-back") wantSheet($("#w-dr").value.trim());

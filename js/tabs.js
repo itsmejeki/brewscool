@@ -3,8 +3,8 @@ window.BC = window.BC || {};
 (function (BC) {
   "use strict";
   var K = "brewscool:layout", learn = /\/learn\//.test(location.pathname), root = document.getElementById(learn ? "app" : "view"), AT = {}, last = "";
-  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder" }; }
-  BC.lay = { mode: function () { return read().mode; } };
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} o = o || {}; return { mode: o.mode || "tabs", look: o.look || "folder", home: o.home || "list", card: o.card || "compact", clean: o.clean !== false }; }
+  BC.lay = { mode: function () { return read().mode; }, home: function () { return read().home; } };
   var has = function (r) { return function (e) { return r.test(((e.querySelector("h2,h3,.flabel,label") || e).textContent || "").trim()); }; };
   /* for each page: the tab names, and which tab a section belongs to (-1 = always there) */
   var PAGES = {
@@ -19,7 +19,7 @@ window.BC = window.BC || {};
   function page() { return learn ? (root.querySelector("#npile,.newsgrid") ? "news" : "") : (location.hash || "#journal").slice(1).split("/")[0] || "journal"; }
   function kids() { return [].filter.call(root.children, function (e) { return !e.matches(".tbs,header.top,script,style"); }); }
   function put() {
-    var o = read(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode);
+    var o = read(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
     var k = page(), P = PAGES[k], bar = root.querySelector(":scope>.tbs");
     if (last !== k) { if (k === "log") AT.log = 0; last = k; }
     if (o.mode !== "tabs" || !P || document.body.classList.contains("ob") || (k === "journal" && !root.querySelector(".tbp"))) { if (bar) bar.remove(); kids().forEach(function (e) { e.classList.remove("tb-off"); }); return; }
@@ -37,6 +37,8 @@ window.BC = window.BC || {};
     /* saving with the drink missing goes back to the first tab, where the empty box is */
     if (!learn && page() === "log" && e.target.closest && e.target.closest(".savebar")) setTimeout(function () { if (page() === "log" && !document.getElementById("cel") && document.querySelector(".toast")) show(0); }, 60);
   });
+  /* compact lesson cards: sources stay closed until tapped */
+  if (learn) document.addEventListener("click", function (e) { var h = e.target.closest && e.target.closest("#detail .srcs h4"); if (h && read().card === "compact") h.parentNode.classList.toggle("open"); });
   document.addEventListener("keydown", function (e) { var t = e.target.closest && e.target.closest(".tbs"); if (!t || !/^Arrow(Left|Right)$/.test(e.key)) return; var l = [].slice.call(t.children), i = l.indexOf(e.target) + (e.key === "ArrowRight" ? 1 : -1), n = l[(i + l.length) % l.length].dataset.tb; show(+n); var f = root.querySelector('.tbs [data-tb="' + n + '"]'); if (f) f.focus(); });
   if (root) { new MutationObserver(put).observe(root, { childList: true }); addEventListener("hashchange", put); put(); }
   addEventListener("storage", function (e) { if (!e.key || e.key === K) { put(); if (!learn && BC.redraw) BC.redraw(); } });
