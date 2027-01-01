@@ -25,7 +25,7 @@ html[data-clean="1"][data-theme] :is(.taped,.thead,.bm-hero):before,html[data-cl
 html[data-clean="1"] .pick{background:var(--card);color:var(--ink)}html[data-clean="1"] .pick .tag{color:var(--muted)}
 html[data-clean="1"] .lstart *{color:inherit!important}
 html[data-clean="1"]:not([data-tabs=flags]) .tbs button:not([aria-selected=true]){background:none!important;border-color:transparent!important;color:var(--muted);box-shadow:none}
-html[data-clean="1"][data-theme=notebook]{--rule:#E6EDF5;--margin:#F5CFCD}
+html[data-clean="1"][data-sty=note][data-theme=notebook]{--rule:#E6EDF5;--margin:#F5CFCD}
 html[data-clean="1"] .wantc .wrow{box-shadow:none}
 /* compact lesson cards */
 html[data-card=compact] .thead{padding:12px 16px!important}html[data-card=compact] .thead .eyebrow{display:none}html[data-card=compact] .thead p{font-size:calc(14px*var(--fs))!important;line-height:1.4!important;margin:4px 0 0!important}
@@ -176,7 +176,7 @@ html[data-theme] .kasks:before{content:"";position:absolute;top:-11px;left:50%;w
 @media(max-height:500px){html[data-theme] .kasks{margin-top:10px}html[data-theme] .kasks:before{width:60px;height:16px;top:-7px;margin-left:20px}}
 /* Learn: Siopao peeks out from behind the search bar, and the two cards on top are slim */
 html.inapp .inapp-learn>.sotalk{margin-bottom:-15px!important}html.inapp .inapp-learn>.fslot{position:relative;z-index:1}
-html[data-theme=notebook].inapp .inapp-learn .fbar{border-radius:10px}
+html[data-sty=note].inapp .inapp-learn .fbar{border-radius:10px}
 html.inapp .inapp-learn>.lstart{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:9px 12px!important;min-height:66px;margin:0!important}
 html.inapp .inapp-learn>.lstart small{display:none}html.inapp .inapp-learn>.lstart b{font-size:calc(16.5px*var(--fs));line-height:1.15}
 html.inapp .inapp-learn>.lstart>:is(.lsi,svg){flex:none;width:40px!important;height:40px!important;margin:0!important}
@@ -277,3 +277,15 @@ html[data-clean="0"].inapp #app .inapp-learn .boxb{--c:var(--n3);background-colo
 /* My profile > My coffee: small flat tags in two lines */
 #view .likes{gap:8px;padding-top:12px;padding-bottom:12px}#view .likes .minit{gap:6px 5px}#view .likes .minit .ptag{padding:3px 9px;border:0;border-radius:6px;font-size:calc(13px*var(--fs));font-weight:600;line-height:1.35}html[data-clean="1"] #view .likes .minit .ptag{background:var(--n2)}
 html[data-clean="0"] #view .likes{background:var(--n2)!important}html[data-clean="0"] #view .likes~.likes{background:var(--n3)!important}
+/* Classic style: the same layout in rounded, outlined boxes. No tape, no tilt, no handwriting */
+html[data-sty=classic]{--bx:1.5px solid var(--edge);--bs:2px 3px 0 var(--sh)}html[data-sty=classic][data-clean="1"]{--bx:1.5px solid var(--dash);--bs:none}
+html[data-sty=classic][data-theme] .kasks{border:var(--bx);border-radius:18px;background:var(--lighty)!important;box-shadow:var(--bs)!important;transform:none}html[data-sty=classic][data-theme] .kasks:before{content:none}
+html[data-sty=classic][data-drinks] #view .dlist .dk,html[data-sty=classic][data-drinks] #view .dlist .dk:nth-child(even){border:var(--bx);border-radius:14px;box-shadow:var(--bs);transform:none}html[data-sty=classic][data-drinks] .dlist :is(.th,.dpic){border:1.5px solid var(--edge);border-radius:10px}html[data-sty=classic][data-clean="1"] .dlist :is(.th,.dpic){border-color:var(--dash)}
+html[data-sty=classic][data-theme][data-want=wall] #view .wantc .wrow.wrow.wrow{border:var(--bx)!important;border-radius:14px;box-shadow:var(--bs)!important;transform:none}html[data-sty=classic][data-theme][data-want=wall] #view .wantc .wrow.wrow:before{content:none}html[data-sty=classic][data-theme][data-want=wall] #view .wantc{gap:12px}html[data-sty=classic][data-theme][data-want=wall] #view .wantc .waddb{border-radius:14px}
+html[data-sty=classic][data-theme][data-want=wall] #view .wantc .wrow{min-height:160px}
+/* Settings: pick a style */
+.stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stb{display:flex;flex-direction:column;gap:8px;padding:10px;border:1.5px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}.stb[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink);background:var(--lighty)}
+.stb>b{font:700 calc(17px*var(--fs))/1.15 var(--disp)}.stb>small{font-size:calc(13px*var(--fs));line-height:1.3;margin-top:-4px}
+.stp{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center;height:104px;padding:10px;border-radius:8px;overflow:hidden;background:var(--paper)}.stp i{display:block;height:36px;background:var(--n1)}.stp i:nth-child(2){background:var(--n2)}.stp i:nth-child(3){grid-column:1/-1;height:28px;background:var(--n4)}
+.stp.classic{background-image:linear-gradient(var(--grid) 1px,transparent 0),linear-gradient(90deg,var(--grid) 1px,transparent 0);background-size:16px 16px}.stp.classic i{border:1.5px solid var(--edge);border-radius:9px;box-shadow:2px 2px 0 var(--sh)}
+.stp.note{background-image:linear-gradient(transparent 14.5px,color-mix(in srgb,var(--sky) 45%,var(--paper)) 0);background-size:100% 16px}.stp.note i{position:relative;border-radius:1px;box-shadow:2px 2px 0 rgba(30,34,48,.16);transform:rotate(-2.5deg)}.stp.note i:nth-child(2){transform:rotate(2deg)}.stp.note i:nth-child(3){transform:rotate(-.8deg)}.stp.note i:before{content:"";position:absolute;top:-5px;left:50%;width:22px;height:9px;margin-left:-11px;background:var(--coral);opacity:.85;transform:rotate(-4deg)}

@@ -1,33 +1,33 @@
-/* Notebook theme: lined paper, washi tape and sticky notes, like itsmejeki.com */
+/* Notebook style: lined paper, washi tape and sticky notes, like itsmejeki.com */
 @font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(../fonts/fredoka-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Patrick Hand';font-display:swap;src:url(../fonts/patrick-hand-latin-400-normal.woff2) format('woff2')}
-html[data-theme=notebook] body,html[data-theme=notebook].inapp body,html[data-theme=notebook] #intro{font-weight:600;--mx:max(8px,calc(50% - 274px));background-color:var(--paper)!important;background-image:linear-gradient(90deg,transparent var(--mx),var(--margin) var(--mx) calc(var(--mx) + 1.5px),transparent 0),linear-gradient(transparent 30.5px,var(--rule) 0)!important;background-size:100% 32px!important}
-html[data-theme=notebook] :is(h1,h2,h3,.disp,.ttl b,.big){font-weight:600;letter-spacing:0}
-html[data-theme=notebook] .ttl small{font:400 calc(16px*var(--fs))/1.2 'Patrick Hand',var(--body)}
+html[data-sty=note] body,html[data-sty=note].inapp body,html[data-sty=note] #intro{font-weight:600;--mx:max(8px,calc(50% - 274px));background-color:var(--paper)!important;background-image:linear-gradient(90deg,transparent var(--mx),var(--margin) var(--mx) calc(var(--mx) + 1.5px),transparent 0),linear-gradient(transparent 30.5px,var(--rule) 0)!important;background-size:100% 32px!important}
+html[data-sty=note] :is(h1,h2,h3,.disp,.ttl b,.big){font-weight:600;letter-spacing:0}
+html[data-sty=note] .ttl small{font:400 calc(16px*var(--fs))/1.2 'Patrick Hand',var(--body)}
 /* paper cards: almost square corners and a soft lift */
-html[data-theme=notebook] :is(.card,.item,.pick,.fold,.stat,.row,.polaroid,.msbox,.empty,.boxb,.lstart,.lquiz,.detail,.ncard,.livebox,.bm-hero,.tcard,.lcard,.recipe,.fcard,.say){border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
-html[data-theme=notebook] :is(.card,.item,.pick,.fold,.boxb,.lstart,.detail,.ncard){border-width:1.5px}
-html[data-theme=notebook] .row{border-color:#B9C3D2}
-html[data-theme=notebook] :is(.btn,.in,.day,.mday,.chip,.addb,.seg button,.waddb){border-radius:9px}
-html[data-theme=notebook] :is(.btn.c,.nav .plus){background:#D33A40;color:#fff}
-html[data-theme=notebook] :is(.btn.y,.btn.c,.btn.d,.seg button[aria-pressed=true],.nav .plus){box-shadow:2px 3px 0 var(--sh)}
+html[data-sty=note] :is(.card,.item,.pick,.fold,.stat,.row,.polaroid,.msbox,.empty,.boxb,.lstart,.lquiz,.detail,.ncard,.livebox,.bm-hero,.tcard,.lcard,.recipe,.fcard,.say){border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
+html[data-sty=note] :is(.card,.item,.pick,.fold,.boxb,.lstart,.detail,.ncard){border-width:1.5px}
+html[data-sty=note][data-theme=notebook] .row{border-color:#B9C3D2}
+html[data-sty=note] :is(.btn,.in,.day,.mday,.chip,.addb,.seg button,.waddb){border-radius:9px}
+html[data-sty=note][data-theme=notebook] :is(.btn.c,.nav .plus){background:#D33A40;color:#fff}
+html[data-sty=note] :is(.btn.y,.btn.c,.btn.d,.seg button[aria-pressed=true],.nav .plus){box-shadow:2px 3px 0 var(--sh)}
 /* colored cards are sticky notes: no outline, a little shade at the bottom */
-html[data-theme=notebook] :is(.card[style*="background"],.boxb,.fold){border-color:transparent;background-image:none!important;box-shadow:2px 3px 0 rgba(30,34,48,.14)!important}
-html[data-theme=notebook] .fold{background-color:var(--f)}
-html[data-theme=notebook] :is(.fold,.boxb):nth-child(odd){transform:rotate(-.8deg)}html[data-theme=notebook] :is(.fold,.boxb):nth-child(even){transform:rotate(.7deg)}
+html[data-sty=note] :is(.card[style*="background"],.boxb,.fold){border-color:transparent;background-image:none!important;box-shadow:2px 3px 0 rgba(30,34,48,.14)!important}
+html[data-sty=note] .fold{background-color:var(--f)}
+html[data-sty=note] :is(.fold,.boxb):nth-child(odd){transform:rotate(-.8deg)}html[data-sty=note] :is(.fold,.boxb):nth-child(even){transform:rotate(.7deg)}
 /* washi tape on top, in the middle */
-html[data-theme=notebook] .taped:after{content:none}
-html[data-theme=notebook] .taped:before{top:-10px;left:50%;width:74px;height:20px;margin-left:-37px;background:var(--tape,var(--rose));opacity:.9;transform:rotate(-2deg);clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 100%,96% 100%,100% 78%,96% 60%,100% 40%,96% 20%,100% 0)}
-html[data-theme=notebook] .pick.taped{--tape:var(--mint)}
-html[data-theme=notebook] :is(.link,.more){text-decoration-color:var(--heart);text-decoration-thickness:2px}
+html[data-sty=note] .taped:after{content:none}
+html[data-sty=note] .taped:before{top:-10px;left:50%;width:74px;height:20px;margin-left:-37px;background:var(--tape,var(--rose));opacity:.9;transform:rotate(-2deg);clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 100%,96% 100%,100% 78%,96% 60%,100% 40%,96% 20%,100% 0)}
+html[data-sty=note] .pick.taped{--tape:var(--mint)}
+html[data-sty=note] :is(.link,.more){text-decoration-color:var(--heart);text-decoration-thickness:2px}
 /* page titles sit on a strip of tape */
-html[data-theme=notebook] #view>header.top:not(.hometop) .ttl b{display:inline-block;padding:5px 16px 6px;background:var(--mint);transform:rotate(-1.2deg);clip-path:polygon(0 8%,2% 0,98% 3%,100% 22%,99% 45%,100% 70%,98.5% 100%,2% 97%,.5% 78%,1.4% 50%,0 30%)}
-html[data-theme=notebook] #view>header.top:not(.hometop) .ttl small{display:block;margin-top:3px}
-html[data-theme=notebook] .day.today,html[data-theme=notebook] .mday.today{background:#D33A40}
+html[data-sty=note] #view>header.top:not(.hometop) .ttl b{display:inline-block;padding:5px 16px 6px;background:var(--mint);transform:rotate(-1.2deg);clip-path:polygon(0 8%,2% 0,98% 3%,100% 22%,99% 45%,100% 70%,98.5% 100%,2% 97%,.5% 78%,1.4% 50%,0 30%)}
+html[data-sty=note] #view>header.top:not(.hometop) .ttl small{display:block;margin-top:3px}
+html[data-sty=note][data-theme=notebook] :is(.day,.mday).today{background:#D33A40}
 /* bottom menu: colored folder dividers, like the CluckYeah notebook */
-html[data-theme=notebook] .sheet .box{border-radius:6px 6px 0 0;background-image:linear-gradient(transparent 30.5px,var(--rule) 0);background-size:100% 32px}
-html[data-theme=notebook].inapp .chips>.chip{border-radius:9px}
-html[data-theme=notebook] :is(.card[style*="--crema"],.card.duo[style*="--crema"],.bm-hero,.thead){background-color:#FCE895!important}
-html[data-theme=notebook] .fduo>*{border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
-html[data-theme=notebook] :is(.thead,.bm-hero):before,html[data-theme=notebook] :is(.thead,.bm-hero):after{background:var(--rose)!important;opacity:.9}
+html[data-sty=note] .sheet .box{border-radius:6px 6px 0 0;background-image:linear-gradient(transparent 30.5px,var(--rule) 0);background-size:100% 32px}
+html[data-sty=note].inapp .chips>.chip{border-radius:9px}
+html[data-sty=note][data-theme=notebook] :is(.card[style*="--crema"],.card.duo[style*="--crema"],.bm-hero,.thead){background-color:#FCE895!important}
+html[data-sty=note] .fduo>*{border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
+html[data-sty=note] :is(.thead,.bm-hero):before,html[data-sty=note] :is(.thead,.bm-hero):after{background:var(--rose)!important;opacity:.9}
