@@ -334,3 +334,12 @@ html.snug #view>.sec,html.snug #view>.tbp>.sec{margin-top:9px}html.snug #view .s
 :is(#view,#app,#sheet) :is(.link,.pill,.nmore,.livechip,.bigav,.mday:not(:disabled),.so,.swt):active{scale:.94}
 :is(#view,#app,#sheet) :is(.wck,.wx):active{scale:.86}
 html.inapp #app .chip{transition:scale .14s ease-out}html.inapp #app .chip:active{scale:.94}}
+/* Today > Last drink */
+.ldk{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:118px;padding:10px 14px 10px 12px;border:0;background:var(--n2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:scale .14s ease-out}@media(prefers-reduced-motion:no-preference){.ldk:active{scale:.97}}
+.ldk :is(.th,.dpic){flex:none;display:grid;place-items:center;width:98px;height:98px;overflow:hidden;background:var(--card);border:4px solid var(--card)}.ldk .th img{width:100%;height:100%;object-fit:cover;display:block}.ldk .dpic svg{width:100%;height:100%;display:block}.ldk .dpic svg>rect:first-child{fill:transparent}
+.ldt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}.ldt>b{font:600 calc(21px*var(--fs))/1.1 var(--disp)}.ldt .heart{font-size:.8em}.ldp{font-size:calc(14px*var(--fs));line-height:1.25}
+.ldf{display:flex;flex-wrap:wrap;gap:5px}.ldf i{font:600 calc(13px*var(--fs))/1.3 var(--body);padding:2px 8px;border-radius:6px;background:var(--card)}.lde{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font:700 calc(13px*var(--fs))/1.3 var(--body)}.lde .stars{color:var(--ink);font-size:calc(14px*var(--fs))}
+html[data-sty=note] .ldk{border-radius:2px;box-shadow:2px 3px 0 rgba(30,34,48,.14)}html[data-sty=note] .ldk :is(.th,.dpic){border-radius:1px;box-shadow:1px 2px 0 rgba(30,34,48,.16);transform:rotate(-2.5deg)}html[data-sty=note] .ldk:before{content:"";position:absolute;z-index:1;top:2px;left:36px;width:50px;height:16px;background:var(--coral);opacity:.9;transform:rotate(-5deg)}
+html[data-sty=classic] .ldk{border:var(--bx);border-radius:16px;box-shadow:var(--bs)}html[data-sty=classic] .ldk :is(.th,.dpic){border:1.5px solid var(--edge);border-radius:12px}
+html[data-text="3"] .ldk{align-items:flex-start}html[data-text="3"] .ldk :is(.th,.dpic){width:76px;height:76px}
+html:not([data-text="3"]) .ldp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

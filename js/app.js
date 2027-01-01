@@ -271,6 +271,12 @@
     var m = plain(e.method || ""), M = BC.METHODS.filter(function (x) { return m && (plain(x[0]) === m || x[2].some(function (y) { return plain(y) === m; })); })[0], ic = BC.isTea(e) ? "tea" : e.drink ? BC.DRINK_ICON(e.drink) : M ? M[1] : "bean";
     return '<svg class="dline" viewBox="-5 -5 50 50"><path d="' + (BC.ICONS[ic] || BC.ICONS.cup) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
+  /* the newest log on Today: a photo taped to a note, with everything on its own line */
+  function lastDrink(e) {
+    gdefs(); var pl = sub({ setting: e.setting, place: e.place, coffee: e.coffee, tea: e.tea, drink: e.drink, flavors: [] });
+    return '<button type="button" class="ldk" data-act="open" data-id="' + e.id + '">' + (e.photos && e.photos.length ? thumb(e) : '<span class="dpic" aria-hidden="true">' + drinkPic(e) + "</span>") +
+      '<span class="ldt"><b>' + esc(title(e)) + (e.fav ? ' <span class="heart" aria-label="Favorite">♥</span>' : "") + '</b><span class="ldp">' + esc(pl) + "</span>" + (e.flavors.length ? '<span class="ldf">' + e.flavors.slice(0, 2).map(function (x) { return "<i>" + esc(x) + "</i>"; }).join("") + "</span>" : "") + '<span class="lde">' + stars(e.rating) + "<span>" + esc(nice(e.date)) + "</span></span></span></button>";
+  }
   function drinkList(L, from) {
     var k = BC.lay && BC.lay.drinks ? BC.lay.drinks() : "now"; if (k === "now") return L.map(row).join(""); gdefs();
     return '<div class="dlist">' + L.map(function (e, i) {
@@ -500,7 +506,7 @@
     var nm = c.one ? c.one[0] : "Tell us what you like", by = c.one ? c.one[1] : "5 quick questions", to = c.one ? "#picks" : "#taste", peek = function (x) { return '<div class="sec sohide">' + (on ? BC.sio.talk("home", 104, 76, { look: "0,7" }) : "") + x + "</div>"; };
     var ln = function (ic, tag, n, act) { return '<button type="button" class="hl" ' + act + '><i aria-hidden="true">' + ic + "</i><span><small>" + tag + "</small><b>" + esc(n) + '</b></span><em aria-hidden="true">›</em></button>'; };
     var two = '<div class="card hls">' + ln(pen, c.done ? "You tried it!" : "This week’s try", c.nm, 'data-act="hcard"') + ln(bag, "Picked for you", nm, 'data-act="go" data-to="' + to + '"') + "</div>";
-    if (k === "list") return peek(two) + '<section class="sec hlast"><div class="sechead"><h2>Last drink</h2></div>' + row(list[0]) + "</section>";
+    if (k === "list") return peek(two) + '<section class="sec hlast"><div class="sechead"><h2>Last drink</h2></div>' + lastDrink(list[0]) + "</section>";
     if (k === "one") return peek('<div class="card hone"><div class="hsw" role="group" aria-label="Show">' + ["Try this", "Picked for you"].map(function (t, i) { return '<button type="button" data-act="ht" data-v="' + i + '" aria-pressed="' + (HT === i) + '">' + t + "</button>"; }).join("") + '</div><div class="hob"><i aria-hidden="true">' + (HT ? bag : pen) + "</i><div><b>" + esc(HT ? nm : c.nm) + "</b><span>" + esc(HT ? by : c.sub) + '</span></div></div><div class="hoa">' + (HT ? '<button class="btn y" data-act="go" data-to="' + to + '">' + (c.one ? "See my picks" : "Answer them") + "</button>" : c.done ? '<button class="btn y" data-act="open" data-id="' + c.done + '">See it</button>' : '<button class="btn y" data-act="try-log">Log it</button><button class="link" data-act="hcard">More</button>') + "</div></div>");
     return '<section class="sec hcalm">' + (on ? '<p class="sobub">' + BC.sio.line("home") + "</p>" + BC.sio.bun("smile", 168, {}, "home") : "") + "<h2>" + (new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening") + (DB.me && DB.me.name ? ", " + esc(DB.me.name) : "") + "</h2></section>" + two;
   }
