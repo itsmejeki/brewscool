@@ -144,3 +144,19 @@ html[data-theme][data-want=polaroid] #view .wantc .wgo{padding:10px 10px 12px}ht
 html[data-theme][data-want=polaroid] #view .wantc .wgo b{font:400 calc(20px*var(--fs))/1.05 'Patrick Hand',var(--body)}html[data-theme][data-want=polaroid] #view .wantc .wx{right:8px;top:8px}html[data-theme][data-want=polaroid] #view .wantc .waddb{grid-column:1/-1;min-height:52px;border-radius:3px;background:var(--card)}html[data-theme][data-want=polaroid] #view .wantc .waddb b{font-size:22px}
 html[data-theme]:not([data-want=now]) #view .wantc .wgo svg>rect:first-child{fill:transparent}
 html[data-theme=midnight]:not([data-want=now]) #view .wantc .wgo[data-act=want-log] svg{filter:invert(1)}
+/* the log page: one colored banner on top, and a compact grid of drinks */
+#view{--ban:var(--crema)}#view:has(.logban.tea){--ban:var(--mint)}
+html[data-theme] #view>header.logban:not(.ask){display:flex;align-items:center;gap:9px;margin:10px 0 0!important;padding:10px 12px 8px;background:var(--ban);border:1.5px solid var(--edge);border-bottom:0;border-radius:10px 10px 0 0}
+html[data-theme] #view>.logban:not(.ask) .ttl b{display:block!important;padding:0!important;background:none!important;transform:none!important;clip-path:none!important;font-size:calc(23px*var(--fh));line-height:1.1}
+html[data-theme] #view>.logban:not(.ask) .ttl{flex:1;min-width:0}.logban .rbtn{width:44px;height:44px;flex:none;box-shadow:none!important}.bani{flex:none;display:grid;place-items:center}.bani svg{width:32px;height:32px}
+.banc{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--edge);border-radius:9px;background:var(--card);color:var(--ink);font:700 calc(14px*var(--fs)) var(--body);cursor:pointer}
+html[data-theme] #view>.logban:not(.ask)~.kseg{margin:0!important;padding:2px 12px 8px;background:var(--ban);border:1.5px solid var(--edge);border-width:0 1.5px}
+html[data-theme] #view>.logban:not(.ask)~.lmode{gap:0;margin:0 0 12px!important;padding:0 12px 12px;background:var(--ban);border:1.5px solid var(--edge);border-top:0;border-radius:0 0 10px 10px;box-shadow:2px 3px 0 var(--sh)}
+html[data-theme] .logban~.lmode button{flex:1;border:1.5px solid var(--edge);background:color-mix(in srgb,var(--card) 45%,transparent);color:var(--ink);font-weight:700;text-decoration:none}
+html[data-theme] .logban~.lmode button:first-child{border-radius:9px 0 0 9px;border-right:0}html[data-theme] .logban~.lmode button:last-child{border-radius:0 9px 9px 0}
+html[data-theme] .logban~.lmode button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);text-decoration:none}
+html[data-theme] .logban~.kseg button[aria-pressed=true]{background:var(--card)!important;outline:2px solid var(--ink);outline-offset:-2px}html[data-theme] .logban~.kseg button:not([aria-pressed=true]){background:color-mix(in srgb,var(--card) 35%,transparent)}
+html[data-theme] .chips.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+html[data-theme] .dgrid .chip{width:100%;min-width:0;min-height:44px;padding:3px 2px;justify-content:center;text-align:center;border-radius:8px;font-size:calc(13.5px*var(--fs));line-height:1.1;letter-spacing:-.01em}
+html[data-text="2"] .chips.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}html[data-text="3"] .chips.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:350px){html[data-theme] .chips.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
