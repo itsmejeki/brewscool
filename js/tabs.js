@@ -22,7 +22,7 @@ window.BC = window.BC || {};
   function kids() { return [].filter.call(root.children, function (e) { return !e.matches(".tbs,header.top,script,style"); }); }
   function put() {
     var o = shown(); document.documentElement.setAttribute("data-tabs", o.look); document.documentElement.setAttribute("data-lay", o.mode); document.documentElement.setAttribute("data-home", o.home); document.documentElement.setAttribute("data-card", o.card); document.documentElement.setAttribute("data-ls", o.ls); document.documentElement.setAttribute("data-days", o.days); document.documentElement.setAttribute("data-want", o.want); document.documentElement.setAttribute("data-drinks", o.drinks); if (learn) lessons(o.ls); document.documentElement.setAttribute("data-clean", o.clean ? 1 : 0);
-    pin();
+    pin(); fitSoon();
     var k = page(), P = PAGES[k], bar = root.querySelector(":scope>.tbs");
     if (last !== k) { if (k === "log") AT.log = 0; last = k; }
     if (o.mode !== "tabs" || !P || (k === "log" && root.querySelector("#kask")) || document.body.classList.contains("ob") || (k === "journal" && !root.querySelector(".tbp"))) { if (bar) bar.remove(); kids().forEach(function (e) { e.classList.remove("tb-off"); }); return; }
@@ -86,6 +86,26 @@ window.BC = window.BC || {};
     if (!earlier.on) { earlier.on = true; document.addEventListener("input", function (e) { if (e.target.id === "fq-news") document.querySelectorAll("#fout .ncard").forEach(slim); }); }
     if (L.length > 6 && !NALL) { if (!m) { m = document.createElement("button"); m.type = "button"; m.className = "nmore"; m.textContent = "Show " + (L.length - 6) + " more"; m.addEventListener("click", function () { NALL = true; earlier(); }); g.appendChild(m); } } else if (m) m.remove();
   }
+  /* when everything on a page (or tab) already fits above the bottom menu, there is nothing to scroll to, so the scroller goes away.
+     "snug" trims the gaps a little when only a few pixels are missing */
+  var FT = 0;
+  function low() {
+    var b = 0, sv = root.querySelector(":scope>.savebar"), L = [].filter.call(root.children, function (e) { return e.offsetHeight && e !== sv; }).slice(-3);
+    L.forEach(function (c) { [c].concat([].slice.call(c.querySelectorAll("*"))).forEach(function (e) {
+      if (e.ownerSVGElement) return; var r = e.getBoundingClientRect(); if (r.width < 3 || !r.height) return; if (e.children.length && !/^(BUTTON|svg|A|IMG)$/.test(e.tagName)) { var s = getComputedStyle(e); if (!parseFloat(s.borderBottomWidth) && s.backgroundColor === "rgba(0, 0, 0, 0)") return; }
+      b = Math.max(b, r.bottom + scrollY); }); });
+    return b + (sv && sv.offsetHeight ? sv.offsetHeight + 8 : 0);
+  }
+  function fit() {
+    FT = 0; var d = document.scrollingElement, n = !learn && document.querySelector(".nav"), t = learn ? innerHeight : n && n.offsetHeight ? n.getBoundingClientRect().top : innerHeight;
+    /* measured with the scroller off, because a computer's scroller also makes the page narrower */
+    H.classList.remove("snug"); H.classList.add("fits"); var over = d.scrollHeight - d.clientHeight;
+    if (over > 0 && over <= 260) { var g = t - low(); if (g < 0 && g >= -48) { H.classList.add("snug"); g = t - low(); } if (g >= 0) { if (scrollY) scrollTo(0, 0); return; } }
+    H.classList.remove("fits", "snug");
+  }
+  function fitSoon() { if (!FT) FT = setTimeout(fit, 40); }
+  if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(root);
+  ["resize", "load"].forEach(function (x) { addEventListener(x, fitSoon); }); ["animationend", "transitionend", "toggle"].forEach(function (x) { root.addEventListener(x, fitSoon, true); });
   /* the journal's title row and tabs stay put; the tabs need to know how tall the row above them is */
   var HR = window.ResizeObserver ? new ResizeObserver(function (E) { var h = E[E.length - 1].target.offsetHeight; if (h) H.style.setProperty("--hh", h + "px"); }) : null, HE = null;
   function pin() { var h = !learn && root.querySelector(":scope>.hometop"); if (h && h !== HE) { HE = h; if (HR) { HR.disconnect(); HR.observe(h); } H.style.setProperty("--hh", h.offsetHeight + "px"); } }

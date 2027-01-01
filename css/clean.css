@@ -324,3 +324,6 @@ html[data-theme][data-want=list] #view .wantc .wrow .wx{position:static;align-se
 html[data-lay=tabs] #view>.hometop:has(+.tbs),html[data-lay=tabs] #view>.hometop+.tbs{background:var(--paper)}
 @media(min-height:501px){html[data-lay=tabs] #view>.hometop:has(+.tbs){box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax -4px)}html[data-lay=tabs] #view>.hometop+.tbs{box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax 0)}}
 #view.enter>.tbs{animation:none!important}
+/* nothing to scroll to: no scroller */
+html.fits{overflow-y:hidden!important}
+html.snug #view>.sec,html.snug #view>.tbp>.sec{margin-top:9px}html.snug #view .sec:not(.card){gap:7px}html.snug #view .tbs{margin-bottom:8px}html.snug #view>.hometop+.tbs{margin-bottom:8px}html.snug #view .row,html.snug #view .item{padding-top:7px;padding-bottom:7px}html.snug #view .sec.card{padding-top:12px;padding-bottom:12px}
