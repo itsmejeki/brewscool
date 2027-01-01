@@ -24,8 +24,7 @@ html[data-clean="1"] :is(.boxb,.fold){transform:none!important}
 html[data-clean="1"][data-theme] :is(.taped,.thead,.bm-hero):before,html[data-clean="1"][data-theme] :is(.taped,.thead,.bm-hero):after{display:none!important}
 html[data-clean="1"] .pick{background:var(--card);color:var(--ink)}html[data-clean="1"] .pick .tag{color:var(--muted)}
 html[data-clean="1"] .lstart *{color:inherit!important}
-html[data-clean="1"] .tbs button:not([aria-selected=true]){background:none!important;border-color:transparent!important;color:var(--muted);box-shadow:none}
-html[data-clean="1"] .nav button:not([data-tab=log]):not([aria-current=true]){background:var(--paper)!important;border-color:transparent!important}
+html[data-clean="1"]:not([data-tabs=flags]) .tbs button:not([aria-selected=true]){background:none!important;border-color:transparent!important;color:var(--muted);box-shadow:none}
 html[data-clean="1"][data-theme=notebook]{--rule:#E6EDF5;--margin:#F5CFCD}
 html[data-clean="1"] .wantc .wrow{box-shadow:none}
 /* compact lesson cards */
@@ -46,7 +45,6 @@ html[data-card=compact] #detail .body{font-size:calc(15px*var(--fs));line-height
 html[data-card=compact] #detail .srcs{margin-top:0!important;padding-top:0!important}html[data-card=compact] #detail .srcs h4{min-height:44px;display:flex;align-items:center;cursor:pointer;margin:0!important;font-size:calc(14px*var(--fs))}html[data-card=compact] #detail .srcs h4:after{content:"+";margin-left:auto;font-size:20px}html[data-card=compact] #detail .srcs.open h4:after{content:"–"}
 html[data-card=compact] #detail .srcs:not(.open)>:not(h4){display:none}
 html[data-card=compact] #detail .navrow{position:sticky;bottom:8px;z-index:3;margin-top:8px!important}html[data-card=compact] #detail .navrow .btn{min-height:46px!important;height:46px;padding:0 12px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);box-shadow:none}html[data-card=compact] #detail .navrow .nx{background:var(--crema)}
-html[data-clean="1"] .nav button:not([data-tab=log]):not([aria-current=true]){background:none!important}
 html[data-card=compact] #detail:has(>.art>svg.lart){row-gap:0!important;gap:0 14px!important;grid-template-rows:auto auto auto}
 html[data-card=compact] #detail>.art>svg.lart{object-fit:cover}
 html[data-card=compact] #detail .facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -97,3 +95,6 @@ html[data-ls=pics].inapp #app>.groups .chip{display:flex!important;flex-directio
 html[data-ls=pics] #app .chip .dtck{position:absolute;right:6px;top:5px}
 @media(min-width:700px){html[data-ls=pics].inapp #app>.groups .chips{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 .lsback small{display:none!important}
+html[data-clean="1"][data-tabs=folder] .nav button:not([data-tab=log]):not([aria-current=true]){background:none;border-color:transparent}
+/* sticky notes keep a soft color even in the clean look, or they would not look like notes */
+html[data-clean="1"][data-tabs=flags] :is(.tbs button:not([aria-selected=true]),.nav button:not([data-tab=log]):not([aria-current=true])){background:color-mix(in srgb,var(--c) 50%,var(--card))}

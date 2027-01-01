@@ -20,3 +20,20 @@ html[data-tabs=marker] .tbs button{isolation:isolate}
 @media(prefers-reduced-motion:reduce){.tb-in>*{animation:none!important}}
 .savebar:has(.tbn){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.savebar .tbn{min-height:54px;background:var(--crema);box-shadow:2px 3px 0 var(--sh);padding:0 10px}
 html[data-text="3"] .tbs button{font-size:calc(11.5px*var(--fs));padding:4px 3px}html[data-text="2"] .tbs button{font-size:calc(13px*var(--fs))}
+/* the bottom menu wears the same look as the tabs on top, in every color theme */
+html[data-tabs] .nav{background:transparent;border:0;pointer-events:none}html[data-tabs] .nav:before{content:"";position:absolute;inset:14px 0 0;background:var(--paper);border-top:1.5px solid var(--edge)}
+html[data-tabs] .nav .in5{position:relative;align-items:end;gap:0;padding:0 6px;pointer-events:auto}
+html[data-tabs] .nav button{--c:var(--lighty);padding:0;min-height:60px;position:relative;font-weight:800;font-size:calc(11.5px*var(--fs));white-space:nowrap;isolation:isolate}
+html[data-tabs] .nav button[data-tab=find]{--c:var(--mint)}html[data-tabs] .nav button[data-tab=learn]{--c:var(--sky)}html[data-tabs] .nav button[data-tab=news]{--c:var(--pink)}
+html[data-tabs] .nav button .pill,html[data-tabs] .nav button[aria-current=true] .pill{background:none}
+html[data-tabs] .nav button[data-tab=log]{justify-content:end}html[data-tabs] .nav .plus{margin:0 0 8px;width:56px;height:56px}
+html[data-text="3"][data-tabs] .nav button{font-size:calc(9.5px*var(--fs))}html[data-text="2"][data-tabs] .nav button{font-size:calc(10.5px*var(--fs))}
+html[data-tabs=folder] .nav button:not([data-tab=log]){background:var(--c);border:1.5px solid var(--edge);border-bottom:0;border-radius:13px 13px 0 0;margin-left:-1.5px}
+html[data-tabs=folder] .nav button[aria-current=true]:not([data-tab=log]){min-height:69px}
+html[data-tabs=folder] .nav button[aria-current=true]:not([data-tab=log]):before{content:"";position:absolute;top:6px;left:28%;right:28%;height:4px;border-radius:4px;background:var(--ink)}
+html[data-tabs=flags] .nav .in5{gap:7px;padding:0 9px 7px}html[data-tabs=flags] .nav .plus{margin-bottom:2px}
+html[data-tabs=flags] .nav button:not([data-tab=log]){min-height:52px;background:var(--c);border-radius:2px;box-shadow:1px 3px 0 var(--sh);transform:rotate(-1.5deg)}
+html[data-tabs=flags] .nav button:nth-child(even){transform:rotate(1.5deg)}
+html[data-tabs=flags] .nav button[aria-current=true]:not([data-tab=log]){transform:translateY(-4px);outline:2px solid var(--ink)}
+html[data-tabs=flags] .nav button[aria-current=true]:not([data-tab=log]):before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:12px;background:var(--coral);opacity:.9;transform:rotate(-3deg)}
+html[data-tabs=marker] .nav button[aria-current=true]:not([data-tab=log]):before{content:"";position:absolute;z-index:-1;left:3px;right:3px;bottom:7px;height:21px;background:var(--crema);transform:rotate(-2deg);clip-path:polygon(0 18%,3% 0,100% 8%,97% 88%,45% 100%,2% 90%)}

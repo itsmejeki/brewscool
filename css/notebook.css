@@ -26,18 +26,8 @@ html[data-theme=notebook] #view>header.top:not(.hometop) .ttl b{display:inline-b
 html[data-theme=notebook] #view>header.top:not(.hometop) .ttl small{display:block;margin-top:3px}
 html[data-theme=notebook] .day.today,html[data-theme=notebook] .mday.today{background:#D33A40}
 /* bottom menu: colored folder dividers, like the CluckYeah notebook */
-html[data-theme=notebook] .nav{background:transparent;border:0;pointer-events:none}html[data-theme=notebook] .nav:before{content:"";position:absolute;inset:14px 0 0;background:var(--paper);border-top:1.5px solid var(--ink)}
-html[data-theme=notebook] .nav .in5{position:relative;align-items:end;gap:0;padding:0 6px;pointer-events:auto}
-html[data-theme=notebook] .nav button{--c:var(--lighty);min-height:60px;background:var(--c);border:1.5px solid var(--ink);border-bottom:0;border-radius:13px 13px 0 0;margin-left:-1.5px;position:relative;font-weight:800}
-html[data-theme=notebook] .nav button[data-tab=find]{--c:var(--mint)}html[data-theme=notebook] .nav button[data-tab=learn]{--c:var(--sky)}html[data-theme=notebook] .nav button[data-tab=news]{--c:var(--pink)}
-html[data-theme=notebook] .nav button[data-tab=log]{background:none;border:0;justify-content:end}html[data-theme=notebook] .nav .plus{margin:0 0 8px;width:56px;height:56px;border-radius:50%}
-html[data-theme=notebook] .nav button[aria-current=true]{min-height:69px}html[data-theme=notebook] .nav button[aria-current=true] .pill{background:none}
-html[data-theme=notebook] .nav button[aria-current=true]:before{content:"";position:absolute;top:6px;left:28%;right:28%;height:4px;border-radius:4px;background:var(--ink)}
 html[data-theme=notebook] .sheet .box{border-radius:6px 6px 0 0;background-image:linear-gradient(transparent 30.5px,var(--rule) 0);background-size:100% 32px}
 html[data-theme=notebook].inapp .chips>.chip{border-radius:9px}
-html[data-theme=notebook] .nav button{padding:0;font-size:calc(11.5px*var(--fs));white-space:nowrap}
-html[data-theme=notebook] .nav button[data-tab=log]:before{content:none!important}
 html[data-theme=notebook] :is(.card[style*="--crema"],.card.duo[style*="--crema"],.bm-hero,.thead){background-color:#FCE895!important}
 html[data-theme=notebook] .fduo>*{border-radius:4px!important;box-shadow:2px 3px 0 var(--sh)!important}
-html[data-text="3"][data-theme=notebook] .nav button{font-size:calc(9.5px*var(--fs))}html[data-text="2"][data-theme=notebook] .nav button{font-size:calc(10.5px*var(--fs))}
 html[data-theme=notebook] :is(.thead,.bm-hero):before,html[data-theme=notebook] :is(.thead,.bm-hero):after{background:var(--rose)!important;opacity:.9}
