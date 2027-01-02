@@ -65,3 +65,18 @@ html[data-nw].inapp .npnav{margin-top:12px}html[data-nw=clip][data-nw].inapp .nc
 html[data-nw][data-nw].inapp .npstack>.npc h3{font:800 calc(22px*var(--fs))/1.25 Nunito,var(--body)!important;letter-spacing:.005em;word-spacing:.06em}html[data-nw][data-nw].inapp .npstack>.npc .nsrc{font-size:calc(14.5px*var(--fs))!important;margin-top:6px}html[data-nw][data-nw].inapp .npstack>.npc .ncat{font-size:calc(13px*var(--fs))!important;font-weight:700}html[data-nw].inapp .npend p{font-size:calc(16px*var(--fs))}
 html[data-nw][data-nw][data-nw][data-lay=tabs].inapp #app .newsgrid>.ncard h3{font:800 calc(15.5px*var(--fs))/1.28 Nunito,var(--body)!important;word-spacing:.04em}html[data-nw][data-nw][data-lay=tabs].inapp #app .newsgrid .nsrc{font-size:calc(13px*var(--fs))!important}
 html[data-nw=note].inapp .npstack .nbody{padding-top:8px!important;padding-bottom:9px!important}html[data-nw=note][data-nw].inapp .ncard.npc>svg.lart{margin-top:15px}html[data-nw=note].inapp .npnav{margin-top:10px}html[data-nw=note].inapp .npnav button{min-height:48px}
+/* lessons as big sticky notes (Notebook). The note is lighter than the tile because there is a lot to read */
+html[data-lc]{--lt:var(--n1);--lc:color-mix(in srgb,var(--lt) 62%,var(--card));--ll:color-mix(in srgb,var(--ink) 17%,transparent)}
+html[data-lc][data-sty].inapp[data-sec=coffee]{--lt:var(--n3);--sc:var(--pink)}html[data-lc][data-sty].inapp[data-sec=brewing]{--lt:var(--n1)}html[data-lc][data-sty].inapp[data-sec=milk]{--lt:var(--n4)}html[data-lc][data-sty].inapp[data-sec=drinks]{--lt:var(--n5);--sc:var(--violet)}html[data-lc][data-sty].inapp[data-sec=tea]{--lt:var(--n2)}html[data-lc][data-sty].inapp[data-sec=gear]{--lt:color-mix(in srgb,var(--peach) 72%,var(--card));--sc:var(--peach)}
+html[data-lc][data-tiles].inapp #app .lgs{--c:var(--lt)}html[data-lc][data-tiles][data-theme][data-sty].inapp #app .lgs .lg.lg .chips>.chip{border-left-color:var(--ll)!important}
+html[data-lc][data-lc].inapp #pile .detail,html[data-lc][data-lc].inapp .quiz .qcard{--c:var(--lc);border:0!important;border-radius:2px!important;background:var(--lc)!important;color:var(--ink);box-shadow:2px 3px 0 rgba(30,34,48,.16)!important}
+html[data-lc][data-lc].inapp #pile>.bk{top:0;bottom:0;height:auto;border:0;border-radius:2px;box-shadow:none}html[data-lc][data-lc].inapp #pile>.b1{background:color-mix(in srgb,var(--lt) 94%,var(--ink));transform:translate(4px,5px)}html[data-lc][data-lc].inapp #pile>.b2{background:color-mix(in srgb,var(--lt) 86%,var(--ink));transform:translate(8px,10px)}
+html[data-lc][data-lc].inapp #pile .detail.detail>.art>svg.lart{box-sizing:border-box;width:108px!important;height:83px!important;border:4px solid var(--card)!important;border-radius:1px!important;box-shadow:1px 2px 0 rgba(30,34,48,.16)}
+html[data-lc][data-lc].inapp #pile .navrow{background:var(--lc)!important}
+html[data-lc][data-lc].inapp #pile :is(.facts,.fact){border-color:var(--ll)!important}
+/* no box inside the note: a line above instead */
+html[data-lc][data-lc].inapp #pile .recipe{margin:16px 0 0!important;padding:14px 0 0!important;border:0!important;border-top:1.5px solid var(--ll)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.lcfly{position:fixed;pointer-events:none}.lcmini{position:absolute;left:0;right:0;pointer-events:none}.lcmini .detail{box-sizing:border-box;overflow:hidden;align-content:start}
+html[data-lc] #pile .npcurl{z-index:31}html[data-lc] #pile>.npcurl{z-index:5}
+html[data-lc][data-lc].inapp #pile>.sopk{translate:0 24px}
+@media(max-width:340px){html[data-lc][data-lc].inapp #pile .detail.detail>.art>svg.lart{width:86px!important;height:67px!important}}
