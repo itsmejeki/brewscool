@@ -58,20 +58,27 @@ window.BC = window.BC || {};
     var th = root.querySelector(":scope>.thead"), tp = th && th.querySelector("p"), tq = th && th.querySelector(".btn");
     if (tp && !tp.dataset.s) { tp.dataset.s = 1; tp.textContent = SHORT[t.id] || tp.textContent.split(/\. /)[0].replace(/\.$/, "") + "."; if (tq) { tq.setAttribute("aria-label", tq.textContent.trim()); tq.textContent = "Quiz me"; } }
     var i = t.items.findIndex(function (x) { return x.id === state.sel[t.id]; }); if (i < 0) i = 0;
-    var h = ls === "first" ? "<span><b>" + t.items[i].name + "</b><small>Lesson " + (i + 1) + " of " + t.items.length + "</small></span><em>All lessons " + CHEV + "</em>" : "← All lessons";
+    var h = ls === "first" ? "<span><b>" + t.items[i].name + "</b><small>" + (i + 1) + " of " + t.items.length + " · All lessons</small></span>" + CHEV : "← All lessons";
     if (!old) { old = document.createElement("button"); old.type = "button"; old.className = "lsback"; var a = root.querySelector(":scope>.pinfo") || g.nextElementSibling; a.before(old); }
-    if (old.dataset.h !== h) { old.dataset.h = h; old.innerHTML = h; }
+    if (old.dataset.h !== h) { old.dataset.h = h; old.innerHTML = h; if (ls === "first") { old.setAttribute("aria-haspopup", "dialog"); } }
+    stick();
   }
+  /* Lesson first: the drop-down sits beside Siopao, then stays under the top bar while you scroll */
+  function stick() { var b = root.querySelector(":scope>.lsback"), t = document.querySelector(".inapp-back"); if (!b || !t) return; var y = t.offsetHeight; if (stick.y !== y) H.style.setProperty("--ib", (stick.y = y) + "px"); b.classList.toggle("stuck", scrollY > 4 && b.getBoundingClientRect().top <= y + 1); }
+  function openList() { var m = document.createElement("div"), sn = root.querySelector(".subnav"); m.className = "locask lbox"; m.id = "lslist"; m.innerHTML = '<div class="locbox" role="dialog" aria-modal="true" aria-label="All lessons"><div class="lbh"><h3>' + T().title + '</h3><button type="button" data-lsx aria-label="Close">✕</button></div>' + (sn ? '<div class="subnav">' + sn.innerHTML + "</div>" : "") + '<div class="' + root.querySelector(".groups").className + '">' + root.querySelector(".groups").innerHTML + "</div></div>"; document.body.appendChild(m); m.querySelector("[data-lsx]").focus({ preventScroll: true }); }
   if (learn) {
+    addEventListener("scroll", stick, { passive: true }); addEventListener("resize", stick);
     var card = function (on) { H.classList.toggle("ls-card", on); }, lsn = function () { return read().ls; }, top0 = function () { scrollTo({ top: 0, behavior: "instant" }); [30, 90, 180].forEach(function (m) { setTimeout(function () { if (lsn() !== "now" && H.classList.contains("ls-on")) scrollTo({ top: 0, behavior: "instant" }); }, m); }); };
     var _stc = window.scrollToCard; window.scrollToCard = function () { if (lsn() === "now") return _stc.apply(this, arguments); card(true); top0(); };
     window.addEventListener("click", function (e) {
       var q = function (s) { return e.target.closest && e.target.closest(s); }, ls = lsn(), b; if (ls === "now") return;
       if ((b = q("#lslist [data-item]"))) { e.stopPropagation(); var s = Object.assign({}, history.state); delete s.pop; history.replaceState(s, ""); document.getElementById("lslist").remove(); document.body.style.overflow = ""; state.sel[state.view] = b.dataset.item; render(); card(true); top0(); return; }
       if (q("#lslist") && (q("[data-lsx]") || e.target.id === "lslist")) { e.stopPropagation(); document.getElementById("lslist").remove(); return; }
+      /* another part of the same subject: its lessons show right there in the list */
+      if ((b = q("#lslist .subnav [data-go]"))) { e.stopPropagation(); document.getElementById("lslist").remove(); go(b.dataset.go); top0(); if (T()) setTimeout(openList, 30); return; }
       if ((b = q(".lgh"))) { e.stopPropagation(); var me = b.parentNode, was = me.classList.contains("open"); [].forEach.call(me.parentNode.children, function (d) { if (d.classList.contains("lg")) { var on = d === me && !was; d.classList.toggle("open", on); d.firstChild.setAttribute("aria-expanded", on); } }); return; }
       if (q(".lsback")) { e.stopPropagation();
-        if (ls === "first") { var m = document.createElement("div"); m.className = "locask lbox"; m.id = "lslist"; m.innerHTML = '<div class="locbox" role="dialog" aria-modal="true" aria-label="All lessons"><div class="lbh"><h3>' + T().title + '</h3><button type="button" data-lsx aria-label="Close">✕</button></div><div class="' + root.querySelector(".groups").className + '">' + root.querySelector(".groups").innerHTML + "</div></div>"; document.body.appendChild(m); m.querySelector("[data-lsx]").focus({ preventScroll: true }); }
+        if (ls === "first") openList();
         else if (history.state && history.state.lsc) history.back(); else { card(false); top0(); } return; }
       if ((b = q(".groups [data-item]"))) { history.replaceState(Object.assign({}, history.state, { lsl: 1 }), ""); var h0 = location.hash; setTimeout(function () { if (location.hash === h0) history.pushState({ bc: 1, v: state.view, lsc: 1 }, ""); else history.replaceState(Object.assign({}, history.state, { lsc: 1 }), ""); card(true); top0(); }, 0); return; }
       if ((b = q("[data-fgo],[data-go]"))) card(!!(b.dataset.fitem || b.dataset.item || b.dataset.dtgo)); else if (q("[data-item],[data-dtgo],[data-path]")) card(true);
