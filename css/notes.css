@@ -78,5 +78,12 @@ html[data-lc][data-lc].inapp #pile :is(.facts,.fact){border-color:var(--ll)!impo
 html[data-lc][data-lc].inapp #pile .recipe{margin:16px 0 0!important;padding:14px 0 0!important;border:0!important;border-top:1.5px solid var(--ll)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 .lcfly{position:fixed;pointer-events:none}.lcmini{position:absolute;left:0;right:0;pointer-events:none}.lcmini .detail{box-sizing:border-box;overflow:hidden;align-content:start}
 html[data-lc] #pile .npcurl{z-index:31}html[data-lc] #pile>.npcurl{z-index:5}
-html[data-lc][data-lc].inapp #pile>.sopk{translate:0 24px}
+html[data-lc][data-lc].inapp #pile>.sopk{translate:0 16px}
 @media(max-width:340px){html[data-lc][data-lc].inapp #pile .detail.detail>.art>svg.lart{width:86px!important;height:67px!important}}
+/* above a lesson: the way back and the card number sit in one corner, next to Siopao, so nothing is left empty there (both themes) */
+html:is([data-ls=list],[data-ls=pics]).ls-on.inapp .lsback{display:block;min-height:44px}
+html:is([data-ls=list],[data-ls=pics]).ls-on.inapp .pinfo{min-height:0;margin:0 150px 34px 2px!important}html:is([data-ls=list],[data-ls=pics]).ls-on.inapp .pinfo span+span{display:none}
+html[data-lc]:is([data-ls=list],[data-ls=pics]).ls-on.inapp .pinfo{margin-bottom:14px!important}
+html:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>.pinfo{float:right;margin:12px 2px 0 0!important}html:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>#pile{clear:both;margin-top:26px}html[data-lc]:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>#pile{margin-top:6px}
+html:not([data-ls=now]).ls-on.inapp #app>.thead{flex-wrap:nowrap}html:not([data-ls=now]).ls-on.inapp #app>.thead>div{min-width:0}
+html:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>.lsback{float:left}html:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>.pinfo~#pile{margin-top:0}html:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>.pinfo{margin:12px 2px 40px 0!important}html[data-lc]:is([data-ls=list],[data-ls=pics]).ls-on.inapp #app:not(:has(.sopk))>.pinfo{margin-bottom:18px!important}
