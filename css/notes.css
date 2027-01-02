@@ -97,3 +97,9 @@ html[data-lc][data-ls=first].ls-on.inapp .lsback{border:0;border-radius:2px;back
 html[data-ls=first].ls-on.inapp .lsback.stuck{border:0;border-radius:0;box-shadow:none;padding-left:2px;padding-right:4px;background:none;border-image:linear-gradient(to top,var(--edge) 1.5px,var(--card) 0) fill 0//0 100vw}html[data-lc][data-ls=first].ls-on.inapp .lsback.stuck{border-image-source:linear-gradient(to top,var(--edge) 1.5px,var(--lt) 0)}
 #lslist .subnav{margin:0 0 4px!important}
 @media(max-height:500px){html[data-ls=first].ls-on.inapp .lsback{min-height:44px;margin-bottom:32px;padding-top:4px;padding-bottom:4px}html[data-ls=first]:not([data-lc]).ls-on.inapp .lsback{margin-bottom:52px}html[data-ls=first].ls-on.inapp .lsback span{display:flex;align-items:baseline;gap:10px}html[data-ls=first].ls-on.inapp .lsback small{margin:0;flex:none}}
+/* All tastings: the title, the search and the month you are in never move while you scroll (both themes) */
+.mhd{margin-top:10px}
+#view>.top.stay+.lbar{margin:0;padding:4px 0 8px}#view>.top.stay~#lbody>.sec{margin-top:0}#view>.top.stay~#lbody .mhd{margin:0;padding:8px 0 6px}
+#view>.top.stay,#view>.top.stay+.lbar,#view>.top.stay~#lbody .mhd{border:0;border-image:linear-gradient(var(--paper) 0 0) fill 0//0 100vw}
+@media(min-height:501px){#view>.top.stay{position:sticky;top:0;z-index:14}#view>.top.stay+.lbar{position:sticky;top:calc(var(--st,87px) - 1px);z-index:13}#view>.top.stay~#lbody .mhd{position:sticky;top:calc(var(--sl,150px) - 2px);z-index:12}}
+#view>.top.stay~#lbody .mhd{border-image-outset:0 6px}

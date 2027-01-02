@@ -551,8 +551,8 @@
   }
   function vAll() {
     var list = sorted(), out = "", cur = "";
-    list.forEach(function (e) { var mk = e.date.slice(0, 7); if (mk !== cur) { cur = mk; var d = parse(e.date); out += '<h2 style="font-size:calc(18px*var(--fs));margin-top:10px">' + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</h2>"; } out += row(e); });
-    return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>All tastings</b><small>' + list.length + " logged</small></div></header>" + lbar("all") + '<div id="lbody"><section class="sec">' + (out || '<div class="empty">Nothing logged yet.</div>') + "</section></div>";
+    list.forEach(function (e) { var mk = e.date.slice(0, 7); if (mk !== cur) { cur = mk; var d = parse(e.date); out += '<h2 class="mhd" style="font-size:calc(18px*var(--fs))">' + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</h2>"; } out += row(e); });
+    return '<header class="top stay"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>All tastings</b><small>' + list.length + " logged</small></div></header>" + lbar("all") + '<div id="lbody"><section class="sec">' + (out || '<div class="empty">Nothing logged yet.</div>') + "</section></div>";
   }
 
   /* ---------- search ---------- */

@@ -117,8 +117,11 @@ window.BC = window.BC || {};
   if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(root);
   ["resize", "load"].forEach(function (x) { addEventListener(x, fitSoon); }); ["animationend", "transitionend", "toggle"].forEach(function (x) { root.addEventListener(x, fitSoon, true); });
   /* the journal's title row and tabs stay put; the tabs need to know how tall the row above them is */
+  /* All tastings: the title, the search and the month stay put; each needs the height of what is above it */
+  var SR = window.ResizeObserver ? new ResizeObserver(function () { stay(); }) : null, SE = null;
+  function stay() { var h = !learn && root.querySelector(":scope>.top.stay"), l = h && h.nextElementSibling; if (!h) { SE = null; return; } H.style.setProperty("--st", h.offsetHeight + "px"); H.style.setProperty("--sl", h.offsetHeight + l.offsetHeight + "px"); if (h !== SE && SR) { SE = h; SR.disconnect(); SR.observe(h); SR.observe(l); } }
   var HR = window.ResizeObserver ? new ResizeObserver(function (E) { var h = E[E.length - 1].target.offsetHeight; if (h) H.style.setProperty("--hh", h + "px"); }) : null, HE = null;
-  function pin() { var h = !learn && root.querySelector(":scope>.hometop"); if (h && h !== HE) { HE = h; if (HR) { HR.disconnect(); HR.observe(h); } H.style.setProperty("--hh", h.offsetHeight + "px"); } }
+  function pin() { stay(); var h = !learn && root.querySelector(":scope>.hometop"); if (h && h !== HE) { HE = h; if (HR) { HR.disconnect(); HR.observe(h); } H.style.setProperty("--hh", h.offsetHeight + "px"); } }
   function show(i) { var k = page(); AT[k] = i; put(); scrollTo(0, 0); root.classList.remove("tb-in"); void root.offsetWidth; root.classList.add("tb-in"); dispatchEvent(new Event("scroll")); }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-tb]"); if (b) { show(+b.dataset.tb); return; }
