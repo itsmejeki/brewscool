@@ -552,7 +552,7 @@
   function vAll() {
     var list = sorted(), out = "", cur = "";
     list.forEach(function (e) { var mk = e.date.slice(0, 7); if (mk !== cur) { cur = mk; var d = parse(e.date); out += '<h2 class="mhd" style="font-size:calc(18px*var(--fs))">' + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</h2>"; } out += row(e); });
-    return '<header class="top stay"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>All tastings</b><small>' + list.length + " logged</small></div></header>" + lbar("all") + '<div id="lbody"><section class="sec">' + (out || '<div class="empty">Nothing logged yet.</div>') + "</section></div>";
+    return '<header class="top"><a class="rbtn" href="#journal" aria-label="Back">←</a><div class="ttl"><b>All tastings</b><small>' + list.length + " logged</small></div></header>" + lbar("all") + '<div id="lbody"><section class="sec">' + (out || '<div class="empty">Nothing logged yet.</div>') + "</section></div>";
   }
 
   /* ---------- search ---------- */
@@ -863,12 +863,14 @@
   }
   /* repaint only what changed, so the page never jumps while choosing */
   function mkPaint() { $("#avp").innerHTML = BC.avatar(W.av, 140, "Your character so far"); $("#mkfr").innerHTML = BC.avatar(W.av, 84); $("#mkbtns").innerHTML = mkSay(); $("#mkpanel").innerHTML = mkPanel(); document.querySelectorAll(".mktabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.v === MK.tab); }); mkStick(); }
-  function mkStick() { var b = $("#mkbar"), s = $("#avp"); if (!b || !s) return; var on = s.getBoundingClientRect().bottom < 46; if (b.classList.contains("on") !== on) { b.classList.toggle("on", on); b.querySelector(".mkfr").tabIndex = on ? 0 : -1; } }
+  /* how much of the top the title row covers while it stays put */
+  function topH() { var h = $("#view>.top"); return h && getComputedStyle(h).position === "sticky" ? h.offsetHeight : 0; }
+  function mkStick() { var b = $("#mkbar"), s = $("#avp"); if (!b || !s) return; var on = s.getBoundingClientRect().bottom < 46 + topH(); if (b.classList.contains("on") !== on) { b.classList.toggle("on", on); b.querySelector(".mkfr").tabIndex = on ? 0 : -1; } }
   addEventListener("scroll", mkStick, { passive: true });
   function mkAct(a, b) {
     var was = JSON.stringify(W.av), sel = '[data-act="' + a + '"]' + (b.dataset.v ? '[data-v="' + b.dataset.v + '"]' : "") + (b.dataset.k ? '[data-k="' + b.dataset.k + '"]' : "");
     if (a === "av-top") { scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return; }
-    if (a === "av-tab") { MK.tab = b.dataset.v; var bar = $("#mkbar"), up = bar.classList.contains("on"); mkPaint(); if (up) scrollTo(0, $("#mkpanel").offsetTop - bar.offsetHeight); mkStick(); return; }
+    if (a === "av-tab") { MK.tab = b.dataset.v; var bar = $("#mkbar"), up = bar.classList.contains("on"); mkPaint(); if (up) scrollTo(0, $("#mkpanel").offsetTop - bar.offsetHeight - topH()); mkStick(); return; }
     if (a === "av-undo") { if (MK.undo.length) W.av = JSON.parse(MK.undo.pop()); W.av.nm = W.name.trim(); mkPaint(); var u = $("[data-act=av-undo]"); if (u && !u.disabled) u.focus({ preventScroll: true }); return; }
     if (a === "av") W.av[b.dataset.k] = b.dataset.v; else if (a === "av-pre") W.av = BC.avatar2(BC.CHARACTERS[+b.dataset.v][1]); else if (a === "av-rand") W.av = BC.avatarRandom();
     else { var xi = W.av.ex.indexOf(b.dataset.v); if (xi >= 0) W.av.ex.splice(xi, 1); else W.av.ex.push(b.dataset.v); }
